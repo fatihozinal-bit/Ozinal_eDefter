@@ -308,7 +308,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-11-30 18:20";
+window.__WEB__ = true; window.__SITE__ = "2026-11-30 18:40";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1203,8 +1203,8 @@ function buildInsights(db, fc) {
   var th = +(db.setting('low_balance_threshold') || 0);
   var knownLiquid = db.filter('accounts', function (a) { return LIQUID_KINDS[a.kind] && a.balance_anchor_at && !a.archived; }).length > 0;
   if (!knownLiquid) add('info', 'Nakit tahmini için banka bakiyelerinizi girin', 'Vadesiz hesap ve nakit bakiyesi girilmediği için tahmin 0 ₺\'den başlıyor. Hesaplar bölümünden ekleyin.', '🏦', 'accounts');
-  else if (fc.min_balance < 0) add('danger', 'Nakit açığı riski: ' + trDate(fc.min_day) + ' civarı', 'Mevcut gidişle vadesiz hesaplar toplamı ' + fmtTL(fc.min_balance) + ' seviyesine düşebilir.', '🔮', 'insights');
-  else if (knownLiquid && fc.min_balance < th && fc.min_day !== t0) add('warning', 'Bakiye ' + trDate(fc.min_day) + ' civarı düşük seyredebilir', 'Tahmini en düşük seviye ' + fmtTL(fc.min_balance) + '.', '🔮', 'insights');
+  else if (fc.min_balance < 0) add('danger', 'Nakit açığı riski: ' + trDate(fc.min_day) + ' civarı', 'Mevcut gidişle vadesiz hesaplar toplamı ' + fmtTL(fc.min_balance) + ' seviyesine düşebilir.', '🧭', 'insights');
+  else if (knownLiquid && fc.min_balance < th && fc.min_day !== t0) add('warning', 'Bakiye ' + trDate(fc.min_day) + ' civarı düşük seyredebilir', 'Tahmini en düşük seviye ' + fmtTL(fc.min_balance) + '.', '🧭', 'insights');
   var ms = monthStart(t0), now = nowLocal(), elapsed = daysBetween(ms, t0);
   var thisM = periodSummary(db, ms + 'T00:00', now + ':59', { monthly: false }), prevStart = addMonths(ms, -1);
   var prev = periodSummary(db, prevStart + 'T00:00', addDays(prevStart, elapsed) + now.slice(10) + ':59', { monthly: false });
@@ -2266,14 +2266,14 @@ function vAnalysis(){
       ck.slice(0,ui.catAll?99:8).map(function(c,i){var pc=cats[c]/ctot*100;return'<div class="cbar'+(out?'':' inc')+'" onclick="anGo(this.getAttribute(\'data-c\'))" data-c="'+h(c)+'">'+catIc(c,'sm')+'<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:.86rem"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:'+(i<7?PAL[i]:PAL[7])+'"></i>'+h(c)+'</span><span class="muted">%'+fmtPct(pc)+'</span></div><div class="bar"><div style="width:'+Math.max(2,Math.round(cats[c]/top*100))+'%"></div></div></div><b class="num" style="font-size:.88rem">'+m0(cats[c])+'</b></div>'}).join('')+
       (ck.length>8?'<a style="font-size:.85rem" onclick="ui.catAll=!ui.catAll;render()">'+(ui.catAll?'Daha az':'Tümü ('+ck.length+')')+'</a>':'')
       :'<div class="empty">Bu dönemde '+(out?'gider':'gelir')+' yok</div>')+'</div>'+
-    '<div class="card"><div class="gtitle"><h2>🔮 Nakit akışı tahmini (60 gün)</h2><a onclick="go(\'insights\')">Ön sezi →</a></div><div class="chart"><canvas id="cFc"></canvas></div>'+
+    '<div class="card"><div class="gtitle"><h2>🧭 Nakit akışı tahmini (60 gün)</h2><a onclick="go(\'insights\')">Ön sezi →</a></div><div class="chart"><canvas id="cFc"></canvas></div>'+
       '<ul class="list" style="margin-top:8px"><li><span>Hazır para (vadesiz TL + nakit)</span><b class="num">'+m0(fc.start_balance)+'</b></li><li><span>60 günde en düşük</span><b class="num '+(fc.min_balance<0?'out':'')+'">'+m0(fc.min_balance)+' <small>'+dt(fc.min_day)+'</small></b></li></ul></div>';
 }
 
 // ---- Ben: hane, tüm bölümler, ayarlar ------------------------------------------------
 function vMe(){
   var ms=S.members||[],open=S.payables.filter(function(p){return p.status==='open'||p.status==='partial'}).length,nacc=S.accounts.filter(function(v){return!v.account.archived}).length;
-  var G=[['Takip',[['projects','🗂️',25,'Takip dosyaları','Ev, araba, şirket: borç, kur, ödemeler, kur farkı'],['payments','📅',30,'Ödemeler & borçlar',open?open+' açık ödeme':'Açık ödeme yok'],['insights','🔮',270,'Ön sezi','Nakit tahmini, uyarılar, düzenli ödemeler'],['months','📊',160,'Aylık takip','Excel\'deki Mali Takip gibi aylık özet'],['goals','🎯',0,'Hedefler & planlar','']]],
+  var G=[['Takip',[['projects','🗂️',25,'Takip dosyaları','Ev, araba, şirket: borç, kur, ödemeler, kur farkı'],['payments','📅',30,'Ödemeler & borçlar',open?open+' açık ödeme':'Açık ödeme yok'],['insights','🧭',270,'Ön sezi','Nakit tahmini, uyarılar, düzenli ödemeler'],['months','📊',160,'Aylık takip','Excel\'deki Mali Takip gibi aylık özet'],['goals','🎯',0,'Hedefler & planlar','']]],
     ['Varlık & raporlar',[['market','🪙',45,'Canlı piyasa','Döviz, altın, gümüş alış / satış'],['accounts','🏦',210,'Hesap kartları',nacc+' hesap · Defter ana ekranı'],['statement','📄',200,'Hesap ekstresi','Devreden + hareketler + yürüyen bakiye'],['value','💎',190,'Paranın değeri','Enflasyon; $, € ve altın bazında seyir']]],
     ['Ayarlar & veri',[['settings','👥',140,'Kişiler & ayarlar','Hane, bütçe, kurlar'],['data','🗄️',220,'Veri, yedek & içe aktarma','Yedek indir, Excel\'den yükle'],['archive','📁',35,'Excel arşivi','']].concat(gmailOn()?[['emails','✉️',350,'Banka mailleri','']]:[]).concat([['how','💡',50,'Nasıl çalışır?','']])]];
   var people=ms.length?ms:[{name:'eDefter',color:'#0f766e'}];
@@ -2372,7 +2372,7 @@ function vHome(){
 // ---- Raporlar: rapor kutuları + analiz ----
 function vReports(){
   var dc=dueCounts();
-  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['insights','🔮',270,'Ön sezi',''],['statement','📄',210,'Hesap ekstresi',''],['months','📊',160,'Aylık takip',''],
+  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['insights','🧭',270,'Ön sezi',''],['statement','📄',210,'Hesap ekstresi',''],['months','📊',160,'Aylık takip',''],
     ['value','💎',190,'Paranın değeri',''],['market','🪙',45,'Canlı piyasa',''],['projects','🗂️',25,'Takip dosyaları',''],['goals','🎯',0,'Hedefler',''],['data','⇩',220,'Excel / yedek','']];
   return'<h1>Raporlar</h1><div class="tiles">'+T.map(function(x){return'<a onclick="go(\''+x[0]+'\')">'+icon(x[1],x[2])+'<span>'+x[3]+'</span>'+(x[4]?'<small class="out">'+x[4]+'</small>':'')+'</a>'}).join('')+'</div>'+vAnalysis().replace('<h1>Analiz</h1>','<h2 style="margin:6px 0 0">Gelir & gider analizi</h2>')}
 
@@ -2548,7 +2548,7 @@ function vInsights(){
     chart('cFc2',{type:'line',data:{labels:fs.map(function(x){return dt(x[0]).slice(0,5)}),datasets:[{label:'Tahmini bakiye',data:fs.map(function(x){return x[1]}),borderColor:css('--brand'),pointRadius:0,tension:.2,segment:{borderColor:function(c){return c.p1.parsed.y<0?css('--out'):css('--brand')}}}]},options:{plugins:{legend:{display:false}}}});
     chart('cY',{type:'bar',data:{labels:S.series.map(function(s){return s.start.slice(5,7)+'.'+s.start.slice(2,4)}),datasets:[{label:'Gelir',data:S.series.map(function(s){return s.income}),backgroundColor:css('--in')},{label:'Harcama',data:S.series.map(function(s){return s.expense}),backgroundColor:css('--out')},{label:'Yatırım/BES',data:S.series.map(function(s){return s.investment}),backgroundColor:css('--info')}]}});
   };
-  return'<h1>🔮 Ön Sezi</h1><div class="seg" style="margin:6px 0 12px">'+[30,60,90].map(function(d){return'<button class="sm '+(ui.fcDays===d?'on':'')+'" onclick="ui.fcDays='+d+';render()">'+d+' gün</button>'}).join('')+'</div>'+
+  return'<h1>🧭 Ön Sezi</h1><div class="seg" style="margin:6px 0 12px">'+[30,60,90].map(function(d){return'<button class="sm '+(ui.fcDays===d?'on':'')+'" onclick="ui.fcDays='+d+';render()">'+d+' gün</button>'}).join('')+'</div>'+
   '<div class="card"><h2>Nakit akışı tahmini</h2><div class="chart"><canvas id="cFc2"></canvas></div><ul class="list" style="margin-top:8px">'+
     '<li><span>Bugün (vadesiz TL + nakit)</span><b class="num">'+m0(fc.start_balance)+'</b></li><li><span>En düşük nokta</span><b class="num '+(minP[1]<0?'out':'')+'">'+m0(minP[1])+' <small>'+dt(minP[0])+'</small></b></li>'+
     '<li><span>Dönem sonu</span><b class="num">'+m0(last[1])+'</b></li><li><span>Beklenen giriş / çıkış</span><b class="num"><span class="in">'+m0(inSum)+'</span> / <span class="out">'+m0(outSum)+'</span></b></li>'+
@@ -2901,7 +2901,7 @@ function sure(btn,fn){if(btn.classList.contains('armed')){btn.classList.remove('
 var AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 var GUNLER=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 var CAT={'Market':['🛒',140],'Yeme-İçme':['🍽️',20],'Akaryakıt':['⛽',0],'Ulaşım':['🚕',45],'Seyahat':['✈️',200],'Faturalar':['💡',50],'Abonelik':['📺',270],'Online Alışveriş':['📦',30],'Giyim':['👕',320],'Sağlık':['💊',350],'Eğitim':['📚',220],'Ev & Yaşam':['🏠',25],'Kira & Aidat':['🔑',35],'BES / Yatırım':['📈',160],'Vergi & Devlet':['🏛️',210],'Bağış':['🤲',100],'Çocuk':['🍼',300],'Bakıcı & Temizlik':['🧹',180],'Kişisel Bakım':['💇',330],'Hediye':['🎁',340],'Aile İçi':['👪',190],'Kart Ödemesi':['💳',230],'Kredi / Borç':['🏦',10],'Maaş / Gelir':['💼',140],'Prim':['🏆',45],'Kira Geliri':['🏘️',170],'Ek Gelir':['💰',90],'Yatırım Geliri':['📊',160],'Kişiye Transfer':['👤',240],'Nakit Çekim':['💵',120],'Diğer':['✳️',210]};
-var AK_IC={property:['🏠',25],checking:['🏦',210],savings:['🐷',330],credit_card:['💳',230],cash:['👛',140],fx:['💱',180],gold:['🪙',45],investment:['📈',160],pension:['🧓',270],loan:['📄',10]};
+var AK_IC={property:['🏠',25],checking:['🏦',210],savings:['💰',150],credit_card:['💳',230],cash:['👛',140],fx:['💱',180],gold:['🪙',45],investment:['📈',160],pension:['🧓',270],loan:['📄',10]};
 var AK_ORDER=['cash','checking','savings','fx','gold','investment','pension','property','credit_card','loan'];
 var CUR_SYM=Object.keys(UNITS).reduce(function(o,k){o[k]=UNITS[k].s;return o},{});
 function icon(e,hue,cls){return'<span class="ic'+(cls?' '+cls:'')+'" style="background:hsl('+hue+' 70% 55% / .18)">'+e+'</span>'}
