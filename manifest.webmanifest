@@ -1,0 +1,30 @@
+{
+ "name": "Özinal eDefter",
+ "short_name": "eDefter",
+ "description": "Ev bütçesi: hesaplar, hareketler, ödemeler, ön sezi",
+ "lang": "tr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f6f5",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "simge/simge-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "simge/simge-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "simge/simge-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
