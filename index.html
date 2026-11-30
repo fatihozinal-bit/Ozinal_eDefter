@@ -293,6 +293,11 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);g
 .pgh{display:flex;justify-content:space-between;align-items:center;font-size:.74rem;font-weight:700;letter-spacing:.06em;padding:12px 0 4px;border-bottom:1px solid var(--border)}
 .pgh.late{color:var(--out)}.pgh small{font-weight:600;letter-spacing:0}
 li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
+/* ---- Yatay şeritler: devamı varsa sağ kenar solar; farelı ekranda (bilgisayar) şerit alt satıra iner, hiçbir seçenek gizli kalmaz ---- */
+.hs.more,.ticker.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+@media (hover:hover) and (pointer:fine){.hs,.ticker{flex-wrap:wrap}.hs.more,.ticker.more{-webkit-mask-image:none;mask-image:none}}
+.catgrid .cgh{grid-column:1/-1;margin:4px 0 -4px;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.catgrid .cgh:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -303,7 +308,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-11-30 18:05";
+window.__WEB__ = true; window.__SITE__ = "2026-11-30 18:20";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -2167,6 +2172,7 @@ function render(){
     return'<a class="'+(tabOn===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(tabOn===t[0]?2:1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NI[t[0]]+'</svg>'+t[1]+'</a>'}).join('');
   var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData}[view]||vBook;
   document.getElementById('app').innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
+  hsFix(document.getElementById('app'));
   if(window.after){var a=window.after;window.after=null;setTimeout(a,0)}
 }
 function chart(id,cfg){var el=document.getElementById(id);if(!el||!window.Chart)return;var cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--muted').trim();Chart.defaults.borderColor=cs.getPropertyValue('--border').trim();
@@ -2494,6 +2500,7 @@ function holdSheet(code){code=code||'CEYREK';var units=GOLD_UNITS.concat(['XAG']
     '<div class="fgrp"><label><span id="hqL">Miktar</span><input name="balance" inputmode="decimal" required placeholder="0" oninput="holdPrev()" autocomplete="off"></label>'+
     '<label><span>Toplam ödediğim (₺)</span><input name="cost" inputmode="decimal" placeholder="isteğe bağlı" oninput="holdPrev()" autocomplete="off"></label>'+
     '<label><span>Ad</span><input name="name" placeholder="Örn. Evdeki çeyrekler"></label>'+
+    '<label><span>Portföy</span><input name="portfolio" list="pfDlH" value="'+h(ui.pf&&ui.pf.indexOf('p:')===0?ui.pf.slice(2):'')+'" placeholder="Örn. Kuveyt Türk (isteğe bağlı)" autocomplete="off"><datalist id="pfDlH">'+pfNames().map(function(n){return'<option value="'+h(n)+'">'}).join('')+'</datalist></label>'+
     '<label><span>Tarih</span><input type="date" name="opening_date" value="'+S.today+'" style="text-align:right"></label></div>'+
     '<p class="src" id="hqV" style="font-size:.86rem"></p>'+
     (S.members.length?'<div><p class="flabel">Kimin</p>'+memberPills('member_id','')+'</div>':'')+
@@ -2909,9 +2916,17 @@ function sheet(title,body,foot,opt){opt=opt||{};
   var inner='<div class="sh-head"><button type="button" aria-label="Kapat" onclick="closeMenu()">✕</button><b>'+h(title)+'</b><span>'+(opt.right||'')+'</span></div><div class="sh-body" id="shBody">'+body+'</div>'+(foot?'<div class="sh-foot">'+foot+'</div>':'');
   var keep=document.getElementById('shBody'),top=keep&&opt.keepScroll?keep.scrollTop:0;
   document.getElementById('overlay').innerHTML='<div class="sheet-bg" onclick="closeMenu()"></div>'+(opt.form?'<form class="sheet big" onsubmit="event.preventDefault();'+opt.form+'">'+inner+'</form>':'<div class="sheet big">'+inner+'</div>');
-  if(top)document.getElementById('shBody').scrollTop=top}
+  if(top)document.getElementById('shBody').scrollTop=top;hsFix(document.getElementById('overlay'))}
+// Yatay kaydırılan şeritler: seçili düğmeyi görünür yap, sağda devamı varsa kenarı soldur
+function hsMark(el){el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>4)}
+function hsFix(root){Array.prototype.forEach.call((root||document).querySelectorAll('.hs,.ticker'),function(el){
+  var on=el.querySelector('.on');if(on&&el.scrollWidth>el.clientWidth){var a=el.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.right>a.right-24||b.left<a.left)el.scrollLeft+=b.left-a.left-(a.width-b.width)/2}
+  hsMark(el)})}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&(t.classList.contains('hs')||t.classList.contains('ticker')))hsMark(t)},true);
+window.addEventListener('resize',function(){hsFix()});
 // Seçim düğmeleri: gizli alanı günceller (form içinde kullanılır)
 function pills(name,list,sel,cls){return'<input type="hidden" name="'+name+'" value="'+h(sel==null?'':sel)+'" onchange="'+(cls&&cls.onchange||'')+'"><div class="'+(cls&&cls.grid?'catgrid':'hs')+'">'+list.map(function(o){
+  if(o[0]===null)return'<p class="cgh">'+o[1]+'</p>';// ızgarada ara başlık (seçilemez)
   return'<button type="button" class="'+(cls&&cls.grid?'':'pill')+(String(o[0])===String(sel==null?'':sel)?' on':'')+'" data-v="'+h(o[0])+'" onclick="pickPill(this)">'+o[1]+'</button>'}).join('')+'</div>'}
 function pickPill(b){var w=b.parentNode;Array.prototype.forEach.call(w.children,function(x){x.classList.remove('on')});b.classList.add('on');var inp=w.previousElementSibling;inp.value=b.getAttribute('data-v');inp.dispatchEvent(new Event('change'))}
 function memberPills(name,sel,empty){return pills(name,[['',empty||'Ortak']].concat(S.members.map(function(m){return[m.id,h(m.name)]})),sel||'')}
@@ -3001,7 +3016,7 @@ function accSheet(id,pre){
     (edit&&a.kind!=='property'?'<label><span>Bugünkü gerçek bakiye</span><input name="actual" inputmode="decimal" placeholder="şu an '+h(fmtIn(Math.abs(v.balance)))+'"></label>':'')+
     '<label id="costRow" style="'+((a.currency||'TRY')!=='TRY'?'':'display:none')+'"><span>Açılıştaki toplam alış maliyeti (₺)</span><input name="cost" inputmode="decimal" value="'+(a.cost_anchor!=null?h(fmtIn(a.cost_anchor)):'')+'" placeholder="isteğe bağlı"></label>'+
     '<label id="limRow" style="'+(a.kind==='credit_card'?'':'display:none')+'"><span>Kart limiti</span><input name="credit_limit" inputmode="decimal" value="'+h(fmtIn(a.credit_limit))+'" placeholder="isteğe bağlı"></label></div>'+
-    (edit?'<p class="muted" style="margin:-6px 0 0;font-size:.8rem">Para birimi '+h(a.currency)+' · güncel bakiye <b>'+money(v.balance,a.currency)+'</b> (açılış + sonraki hareketler). Gerçek bakiye farklıysa yazın; fark "bakiye düzeltme" fişi olarak işlenir.'+(v.cost&&v.cost.qty>0?' Bugünkü maliyet <b>'+m0(v.cost.cost)+'</b>'+(v.cost.est?' (açılış maliyeti girilmediği için tahmini)':'')+'.':'')+'</p>':'<div><p class="flabel">Para birimi / birim</p>'+pills('currency',['TRY'].concat(FX_UNITS,GOLD_UNITS,['XAG']).map(function(c){return[c,unitIc(c,20)+' '+h(c==='TRY'?'TL':UNITS[c].t)]}),'TRY',{onchange:"var r=document.getElementById('costRow');if(r)r.style.display=this.value==='TRY'?'none':''"})+'</div>')+
+    (edit?'<p class="muted" style="margin:-6px 0 0;font-size:.8rem">Para birimi '+h(a.currency)+' · güncel bakiye <b>'+money(v.balance,a.currency)+'</b> (açılış + sonraki hareketler). Gerçek bakiye farklıysa yazın; fark "bakiye düzeltme" fişi olarak işlenir.'+(v.cost&&v.cost.qty>0?' Bugünkü maliyet <b>'+m0(v.cost.cost)+'</b>'+(v.cost.est?' (açılış maliyeti girilmediği için tahmini)':'')+'.':'')+'</p>':'<div><p class="flabel">Para birimi / birim</p>'+pills('currency',[[null,'TL & döviz']].concat(['TRY'].concat(FX_UNITS).map(function(c){return[c,unitIc(c,36)+'<span>'+h(c==='TRY'?'TL':UNITS[c].t)+'</span>']}),[[null,'Altın & gümüş']],GOLD_UNITS.concat(['XAG']).map(function(c){return[c,unitIc(c,36)+'<span>'+h(UNITS[c].t)+'</span>']})),'TRY',{grid:1,onchange:"var r=document.getElementById('costRow');if(r)r.style.display=this.value==='TRY'?'none':''"})+'</div>')+
     '<p class="muted" style="margin:-4px 0 0;font-size:.8rem">Her hesap tek para birimindedir. Aynı bankadaki ya da aynı amaçtaki TL, euro, altın hesaplarına aynı <b>portföy</b> adını verin; Defter ve Varlık\'ta bir çatı altında toplanır.</p>'+
     '<div><p class="flabel">Sahibi</p>'+memberPills('member_id',a.member_id||'')+'</div>'+
     '<div class="fgrp"><label class="check"><input type="checkbox" name="include" '+(a.include!==false?'checked':'')+'> Net varlığa dahil et</label>'+(edit?'<label class="check"><input type="checkbox" name="archived" '+(a.archived?'checked':'')+'> Arşivle (listede gizle)</label>':'')+
