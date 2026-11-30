@@ -303,7 +303,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-11-30 17:45";
+window.__WEB__ = true; window.__SITE__ = "2026-11-30 18:05";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1288,10 +1288,10 @@ function num(v) { if (v === null || v === undefined || String(v).trim() === '') 
 
 /**
  * Takip dosyaları (ev, araba, şirket, yatırım…). Borç: para birimi, tutar, borç günü kuru (1 birim = ? TL), aylık plan.
- * Kayıtlar (events): buy = döviz alımı (tutar borç biriminde, kur), pay = borca ödeme (kur girilmişse o gün TL ile alınıp ödenmiş sayılır,
+ * Kayıtlar (events): buy = döviz alımı (tutar borç biriminde, kur), gift = ödül / hediye döviz (masrafsız, kur farkı yok), pay = borca ödeme (kur girilmişse o gün TL ile alınıp ödenmiş sayılır,
  * girilmemişse kasadaki dövizden), cost = masraf (TL), value = değer güncelleme (TL), note = not.
  */
-var PJ_EVENT_TYPES = ['buy', 'pay', 'cost', 'value', 'note'];
+var PJ_EVENT_TYPES = ['buy', 'gift', 'pay', 'cost', 'value', 'note'];
 function pjDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : null; }
 function pjDebtIn(d) {
   if (!d || !(num(d.principal) > 0)) return null;
@@ -2648,7 +2648,7 @@ function showNote(id){busy(true);call('note',{id:id}).then(function(r){var n=r.n
 
 // ---- Takip dosyaları: ev, araba, şirket, yatırım… borcun para birimi, kuru, alışlar, ödemeler, kur farkı -------------
 var PJ_KINDS={home:['🏠','Ev / daire',25],land:['🌳','Arsa / tarla',120],shop:['🏪','Dükkân / iş yeri',35],car:['🚗','Araba',210],company:['🏢','Şirket',260],invest:['📈','Yatırım',160],other:['🗂️','Diğer',200]};
-var PJ_EV={buy:['💱','Döviz alımı',210],pay:['✅','Borç ödemesi',140],cost:['🧾','Masraf',30],value:['🏷️','Değer güncelleme',45],note:['📝','Not',260]};
+var PJ_EV={buy:['💱','Döviz alımı',210],gift:['🎁','Ödül / hediye',320],pay:['✅','Borç ödemesi',140],cost:['🧾','Masraf',30],value:['🏷️','Değer güncelleme',45],note:['📝','Not',260]};
 function pjId(){return'pj'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function pjFind(id){return(S.projects||[]).find(function(x){return x.id===id})||null}
 function pjSym(c){return(UNITS[c]&&UNITS[c].s)||c}
@@ -2663,9 +2663,10 @@ function pjRateOn(c,d){if(!c||c==='TRY')return 1;if(!d||d>=S.today)return rateNo
 function pjCalc(p){
   var D=p.debt||null,A=p.asset||null,cur=(D&&D.currency)||'TRY',fx=!!D&&cur!=='TRY',base=fx?(+D.base_rate||0):1,P=D?(+D.principal||0):0;
   var ev=(p.events||[]).map(function(e,i){return{e:e,i:i}}).sort(function(x,y){return x.e.d<y.e.d?-1:x.e.d>y.e.d?1:x.i-y.i}).map(function(x){return x.e});
-  var o={cur:cur,fx:fx,base:base,P:P,bought:0,boughtR:0,tl:0,loss:0,paid:0,kasa:0,miss:[],costs:0,costList:[],price:(A&&A.price)||0,value:null,valueAt:null,months:{},pts:[],buys:[],ev:ev,lastPay:null,nPay:0,nBuy:0};
+  var o={cur:cur,fx:fx,base:base,P:P,bought:0,boughtR:0,tl:0,loss:0,paid:0,kasa:0,gift:0,nGift:0,miss:[],costs:0,costList:[],price:(A&&A.price)||0,value:null,valueAt:null,months:{},pts:[],buys:[],ev:ev,lastPay:null,nPay:0,nBuy:0};
   ev.forEach(function(e){var a=+e.a||0,r=+e.r||0,m=e.d.slice(0,7),M=o.months[m]||(o.months[m]={buy:0,pay:0,loss:0,tl:0});
-    if(e.t==='buy'||e.t==='pay'){
+    if(e.t==='gift'){if(!D)return;o.bought+=a;o.kasa+=a;o.gift+=a;o.nGift++;M.buy+=a;M.gift=(M.gift||0)+a;o.pts.push({d:e.d,rem:P-o.paid,buy:Math.max(0,P-o.bought),kasa:o.kasa,loss:o.loss})}
+    else if(e.t==='buy'||e.t==='pay'){
       if(!D)return;
       var isBuy=e.t==='buy'||!fx||r>0,rr=fx?r:1;
       if(e.t==='pay'){o.paid+=a;M.pay+=a;o.lastPay=e.d;o.nPay++}else o.nBuy++;
@@ -2728,7 +2729,7 @@ function vProject(){
   out+='</div>';
   out+='<div class="row" style="margin-bottom:12px">'+(fx?'<button onclick="pjEvSheet('+q(id)+',\'\',\'buy\')">💱 Döviz aldım</button>':'')+(D?'<button onclick="pjEvSheet('+q(id)+',\'\',\'pay\')">✅ Ödeme yaptım</button>':'')+
     '<button onclick="pjEvSheet('+q(id)+',\'\',\'cost\')">🧾 Masraf</button><button onclick="pjEvSheet('+q(id)+',\'\',\'note\')">📝 Not</button></div>';
-  if(o.miss.length)out+='<div class="tip warning"><div>⚠️</div><div><b>'+o.miss.length+' alımda kur girilmemiş</b><p style="margin:2px 0 0;font-size:.85rem">'+o.miss.map(function(e){return'<a onclick="pjEvSheet('+q(id)+','+q(e.id)+')">'+dt(e.d)+' · '+pjAmt(+e.a,cur)+'</a>'}).join(', ')+'. Dokunup kuru girin; ortalama kur ve kur farkı buna göre düzelir.</p></div></div>';
+  if(o.miss.length)out+='<div class="tip warning"><div>⚠️</div><div><b>'+o.miss.length+' alımda kur girilmemiş</b><p style="margin:2px 0 0;font-size:.85rem">'+o.miss.map(function(e){return'<a onclick="pjEvSheet('+q(id)+','+q(e.id)+')">'+dt(e.d)+' · '+pjAmt(+e.a,cur)+'</a>'}).join(', ')+'. Dokunup kuru girin; ortalama kur ve kur farkı buna göre düzelir. Döviz size ödül ya da hediye olarak geldiyse kaydın türünü <b>🎁 Ödül / hediye</b> yapın: masrafsız sayılır, kur farkına girmez.</p></div></div>';
   if(D){
     var li=function(l,v,cls,sub){return'<li><span>'+l+(sub?'<br><small class="muted">'+sub+'</small>':'')+'</span><b class="num'+(cls?' '+cls:'')+'">'+v+'</b></li>'};
     out+='<div class="card"><h2>Borç özeti</h2><ul class="list">'+
@@ -2736,10 +2737,10 @@ function vProject(){
       (fx&&o.base?li('Borç günü kuru',pjPx(o.base,cur)+' ₺','','borç o gün '+hv(m0(o.P*o.base))+' idi'):'')+
       li('Ödenen',hv(pjAmt(o.paid,cur)),'in',o.nPay+' ödeme · %'+fmtPct(o.pct))+
       li('Kalan',hv(pjAmt(o.rem,cur)),'out',fx&&o.now?'bugünkü kurla '+hv(m0(o.remTry)):'')+
-      (fx?li('Alınan döviz',hv(pjAmt(o.bought,cur)),'',o.boughtR?'ödenen TL '+hv(m0(o.tl)):'')+
+      (fx?li('Alınan döviz',hv(pjAmt(o.bought,cur)),'',[o.boughtR?'ödenen TL '+hv(m0(o.tl)):'',o.gift?'🎁 '+hv(pjAmt(o.gift,cur))+' ödül / hediye, masrafsız':''].filter(Boolean).join(' · '))+
         li('Kasada (alınmış, ödenmemiş)',hv(pjAmt(o.kasa,cur)),'',o.kasaTry?'≈ '+hv(m0(o.kasaTry)):'')+
         li('Daha alınacak',hv(pjAmt(o.toBuy,cur)),'',o.now?'bugünkü kurla '+hv(m0(o.toBuy*o.now)):'')+
-        li('Ortalama alış kuru',o.avg?pjPx(o.avg,cur)+' ₺':'—','',o.avg&&o.base?'borç günü kurundan %'+fmtPct((o.avg/o.base-1)*100)+' '+(o.avg>=o.base?'yukarıda':'aşağıda'):'')+
+        li('Ortalama alış kuru',o.avg?pjPx(o.avg,cur)+' ₺':'—','',o.avg&&o.base?(o.gift?'ödül hariç · ':'')+'borç günü kurundan %'+fmtPct((o.avg/o.base-1)*100)+' '+(o.avg>=o.base?'yukarıda':'aşağıda'):'')+
         li('Kur farkı zararı (bugüne kadar)',(o.loss>=0?'−':'+')+hv(m0(Math.abs(o.loss))),o.loss>0?'out':'in','her alımda: tutar × (alış kuru − borç günü kuru)')+
         (o.now&&o.base&&o.toBuy?li('Kalanı bugünkü kurla alırsanız',(o.openLoss>=0?'−':'+')+hv(m0(Math.abs(o.openLoss))),o.openLoss>0?'out':'in',pjAmt(o.toBuy,cur)+' × ('+pjPx(o.now,cur)+' − '+pjPx(o.base,cur)+')'):''):'')+
       (D.method?li('Ödeme şekli',h(D.method)):'')+'</ul></div>';
@@ -2784,6 +2785,7 @@ function vProject(){
 function pjArchive(id){var p=pjFind(id);if(!p)return;act('pjSave',{id:id,name:p.name,kind:p.kind,member_id:p.member_id,note:p.note,archived:!p.archived},p.archived?'Arşivden çıkarıldı':'Arşivlendi')}
 function pjEvRow(p,o,e){var t=PJ_EV[e.t]||PJ_EV.note,cur=o.cur,a=+e.a||0,r=+e.r||0,sub=dt(e.d),amt='',cls='';
   if(e.t==='buy'){amt=pjAmt(a,cur);sub+=r?' · kur '+pjPx(r,cur)+' ₺ · '+m0(a*r)+(o.base?' · kur farkı '+(r>=o.base?'−':'+')+m0(Math.abs(a*(r-o.base))):''):' · <span style="color:var(--warning)">kur girilmedi</span>'}
+  else if(e.t==='gift'){amt=pjAmt(a,cur);cls='in';sub+=' · masrafsız, kur farkı yok'}
   else if(e.t==='pay'){amt=pjAmt(a,cur);cls='in';sub+=o.fx?(r?' · TL ile, kur '+pjPx(r,cur)+' ₺':' · kasadan'):''}
   else if(e.t==='cost'){amt=m0(a);cls='out'}
   else if(e.t==='value'){amt=m0(a)}
@@ -2857,7 +2859,7 @@ function pjSave(f,id){var d=formData(f),nid=id||pjId(),old=id?pjFind(id):null;
 
 // ---- Kayıt ekle / düzenle: döviz alımı, ödeme, masraf, değer, not ----
 function pjEvSheet(pid,eid,type){var p=pjFind(pid);if(!p)return;var o=pjCalc(p),e=eid?(p.events||[]).find(function(x){return x.id===eid}):{t:type||'pay',d:S.today};if(!e)return;
-  var sy=pjSym(o.cur),types=(o.fx?[['buy','💱 Döviz alımı']]:[]).concat(p.debt?[['pay','✅ Ödeme']]:[]).concat([['cost','🧾 Masraf'],['value','🏷️ Değer'],['note','📝 Not']]);
+  var sy=pjSym(o.cur),types=(o.fx?[['buy','💱 Döviz alımı'],['gift','🎁 Ödül / hediye']]:[]).concat(p.debt?[['pay','✅ Ödeme']]:[]).concat([['cost','🧾 Masraf'],['value','🏷️ Değer'],['note','📝 Not']]);
   var body='<div>'+pills('t',types,e.t,{onchange:'pjEvT()'})+'</div>'+
     '<div class="fgrp"><label><span>Tarih</span><input type="date" name="d" value="'+h(e.d)+'" required style="text-align:right" onchange="pjEvT(1)"></label>'+
     '<label id="pjEa"><span id="pjEaL">Tutar</span><input name="a" inputmode="decimal" value="'+h(fmtIn(e.a))+'" oninput="pjEvPrev()"></label>'+
@@ -2865,18 +2867,19 @@ function pjEvSheet(pid,eid,type){var p=pjFind(pid);if(!p)return;var o=pjCalc(p),
     '<label id="pjEr"><span>Kur (1 '+h(sy)+' = ? ₺)</span><input name="r" inputmode="decimal" value="'+h(fmtIn(e.r))+'" oninput="pjEvPrev()"></label>'+
     '<label><span id="pjEnL">Not</span><input name="n" value="'+h(e.n||'')+'"></label></div><div id="pjEp" class="muted" style="font-size:.86rem;margin-top:8px"></div>'+
     (eid?'<p class="src"><button type="button" class="dangerlink" onclick="sure(this,function(){closeMenu();act(\'pjEventDel\',{pid:\''+pid+'\',id:\''+eid+'\'},\'Kayıt silindi\')})">Kaydı sil</button></p>':'');
-  window._pjE={pid:pid,eid:eid||'',cur:o.cur,fx:o.fx,base:o.base,kasa:o.kasa+(e.t==='pay'&&!e.r&&eid?+e.a||0:0)-(e.t==='buy'&&eid?+e.a||0:0)};
+  window._pjE={pid:pid,eid:eid||'',cur:o.cur,fx:o.fx,base:o.base,kasa:o.kasa+(e.t==='pay'&&!e.r&&eid?+e.a||0:0)-((e.t==='buy'||e.t==='gift')&&eid?+e.a||0:0)};
   sheet(eid?'Kaydı düzenle':'Yeni kayıt · '+p.name,body,'<div class="btns one"><button class="primary">Kaydet</button></div>',{form:"pjEvSave(this)"});pjEvT()}
 function pjEvT(dateChanged){var f=document.querySelector('#overlay form'),E=window._pjE;if(!f||!E)return;var t=f.elements.namedItem('t').value,sy=pjSym(E.cur),dir=f.elements.namedItem('direct').checked;
   var show=function(id,on){var el=document.getElementById(id);if(el)el.style.display=on?'':'none'};
   var needR=t==='buy'||(t==='pay'&&E.fx&&dir);
   show('pjEa',t!=='note');show('pjEdir',t==='pay'&&E.fx);show('pjEr',needR);
-  document.getElementById('pjEaL').textContent=t==='buy'?'Alınan ('+sy+')':t==='pay'?'Ödenen ('+sy+')':t==='cost'?'Tutar (₺)':t==='value'?'Güncel değer (₺)':'Tutar';
-  document.getElementById('pjEnL').textContent=t==='cost'?'Ne için? (tapu, harç, tadilat…)':t==='note'?'Not':'Not (isteğe bağlı)';
+  document.getElementById('pjEaL').textContent=t==='buy'?'Alınan ('+sy+')':t==='gift'?'Gelen ('+sy+')':t==='pay'?'Ödenen ('+sy+')':t==='cost'?'Tutar (₺)':t==='value'?'Güncel değer (₺)':'Tutar';
+  document.getElementById('pjEnL').textContent=t==='cost'?'Ne için? (tapu, harç, tadilat…)':t==='gift'?'Nereden? (ör. ödül, prim, hediye)':t==='note'?'Not':'Not (isteğe bağlı)';
   var ri=f.elements.namedItem('r');if(needR&&(!ri.value||dateChanged&&!E.eid)){var sug=pjRateOn(E.cur,f.elements.namedItem('d').value);if(sug)ri.value=fmtIn(Math.round(sug*10000)/10000)}
   pjEvPrev()}
 function pjEvPrev(){var f=document.querySelector('#overlay form'),E=window._pjE,o=document.getElementById('pjEp');if(!f||!E||!o)return;var t=f.elements.namedItem('t').value,a=parseTr(f.elements.namedItem('a').value),r=parseTr(f.elements.namedItem('r').value),dir=f.elements.namedItem('direct').checked,s='';
   if((t==='buy'||(t==='pay'&&dir))&&a&&r){var l=E.base?a*(r-E.base):0;s='= <b>'+m0(a*r)+'</b>'+(E.base?' · borç günü kuruna ('+pjPx(E.base,E.cur)+' ₺) göre kur farkı <b class="'+(l>0?'out':'in')+'">'+(l>0?'−':'+')+m0(Math.abs(l))+'</b>':'')}
+  else if(t==='gift'&&a){s='Kasaya girer; size TL maliyeti yok, kur farkı zararına ve ortalama kura katılmaz.'}
   else if(t==='pay'&&E.fx&&a){s='Kasadan ödenir · kasada '+pjAmt(E.kasa,E.cur)+(a>E.kasa+.005?' <b class="out">(kasada yeterli döviz yok; önce döviz alımını girin ya da "TL ile o gün alıp ödedim"i işaretleyin)</b>':' → '+pjAmt(E.kasa-a,E.cur)+' kalır')}
   o.innerHTML=s}
 function pjEvSave(f){var d=formData(f),E=window._pjE;if(!E)return;var needR=d.t==='buy'||(d.t==='pay'&&E.fx&&d.direct);
