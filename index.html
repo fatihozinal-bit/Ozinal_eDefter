@@ -303,7 +303,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-11-30 15:35";
+window.__WEB__ = true; window.__SITE__ = "2026-11-30 16:25";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -721,7 +721,7 @@ function parseWithRules(sender, subject, text) {
  */
 var SCHEMA = {
   members: ['id', 'name', 'aliases:j', 'email', 'color'],
-  accounts: ['id', 'member_id', 'bank', 'kind', 'name', 'identifier', 'currency', 'balance_anchor:n', 'balance_anchor_at', 'credit_limit:n', 'include:b', 'archived:b', 'notes', 'cost_anchor:n'],
+  accounts: ['id', 'member_id', 'bank', 'kind', 'name', 'identifier', 'currency', 'balance_anchor:n', 'balance_anchor_at', 'credit_limit:n', 'include:b', 'archived:b', 'notes', 'cost_anchor:n', 'portfolio'],
   tx: ['id', 'account_id', 'member_id', 'at', 'amount:n', 'currency', 'amount_try:n', 'kind', 'category', 'counterparty', 'description', 'installments:n', 'source', 'email_id', 'user_edited:b', 'cost_try:n'],
   payables: ['id', 'member_id', 'account_id', 'kind', 'title', 'amount:n', 'min_amount:n', 'future_installments:n', 'currency', 'issued_on', 'due_date', 'paid_amount:n', 'paid_at', 'status', 'email_id', 'dedupe_key', 'notes'],
   debts: ['id', 'member_id', 'direction', 'name', 'counterparty', 'principal:n', 'remaining:n', 'currency', 'monthly_payment:n', 'payment_day:n', 'end_date', 'active:b', 'notes'],
@@ -1320,12 +1320,13 @@ function handleAction(db, action, p) {
     case 'addAccount':
       if (!String(p.name || '').trim()) throw new Error('Hesap adı girin');
       db.insert('accounts', { name: String(p.name).trim(), kind: p.kind || 'cash', currency: p.currency || 'TRY', bank: p.bank || 'manual', identifier: 'manual-' + newId(), notes: p.notes || null,
-        member_id: p.member_id || null, balance_anchor: (p.kind === 'credit_card' || p.kind === 'loan' ? -Math.abs(num(p.balance) || 0) : num(p.balance) || 0), balance_anchor_at: openingAt(p.opening_date), credit_limit: num(p.credit_limit), include: true, archived: false, cost_anchor: num(p.cost) });
+        member_id: p.member_id || null, balance_anchor: (p.kind === 'credit_card' || p.kind === 'loan' ? -Math.abs(num(p.balance) || 0) : num(p.balance) || 0), balance_anchor_at: openingAt(p.opening_date), credit_limit: num(p.credit_limit), include: true, archived: false, cost_anchor: num(p.cost), portfolio: String(p.portfolio || '').trim() || null });
       takeSnapshot(db); return undefined;
     case 'updateAccount': {
       var a = db.get('accounts', p.id); if (!a) return undefined;
       a.name = p.name || a.name; a.kind = p.kind || a.kind; a.member_id = p.member_id || null; a.credit_limit = num(p.credit_limit);
       a.include = !!p.include; a.archived = !!p.archived; if (p.notes !== undefined) a.notes = p.notes || null;
+      if (p.portfolio !== undefined) a.portfolio = String(p.portfolio || '').trim() || null;
       if (p.cost !== undefined) a.cost_anchor = num(p.cost);
       var b = num(p.balance);
       if (b !== null) { a.balance_anchor = a.kind === 'credit_card' || a.kind === 'loan' ? -Math.abs(b) : b; a.balance_anchor_at = openingAt(p.opening_date); }
@@ -2300,19 +2301,32 @@ function timeline(rows,limit){var days={},order=[];rows.forEach(function(t){var 
   return order.length?order.slice(0,limit||40).map(function(d){var di=0,de=0;days[d].forEach(function(t){var k=txType(t);if(k==='in')di+=t.amount_try;if(k==='out')de-=t.amount_try});
     return'<div class="dayh"><span>'+dayLabel(d)+'</span><span class="num">'+(di?'<span class="in">+'+m0(di)+'</span> ':'')+(de?'<span class="out">−'+m0(de)+'</span>':'')+'</span></div>'+days[d].map(function(t){return txRow(t,false)}).join('')}).join(''):'<div class="empty">Bu dönemde kayıt yok<br><button class="addbtn" style="margin-top:10px" onclick="quickAdd()">＋ Kayıt ekle</button></div>'}
 function accountRow(v){var a=v.account,cur=a.currency||'TRY',st=(S.statement_history[a.id]||[])[0],r=rateNow(cur);
-  var sub=[a.kind==='credit_card'&&st?(st.status==='open'||st.status==='partial'?'Ekstre '+m0(st.amount)+' · son ödeme '+dt(st.due_date).slice(0,5):'Son ekstre '+dt(st.due_date).slice(0,5)):'',a.bank&&a.bank!=='manual'?(S.bank_names[a.bank]||a.bank):'',a.member_id?memberName(a.member_id):'',a.notes&&a.kind!=='credit_card'?a.notes:''].filter(Boolean).slice(0,2).join(' · ');
+  var sub=[ui.hg==='kind'&&a.portfolio?'💼 '+a.portfolio:'',a.kind==='credit_card'&&st?(st.status==='open'||st.status==='partial'?'Ekstre '+m0(st.amount)+' · son ödeme '+dt(st.due_date).slice(0,5):'Son ekstre '+dt(st.due_date).slice(0,5)):'',a.bank&&a.bank!=='manual'?(S.bank_names[a.bank]||a.bank):'',a.member_id?memberName(a.member_id):'',a.notes&&a.kind!=='credit_card'?a.notes:''].filter(Boolean).slice(0,ui.hg==='kind'&&a.portfolio?3:2).join(' · ');
   var val=cur==='TRY'?null:(r?v.balance*r:v.balance_try);
   return'<div class="ar" onclick="accSheet(\''+a.id+'\')">'+(cur!=='TRY'?unitIc(cur,30):'')+'<div class="t"><b>'+h(a.name)+'</b>'+(sub||v.stale?'<small class="muted">'+h(sub)+(v.stale?(sub?' · ':'')+'<span style="color:var(--warning)">bakiye girilmedi</span>':'')+'</small>':'')+'</div>'+
     '<div class="a '+(v.balance<0?'out':'')+'">'+(cur==='TRY'?money(v.balance):fmtQty(v.balance,cur))+(val!=null?'<small>'+m0(val)+'</small>':'')+'</div></div>'}
+function pfNames(){var o={};S.accounts.forEach(function(v){var p=v.account.portfolio;if(p&&!v.account.archived)o[p]=1});return Object.keys(o).sort(function(a,b){return a.localeCompare(b,'tr')})}
+function accVal(v){var r=rateNow(v.account.currency||'TRY');return r?v.balance*r:(v.balance_try||0)}
+function pfMix(vs){var by={},order=[];vs.forEach(function(v){var c=v.account.currency||'TRY';if(!(c in by)){by[c]=0;order.push(c)}by[c]+=v.balance});
+  return order.filter(function(c){return Math.abs(by[c])>=.005}).map(function(c){return c==='TRY'?money(by[c]):fmtQty(by[c],c)}).join(' · ')}
+function pfAccs(n){return S.accounts.filter(function(v){return!v.account.archived&&(v.account.portfolio||'')===n})}
 function accountsList(){var live=S.accounts.filter(function(v){return!v.account.archived});
-  var html=KIND_GROUP.concat(Object.keys(S.consts.account_kinds).filter(function(k){return!KIND_GROUP.some(function(g){return g[0]===k})}).map(function(k){return[k,String(S.consts.account_kinds[k]).toLocaleUpperCase('tr')]})).map(function(g){
+  var names=pfNames(),mode=names.length?(ui.hg||'pf'):'kind';
+  var head=names.length?'<div style="padding:8px 10px 6px"><div class="segc">'+[['pf','Portföye göre'],['kind','Türe göre']].map(function(x){return'<button class="'+(mode===x[0]?'on':'')+'" onclick="ui.hg=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join('')+'</div></div>':'';
+  if(mode==='pf'){var html=head+names.concat(['']).map(function(n){var vs=live.filter(function(v){return(v.account.portfolio||'')===n});if(!vs.length)return'';
+      vs=vs.slice().sort(function(x,y){return AK_ORDER.indexOf(x.account.kind)-AK_ORDER.indexOf(y.account.kind)||accVal(y)-accVal(x)});
+      var tot=vs.reduce(function(a,v){return a+accVal(v)},0);
+      return'<div class="gh"><span>'+(n?'💼 '+h(n.toLocaleUpperCase('tr')):'PORTFÖYSÜZ HESAPLAR')+'</span><b class="'+(tot<0?'out':'')+'">'+m0(tot)+'</b></div>'+
+        (n?'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px 2px"><small class="muted" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+h(pfMix(vs))+'</small><button class="sm fit" data-p="'+h(n)+'" onclick="accSheet(\'\',{portfolio:this.getAttribute(\'data-p\')})">＋ Hesap</button></div>':'')+
+        vs.map(accountRow).join('')}).join('')}
+  else{var html=head+KIND_GROUP.concat(Object.keys(S.consts.account_kinds).filter(function(k){return!KIND_GROUP.some(function(g){return g[0]===k})}).map(function(k){return[k,String(S.consts.account_kinds[k]).toLocaleUpperCase('tr')]})).map(function(g){
     var vs=live.filter(function(v){return v.account.kind===g[0]});if(!vs.length)return'';
     var tot=vs.reduce(function(a,v){var r=rateNow(v.account.currency||'TRY');return a+(r?v.balance*r:v.balance_try)},0);
-    return'<div class="gh"><span>'+g[1]+'</span><b class="'+(tot<0?'out':'')+'">'+m0(tot)+'</b></div>'+vs.map(accountRow).join('')}).join('');
+    return'<div class="gh"><span>'+g[1]+'</span><b class="'+(tot<0?'out':'')+'">'+m0(tot)+'</b></div>'+vs.map(accountRow).join('')}).join('')}
   var debts=(S.debts||[]).filter(function(d){return d.active});
   if(debts.length){var dt0=debts.reduce(function(a,d){return a+(d.direction==='owe'?-1:1)*(d.remaining||0)*(rateNow(d.currency||'TRY')||1)},0);
     html+='<div class="gh"><span>CARİ (BORÇ / ALACAK)</span><b class="'+(dt0<0?'out':'in')+'">'+m0(dt0)+'</b></div>'+debts.map(function(d){return'<div class="ar" onclick="debtSheet(\''+d.id+'\')"><div class="t"><b>'+h(d.name)+'</b><small class="muted">'+h([d.counterparty,d.monthly_payment?'aylık '+m0(d.monthly_payment,d.currency):''].filter(Boolean).join(' · '))+'</small></div><div class="a '+(d.direction==='owe'?'out':'in')+'">'+(d.direction==='owe'?'−':'')+money(d.remaining,d.currency)+'</div></div>'}).join('')}
-  return html||'<div class="empty">Henüz hesap yok<br><button class="addbtn" style="margin-top:10px" onclick="accSheet()">＋ Hesap ekle</button></div>'}
+  return live.length||debts.length?html:'<div class="empty">Henüz hesap yok<br><button class="addbtn" style="margin-top:10px" onclick="accSheet()">＋ Hesap ekle</button></div>'}
 function vHome(){
   var mode=ui.hm||'acc',m=ui.hmMonth||S.today.slice(0,7),nw=S.nw,A=monthAgg(m),body='',list='';ui.hmMonth=m;
   var first=!S.settings.last_sync&&!S.emails.length&&!S.accounts.length&&!(S.monthly||[]).length?'<div class="tip warning"><div>👋</div><div><b>Hoş geldiniz!</b><p>Önce hesaplarınızı (nakit, banka, kart) ekleyin; altın ve dövizinizi Varlık sekmesinden girin. Gelir ve giderleri ortadaki ＋ ile kaydedin.</p></div></div>':'';
@@ -2354,13 +2368,18 @@ function hideOn(){return!!ui.hide}
 function hv(s){return ui.hide?'•••••':s}
 function toggleHide(){ui.hide=!ui.hide;try{localStorage.setItem('edefter_hide',ui.hide?'1':'')}catch(e){}render()}
 try{ui.hide=!!localStorage.getItem('edefter_hide')}catch(e){}
-function pfList(){return[['','TÜM PORTFÖYLER']].concat((S.members||[]).length?[['_','ORTAK']].concat(S.members.map(function(m){return[m.id,String(m.name).split(' ')[0].toLocaleUpperCase('tr')]})):[])}
+function pfList(){return[['','TÜM PORTFÖYLER']].concat(pfNames().map(function(n){return['p:'+n,'💼 '+n.toLocaleUpperCase('tr')]}),(S.members||[]).length?[['_','ORTAK']].concat(S.members.map(function(m){return[m.id,String(m.name).split(' ')[0].toLocaleUpperCase('tr')]})):[])}
+function pfMatch(a,pf){if(!pf)return true;if(pf.indexOf('p:')===0)return(a.portfolio||'')===pf.slice(2);if(pf==='_')return!a.member_id;return a.member_id===pf}
+function pfCard(){var names=pfNames();
+  if(!names.length)return'<div class="card"><div class="gtitle"><h2>Portföyler</h2></div><p class="muted" style="margin:0;font-size:.86rem">Aynı bankadaki ya da aynı amaçtaki TL, euro, altın hesaplarını bir çatı altında toplamak için hesap kartında <b>Portföy</b> adını yazın (ör. Kuveyt Türk, Evlilik birikimi).</p></div>';
+  return'<div class="card"><div class="gtitle"><h2>Portföyler</h2><small class="muted">dokununca üstte o portföy görünür</small></div>'+names.map(function(n){var vs=pfAccs(n),tot=vs.reduce(function(a,v){return a+accVal(v)},0);
+    return'<div class="trow" data-p="'+h(n)+'" onclick="ui.pf=\'p:\'+this.getAttribute(\'data-p\');ui.spMode=\'val\';render();window.scrollTo(0,0)">'+icon('💼',200)+'<div class="t"><b>'+h(n)+'</b><small>'+h(pfMix(vs))+'</small></div><div class="a num">'+hv(inHu(tot))+'<small>'+vs.length+' hesap</small></div></div>'}).join('')+'</div>'}
 function pfStep(d){var l=pfList(),i=l.findIndex(function(x){return x[0]===(ui.pf||'')});ui.pf=l[(i+d+l.length)%l.length][0];render()}
 function huStep(){var l=['TRY','USD','EUR','XAU'];ui.hu=l[(l.indexOf(ui.hu||'TRY')+1)%l.length];render()}
 function inHu(v,dec){var hu=ui.hu||'TRY';return hu==='TRY'?m0(v):money(v/(rateNow(hu)||1),hu,dec!=null?dec:hu==='XAU'?1:0)}
 function holdings(pf){var by={},grp={tl:0,fx:0,gold:0,silver:0,inv:0,prop:0},gcost={tl:0,fx:0,gold:0,silver:0,inv:0,prop:0},gday={},dchg=0;pf=pf||'';
   S.accounts.forEach(function(v){var a=v.account;if(a.archived||!a.include||a.kind==='credit_card'||a.kind==='loan'||!(v.balance>0))return;
-    if(pf==='_'&&a.member_id)return;if(pf&&pf!=='_'&&a.member_id!==pf)return;
+    if(!pfMatch(a,pf))return;
     var cur=a.currency||'TRY',r=rateNow(cur),val=r?v.balance*r:(v.balance_try||0);
     var g=a.kind==='property'?'prop':cur!=='TRY'?((UNITS[cur]&&UNITS[cur].g)||'fx'):a.kind==='gold'?'gold':(a.kind==='investment'||a.kind==='pension')?'inv':'tl';
     var c=cur!=='TRY'&&v.cost?(v.cost.qty>0?v.cost.cost*Math.min(1,v.balance/v.cost.qty):0):val;
@@ -2373,6 +2392,7 @@ function plTxt(v,base,cls){var p=base>0?v/base*100:null;return'<span class="'+(c
 function vAssets(){var seg=view==='market'?'market':'assets';
   return'<div class="segc seg3">'+[['assets','Varlıklarım'],['market','Canlı piyasa']].map(function(x){return'<button class="'+(seg===x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>'+(seg==='market'?marketPage():holdPage())}
 function holdPage(){
+  if(ui.pf&&!pfList().some(function(x){return x[0]===ui.pf}))ui.pf='';
   var pf=ui.pf||'',pfl=pfList(),pfn=(pfl.find(function(x){return x[0]===pf})||pfl[0])[1],H=holdings(pf),mode=ui.spMode||'val',hu=ui.hu||'TRY';
   var keys=['tl','fx','gold','silver'].filter(function(k){return H.grp[k]>0}),plPct=H.cost>0?H.pl/H.cost*100:null;
   var center=mode==='val'?'<div><div class="v">'+hv(inHu(H.hand))+'</div>'+(H.cost>0&&Math.abs(H.pl)>=1?'<button class="plpill '+(H.pl>=0?'up':'dn')+'" onclick="ui.spMode=\'pl\';render()" style="pointer-events:auto" aria-label="Kâr / zarar">'+(H.pl>=0?'+':'−')+hv(inHu(Math.abs(H.pl)))+' · %'+fmtPct(Math.abs(plPct))+'</button>':'<small style="opacity:.75">'+(Math.abs(H.dchg)>=1?'bugün '+(H.dchg>0?'+':'−')+hv(inHu(Math.abs(H.dchg))):'toplam değer')+'</small>')+'</div>'
@@ -2384,14 +2404,14 @@ function holdPage(){
     '<div class="donutw">'+(mode==='val'?donutSvg(keys.map(function(k){return{v:H.grp[k],c:GRP[k][1]}})):gaugeSvg(plPct))+'<div class="ctr">'+center+'</div></div>'+
     (mode==='pl'&&Math.abs(H.dchg)>=1?'<div style="text-align:center;margin-top:-14px"><span class="plpill '+(H.dchg>=0?'up':'dn')+'">bugün '+(H.dchg>=0?'+':'−')+hv(inHu(Math.abs(H.dchg)))+' · %'+fmtPct(Math.abs(H.dchg)/((H.hand-H.dchg)||1)*100)+'</span></div>':'')+
     (pfl.length>1?'<div class="pfsel"><button class="arr" aria-label="Önceki portföy" onclick="pfStep(-1)">‹</button><span>'+h(pfn)+'</span><button class="arr" aria-label="Sonraki portföy" onclick="pfStep(1)">›</button></div>':'<div style="height:12px"></div>')+below+'</div>';
-  var tl=S.accounts.filter(function(v){var a=v.account;if(a.archived||a.currency!=='TRY'||['cash','checking','savings'].indexOf(a.kind)<0)return false;if(pf==='_')return!a.member_id;if(pf)return a.member_id===pf;return true}).sort(function(x,y){return y.balance-x.balance});
+  var tl=S.accounts.filter(function(v){var a=v.account;if(a.archived||a.currency!=='TRY'||['cash','checking','savings'].indexOf(a.kind)<0)return false;return pfMatch(a,pf)}).sort(function(x,y){return y.balance-x.balance});
   return spa+mkStatusRow()+
     '<div class="card"><div class="gtitle"><h2>Altın & döviz</h2><button class="addbtn" onclick="holdSheet()">＋ Ekle</button></div>'+
     (H.list.length?H.list.map(function(o){var rn=rateNow(o.code),pl=o.val-o.cost,avg=o.qty>0?o.cost/o.qty:0;
       return'<div class="trow" onclick="unitSheet(\''+o.code+'\')">'+unitIc(o.code,40)+'<div class="t"><b>'+h(uName(o.code))+'</b><small>'+fmtQty(o.qty,o.code)+(rn?' · '+(isEst(o.code)?'≈ ':'')+px(rn,o.code)+' ₺':'')+'</small><small>'+(o.cost>0?'ort. maliyet '+hv(px(avg,o.code))+' ₺'+(o.est?' (tahmini)':''):'maliyet girilmedi')+'</small></div>'+
         '<div class="a num">'+hv(m0(o.val))+(o.cost>0&&Math.abs(pl)>=1?'<small class="'+(pl>=0?'gain':'loss')+'">'+(pl>=0?'+':'−')+hv(m0(Math.abs(pl)))+' · %'+fmtPct(Math.abs(pl)/o.cost*100)+'</small>':'')+'<small>'+chgPill(rateChg(o.code))+'</small></div></div>'}).join('')
       :'<div class="empty">Elinizdeki altını ve dövizi ekleyin; değeri ve kâr/zararı canlı fiyatlarla hesaplanır.<div class="row" style="justify-content:center;margin-top:12px"><button class="fit" onclick="holdSheet(\'CEYREK\')">'+unitIc('CEYREK',22)+' Altın ekle</button><button class="fit" onclick="holdSheet(\'USD\')">'+unitIc('USD',22)+' Döviz ekle</button></div></div>')+'</div>'+
-    pjAssetCard()+
+    pfCard()+pjAssetCard()+
     (tl.length?'<div class="card"><div class="gtitle"><h2>TL nakit & banka</h2><b class="num">'+hv(m0(H.grp.tl))+'</b></div>'+tl.slice(0,6).map(function(v){var a=v.account,ic=AK_IC[a.kind]||['•',210];return'<div class="trow" onclick="accSheet(\''+a.id+'\')">'+icon(ic[0],ic[1])+'<div class="t"><b>'+h(a.name)+'</b><small>'+h(a.member_id?memberName(a.member_id):'Ortak')+(v.stale?' · <span style="color:var(--warning)">bakiye girilmedi</span>':'')+'</small></div><div class="a num '+(v.balance<0?'out':'')+'">'+hv(m0(v.balance))+'</div></div>'}).join('')+'</div>':'')+
     '<div class="card"><ul class="list"><li><span>Diğer varlıklar (yatırım, BES, gayrimenkul)</span><b class="num">'+hv(m0(H.grp.inv+H.grp.prop))+'</b></li><li><span>Borçlar (kart, kredi, kişiler)</span><b class="num out">−'+hv(m0(S.nw.debts))+'</b></li><li><span><b>Net varlık</b> <small class="muted">tüm hane</small></span><b class="num">'+hv(m0(S.nw.net))+'</b></li></ul><a style="font-size:.85rem" onclick="go(\'value\')">💎 Paranın değeri raporu →</a></div>';
 }
@@ -2648,15 +2668,12 @@ function pjAssetCard(){var L=(S.projects||[]).filter(function(p){return!p.archiv
       return'<div class="trow" onclick="pjOpen(\''+p.id+'\')">'+icon(k[0],k[2])+'<div class="t"><b>'+h(p.name)+'</b><small>'+(p.debt?'%'+fmtPct(o.pct)+' ödendi'+(o.end?' · bitiş '+pjMon(o.end):''):h(k[1]))+'</small></div>'+
         '<div class="a num">'+(o.value!=null?hv(m0(o.value)):'')+(p.debt?'<small class="loss">'+hv(m0(o.rem,o.cur))+' borç</small>':'')+'</div></div>'}).join('')
     :'<div class="empty" style="padding:10px 4px">Ev, araba, şirket ya da yatırım için dosya açın: borcun para birimi, kuru, ödemeleri ve kur farkı burada izlenir.</div>')+'</div>'}
-function pjArchNote(){return(S.notes||[]).find(function(n){return/ev ?ödeme|ödeme planı|borç/i.test(n.title||'')})||null}
 
 function vProjects(){
-  var all=S.projects||[],L=all.filter(function(p){return!p.archived}),ar=all.filter(function(p){return p.archived}),nt=pjArchNote();
+  var all=S.projects||[],L=all.filter(function(p){return!p.archived}),ar=all.filter(function(p){return p.archived});
   return'<div class="headrow"><h1>🗂️ Takip dosyaları</h1><button class="addbtn" onclick="pjSheet()">＋ Yeni dosya</button></div>'+
   '<p class="muted" style="margin:0 0 10px">Ev, araba, şirket ya da bir yatırım için dosya açın: borcu hangi para biriminde ve hangi kurdan aldığınız, döviz alışlarınız, ödemeleriniz, kur farkı zararınız ve borcun ne zaman biteceği burada.</p>'+
-  (L.length?L.map(pjCard).join(''):'<div class="card empty">Henüz dosya yok. ＋ Yeni dosya ile açın ya da aşağıdan Excel\'den aktarın.</div>')+
-  '<div class="card"><h2>📥 Excel\'den aktar</h2><p class="muted" style="margin:0 0 10px;font-size:.86rem">"Ev Ödeme" gibi bir sayfadaki tarih, alınan döviz, kur ve ödenen sütunları okunur. Aktarmadan önce özetini görürsünüz; onaylamadan hiçbir şey eklenmez.</p><div class="row">'+
-    (nt?'<button class="fit" onclick="pjFromNote(\''+nt.id+'\')">📁 Excel arşivinden: '+h(nt.title)+'</button>':'')+'<button class="fit" onclick="pjImportFile()">📄 Excel dosyası seç</button></div></div>'+
+  (L.length?L.map(pjCard).join(''):'<div class="card empty">Henüz dosya yok. ＋ Yeni dosya ile açın.</div>')+
   (ar.length?'<div class="card"><details><summary>Arşivlenen dosyalar ('+ar.length+')</summary>'+ar.map(pjCard).join('')+'</details></div>':'');
 }
 
@@ -2832,81 +2849,6 @@ function pjEvSave(f){var d=formData(f),E=window._pjE;if(!E)return;var needR=d.t=
   if(d.t==='buy'&&!(ev.r>0)){toast('Alış kurunu girin',true);return}
   act('pjEvent',{pid:E.pid,ev:ev},'Kaydedildi').then(function(r){if(r)closeMenu()})}
 
-// ---- Excel'den aktar: "Alınan / Kur / Ödenen" sütunlu borç sayfası (ör. "1. Ev Ödeme") ----
-var PJI=null;
-function pjNum(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;if(v instanceof Date)return null;var s=String(v).replace(/[\s%₺$€£]/g,'');if(!/^[-+]?[\d.,]+$/.test(s))return null;return parseTr(s)}
-function pjDate(v){if(v instanceof Date){if(isNaN(v))return null;var x=new Date(v.getTime()+432e5);return toISO(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))}
-  if(typeof v==='number'){if(v>30000&&v<80000)return new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10);return null}
-  var s=String(v==null?'':v).trim();if(!/^\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4}/.test(s))return null;return toISO(s)}
-function pjR2(v){return Math.round(v*100)/100}
-function pjMode(arr){var c={},best=null;arr.forEach(function(v){c[v]=(c[v]||0)+1;if(best===null||c[v]>c[best])best=v});return best}
-function pjParse(aoa,sheetName){
-  var hr=-1,cB=-1,cR=-1,cP=-1,cK=-1,cKR=-1,cF=-1,curTxt='',i,j;
-  for(i=0;i<Math.min(aoa.length,40)&&hr<0;i++){var row=aoa[i]||[];cB=cR=cP=cK=cKR=cF=-1;
-    for(j=0;j<row.length;j++){if(cB<0&&typeof row[j]==='string'&&/^(alınan|alinan|alım|alim|alış|alis)/.test(norm(row[j]))){cB=j;curTxt=row[j]}}
-    if(cB<1)continue;
-    for(j=cB+1;j<row.length;j++){var s2=typeof row[j]==='string'?norm(row[j]):'';
-      if(cR<0&&/^(kur|alışkuru|aliskuru)$/.test(s2))cR=j;if(cP<0&&/^(ödenen|odenen|ödeme|odeme)$/.test(s2))cP=j;if(cK<0&&/^kalanresmi$/.test(s2))cK=j;if(cKR<0&&/^kalanreel$/.test(s2))cKR=j;if(cF<0&&/zarar|^fark/.test(s2))cF=j}
-    if(cR>=0&&cP>=0)hr=i}
-  if(hr<0)return null;
-  var cD=cB-1,evs=[],first=null,miss=[],payA=[],payD=[];
-  for(i=hr+1;i<aoa.length;i++){var r=aoa[i]||[],d=pjDate(r[cD]);if(!d)continue;var b=pjNum(r[cB]),k=pjNum(r[cR]),pd=pjNum(r[cP]);
-    if(b>0){evs.push({t:'buy',d:d,a:pjR2(b),r:k>0?k:null,n:null});if(!(k>0))miss.push({d:d,a:pjR2(b)})}
-    if(pd>0){evs.push({t:'pay',d:d,a:pjR2(pd),r:null,n:null});payA.push(pjR2(pd));payD.push(+d.slice(8,10))}
-    if(!first&&(b>0||pd>0))first={row:r,b:b>0?b:0,pd:pd>0?pd:0,d:d}}
-  if(!evs.length)return null;
-  var lab=function(re){for(var i=0;i<aoa.length;i++){var row=aoa[i]||[];for(var j=0;j<row.length;j++){if(typeof row[j]==='string'&&re.test(norm(row[j]))){for(var q=j+1;q<Math.min(row.length,j+4);q++){var v=pjNum(row[q]);if(v!=null)return v}}}}return null};
-  var labTxt=function(re){for(var i=0;i<aoa.length;i++){var row=aoa[i]||[];for(var j=0;j<row.length;j++)if(typeof row[j]==='string'&&re.test(norm(row[j])))return String(row[j]).trim()}return null};
-  var P=null;if(cK>=0){var k0=pjNum(first.row[cK]);if(k0>0)P=k0+first.pd}
-  if(!P&&cKR>=0){var kr=pjNum(first.row[cKR]);if(kr!=null&&kr>=0)P=kr+first.b}
-  var cur=curOf(curTxt);if(!cur||cur==='TRY')cur='EUR';
-  var base=lab(/^borç(gk|günükuru|günkuru|kuru)$/);
-  if(!(base>0)&&cF>=0){for(i=hr+1;i<aoa.length&&!(base>0);i++){var rr=aoa[i]||[],bb=pjNum(rr[cB]),kk=pjNum(rr[cR]),ff=pjNum(rr[cF]);if(bb>0&&kk>0&&ff!=null)base=pjR2(kk-ff/bb)}}
-  if(!(base>0)){var fb=evs.find(function(e){return e.t==='buy'&&e.r});base=fb?fb.r:null}
-  var price=lab(/^(ev|daire|araba|araç|arsa)?(satış|satis)$|^(alış|alis|satış|satis)bedeli$/)||lab(/^evindeğeri$/),costs=[];
-  [[/tapu/,'Tapu'],[/^harç$/,'Harç']].forEach(function(x){var v=lab(x[0]);if(v>0)costs.push({t:'cost',d:first.d,a:pjR2(v),r:null,n:labTxt(x[0])||x[1]})});
-  var value=lab(/^güncel(değer|değeri)?$/),nm=String(sheetName||'Borç').replace(/^\s*\d+\s*[.)-]\s*/,'').trim()||'Borç',nn=norm(nm);
-  var kind=/ev|daire|konut/.test(nn)?'home':/araba|araç|oto/.test(nn)?'car':/şirket|sirket/.test(nn)?'company':/arsa|tarla/.test(nn)?'land':/dükkan|dükkân/.test(nn)?'shop':'other';
-  return{sheet:String(sheetName||''),name:nm,kind:kind,cur:cur,miss:miss,
-    debt:{currency:cur,principal:P,start:first.d,base_rate:base,monthly:payA.length?pjMode(payA):null,day:payD.length?Math.min(28,pjMode(payD)):1,growth:1},
-    asset:price>0?{price:price,date:first.d}:null,value_now:value>0&&value!==price?value:null,events:evs.concat(costs)}}
-function pjImportFile(){pickFile('.xlsx,.xls,.xlsm').then(function(f){if(!f)return;busy(true);return needXLSX().then(function(X){return f.arrayBuffer().then(function(buf){
-  var wb=X.read(buf,{type:'array',cellDates:true}),found=[];
-  wb.SheetNames.forEach(function(n){try{var x=pjParse(X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),n);if(x)found.push(x)}catch(e){}});
-  if(!found.length)throw new Error('Dosyada "Alınan / Kur / Ödenen" sütunlu bir borç sayfası bulunamadı');
-  pjImportPreview(found,0)})})}).catch(function(e){toast((e&&e.message)||String(e),true)}).finally(function(){busy(false)})}
-function pjFromNote(id){busy(true);call('note',{id:id}).then(function(r){var n=r&&r.note;if(!n)throw new Error('Arşiv sayfası bulunamadı');var x=pjParse(n.rows||[],n.title);if(!x)throw new Error('"'+n.title+'" sayfasında Alınan / Kur / Ödenen sütunları bulunamadı');pjImportPreview([x],0)})
-  .catch(function(e){toast((e&&e.message)||String(e),true)}).finally(function(){busy(false)})}
-function pjImportPreview(list,ix){PJI={list:list,ix:ix||0};var x=list[PJI.ix],D=x.debt,o=pjCalc({debt:D,asset:x.asset,events:x.events.concat(x.value_now?[{t:'value',d:S.today,a:x.value_now}]:[])}),cur=x.cur;
-  var same=(S.projects||[]).some(function(p){return norm(p.name)===norm(x.name)});
-  var li=function(l,v,sub){return'<li><span>'+l+(sub?'<br><small class="muted">'+sub+'</small>':'')+'</span><b class="num">'+v+'</b></li>'};
-  var body=(list.length>1?'<div><p class="flabel">Sayfa</p><div class="hs">'+list.map(function(y,i){return'<button type="button" class="pill'+(i===PJI.ix?' on':'')+'" onclick="pjImportPreview(PJI.list,'+i+')">'+h(y.sheet)+'</button>'}).join('')+'</div></div>':'')+
-    '<p class="muted" style="margin:0;font-size:.86rem">Okunan sayfa: <b>'+h(x.sheet)+'</b>. Bilgileri kontrol edin, gerekirse düzeltin.</p>'+
-    (same?'<div class="tip warning"><div>⚠️</div><div><b>Bu adla bir dosya zaten var</b><p style="margin:2px 0 0;font-size:.85rem">Aktarırsanız ikinci bir dosya açılır.</p></div></div>':'')+
-    '<div class="fgrp"><label><span>Dosya adı</span><input name="name" value="'+h(x.name)+'"></label>'+
-    '<label><span>Toplam borç ('+h(pjSym(cur))+')</span><input name="principal" inputmode="decimal" value="'+h(fmtIn(D.principal))+'"></label>'+
-    '<label><span>Borç günü kuru (₺)</span><input name="base_rate" inputmode="decimal" value="'+h(fmtIn(D.base_rate))+'"></label>'+
-    '<label><span>Kimden</span><input name="counterparty" value="" placeholder="Kişi / banka"></label>'+
-    '<label><span>Aylık ödeme planı ('+h(pjSym(cur))+')</span><input name="monthly" inputmode="decimal" value="'+h(fmtIn(D.monthly))+'"></label>'+
-    '<label><span>Ödeme günü</span><input type="number" name="day" min="1" max="28" value="'+h(D.day||1)+'"></label></div>'+
-    '<div><p class="flabel">Tür</p>'+pills('kind',Object.keys(PJ_KINDS).map(function(k){return[k,PJ_KINDS[k][0]+' '+PJ_KINDS[k][1]]}),x.kind)+'</div>'+
-    '<div><p class="flabel">Kimin</p>'+memberPills('member_id','')+'</div>'+
-    '<div class="card" style="margin:0"><h2>Okunanlar</h2><ul class="list">'+
-      li('Döviz alımı',o.nBuy+' kayıt · '+pjAmt(o.bought,cur),o.avg?'ortalama kur '+pjPx(o.avg,cur)+' ₺':'')+
-      li('Ödeme',o.nPay+' kayıt · '+pjAmt(o.paid,cur))+
-      li('Kalan borç',pjAmt(o.rem,cur),'kasada '+pjAmt(o.kasa,cur)+' · daha alınacak '+pjAmt(o.toBuy,cur))+
-      li('Kur farkı zararı',m0(o.loss),D.base_rate?'borç günü kuru '+pjPx(D.base_rate,cur)+' ₺ ile':'')+
-      (x.asset?li('Alış bedeli',m0(x.asset.price),dt(x.asset.date)):'')+
-      (o.costList.length?li('Masraflar',m0(o.costs),o.costList.map(function(e){return h(e.n)+' '+m0(e.a)}).join(' · ')):'')+
-      (x.value_now?li('Güncel değer',m0(x.value_now)):'')+'</ul>'+
-      (x.miss.length?'<div class="tip warning" style="margin-top:8px"><div>⚠️</div><div><b>'+x.miss.length+' alımda kur yok</b><p style="margin:2px 0 0;font-size:.85rem">'+x.miss.map(function(m){return dt(m.d)+' · '+pjAmt(m.a,cur)}).join(', ')+'. Aktardıktan sonra kayda dokunup kuru girin.</p></div></div>':'')+'</div>';
-  sheet('Excel\'den aktar',body,'<div class="btns one"><button class="primary">Aktar</button></div>',{form:'pjImportGo(this)'})}
-function pjImportGo(f){if(!PJI)return;var x=PJI.list[PJI.ix],d=formData(f),nid=pjId();
-  var debt=Object.assign({},x.debt,{principal:parseTr(d.principal),base_rate:parseTr(d.base_rate),monthly:parseTr(d.monthly),day:parseTr(d.day),counterparty:d.counterparty});
-  if(!(debt.principal>0)){toast('Toplam borcu girin',true);return}if(!(debt.base_rate>0)){toast('Borç günü kurunu girin',true);return}
-  act('pjSave',{id:nid,name:d.name||x.name,kind:d.kind,member_id:d.member_id,note:'Excel\'den aktarıldı: '+x.sheet+' ('+dt(S.today)+')',debt:debt,asset:x.asset,value_now:x.value_now,events:x.events},'Aktarıldı')
-    .then(function(r){if(!r)return;PJI=null;closeMenu();ui.pj=nid;go('project')})}
-
 // ---- İki dokunuşla onay (tarayıcı onay pencereleri her yerde çalışmadığı için) ----
 function sure(btn,fn){if(btn.classList.contains('armed')){btn.classList.remove('armed');fn();return}var t=btn.textContent;btn.classList.add('armed');btn.textContent='Emin misiniz?';setTimeout(function(){if(btn.isConnected){btn.classList.remove('armed');btn.textContent=t}},3000)}
 
@@ -3009,18 +2951,20 @@ function txRow(t,showDate){var acc=accById(t.account_id),sub=[t.kind==='transfer
   '<div class="a num '+(txType(t)==='tr'?'':t.amount>0?'in':'out')+'">'+(t.amount>0?'+':'')+money(t.amount,t.currency)+(t.currency!=='TRY'?'<small class="muted">≈ '+m0(t.amount_try)+'</small>':'')+'</div></div>'}
 function txList(rows){return rows.length?rows.map(function(t){return txRow(t,true)}).join(''):'<div class="empty">Henüz işlem yok. ＋ ile ekleyin.</div>'}
 // ---- Hesaplar --------------------------------------------------------------------
-function accSheet(id){
-  var v=id&&S.accounts.find(function(x){return x.account.id===id}),a=v?v.account:{kind:'cash',currency:'TRY',include:true},edit=!!v,st=edit?(S.statement_history[a.id]||[]):[];
+function accSheet(id,pre){
+  var v=id&&S.accounts.find(function(x){return x.account.id===id}),a=v?v.account:{kind:'cash',currency:'TRY',include:true,portfolio:pre&&pre.portfolio||''},edit=!!v,st=edit?(S.statement_history[a.id]||[]):[];
   var kinds=AK_ORDER.concat(Object.keys(S.consts.account_kinds).filter(function(k){return AK_ORDER.indexOf(k)<0}));
   var balLbl=function(k){return k==='credit_card'?'Açılış kart borcu':k==='loan'?'Açılış kredi borcu':k==='gold'?'Açılış miktarı (adet / gram)':k==='property'?'Tahmini değer':'Açılış bakiyesi'};
   var body='<div><p class="flabel">Tür</p>'+pills('kind',kinds.map(function(k){var ic=AK_IC[k]||['•',210];return[k,icon(ic[0],ic[1])+'<span>'+h(S.consts.account_kinds[k]||k)+'</span>']}),a.kind,{grid:1,onchange:"accKind(this.value)"})+'</div>'+
     '<div class="fgrp"><label><span>Ad</span><input name="name" required value="'+h(a.name||'')+'" placeholder="Örn. Cüzdan, Kuveyt Türk vadesiz"></label>'+
+    '<label><span>Portföy</span><input name="portfolio" list="pfDl" value="'+h(a.portfolio||'')+'" placeholder="Örn. Kuveyt Türk (isteğe bağlı)" autocomplete="off"><datalist id="pfDl">'+pfNames().map(function(n){return'<option value="'+h(n)+'">'}).join('')+'</datalist></label>'+
     '<label><span id="balL">'+balLbl(a.kind)+'</span><input name="balance" inputmode="decimal" value="'+(edit?h(fmtIn(Math.abs(a.balance_anchor||0))):'')+'" placeholder="0"></label>'+
     '<label><span>Açılış tarihi</span><input type="date" name="opening_date" value="'+(a.balance_anchor_at||S.today).slice(0,10)+'" style="text-align:right"></label>'+
     (edit&&a.kind!=='property'?'<label><span>Bugünkü gerçek bakiye</span><input name="actual" inputmode="decimal" placeholder="şu an '+h(fmtIn(Math.abs(v.balance)))+'"></label>':'')+
     '<label id="costRow" style="'+((a.currency||'TRY')!=='TRY'?'':'display:none')+'"><span>Açılıştaki toplam alış maliyeti (₺)</span><input name="cost" inputmode="decimal" value="'+(a.cost_anchor!=null?h(fmtIn(a.cost_anchor)):'')+'" placeholder="isteğe bağlı"></label>'+
     '<label id="limRow" style="'+(a.kind==='credit_card'?'':'display:none')+'"><span>Kart limiti</span><input name="credit_limit" inputmode="decimal" value="'+h(fmtIn(a.credit_limit))+'" placeholder="isteğe bağlı"></label></div>'+
     (edit?'<p class="muted" style="margin:-6px 0 0;font-size:.8rem">Para birimi '+h(a.currency)+' · güncel bakiye <b>'+money(v.balance,a.currency)+'</b> (açılış + sonraki hareketler). Gerçek bakiye farklıysa yazın; fark "bakiye düzeltme" fişi olarak işlenir.'+(v.cost&&v.cost.qty>0?' Bugünkü maliyet <b>'+m0(v.cost.cost)+'</b>'+(v.cost.est?' (açılış maliyeti girilmediği için tahmini)':'')+'.':'')+'</p>':'<div><p class="flabel">Para birimi / birim</p>'+pills('currency',['TRY'].concat(FX_UNITS,GOLD_UNITS,['XAG']).map(function(c){return[c,unitIc(c,20)+' '+h(c==='TRY'?'TL':UNITS[c].t)]}),'TRY',{onchange:"var r=document.getElementById('costRow');if(r)r.style.display=this.value==='TRY'?'none':''"})+'</div>')+
+    '<p class="muted" style="margin:-4px 0 0;font-size:.8rem">Her hesap tek para birimindedir. Aynı bankadaki ya da aynı amaçtaki TL, euro, altın hesaplarına aynı <b>portföy</b> adını verin; Defter ve Varlık\'ta bir çatı altında toplanır.</p>'+
     '<div><p class="flabel">Sahibi</p>'+memberPills('member_id',a.member_id||'')+'</div>'+
     '<div class="fgrp"><label class="check"><input type="checkbox" name="include" '+(a.include!==false?'checked':'')+'> Net varlığa dahil et</label>'+(edit?'<label class="check"><input type="checkbox" name="archived" '+(a.archived?'checked':'')+'> Arşivle (listede gizle)</label>':'')+
     '<textarea name="notes" placeholder="Not: IBAN, şube, açıklama…">'+h(a.notes||'')+'</textarea></div>'+
@@ -3128,7 +3072,7 @@ function backupRestore(){pickFile('.json,application/json').then(function(f){if(
 function excelExport(){busy(true);Promise.all([needXLSX(),call('exportAll',{})]).then(function(x){var X=x[0],d=x[1].backup.data,an=function(id){var a=(d.accounts||[]).find(function(a){return a.id===id});return a?a.name:''};
   var mons=[['Ay','Bölüm','Kalem','Tutar','Plan']];(d.monthly||[]).forEach(function(m){[['income','Gelir'],['cards','Kart'],['expenses','Gider']].forEach(function(s){Object.keys(m[s[0]]||{}).forEach(function(k){mons.push([m.month,s[1],k,m[s[0]][k],m.plan?'Evet':''])})})});
   return saveFile('eDefter-'+stamp()+'.xlsx',xlsxBlob(X,[
-    ['Hesaplar',[['Hesap adı','Tür','Para birimi','Açılış bakiyesi','Açılış tarihi','Sahibi','Kart limiti','Arşiv','Not']].concat((d.accounts||[]).map(function(a){return[a.name,S.consts.account_kinds[a.kind]||a.kind,a.currency,a.balance_anchor,(a.balance_anchor_at||'').slice(0,10),memberName(a.member_id),a.credit_limit,a.archived?'Evet':'',a.notes||'']}))],
+    ['Hesaplar',[['Hesap adı','Tür','Para birimi','Açılış bakiyesi','Açılış tarihi','Sahibi','Kart limiti','Arşiv','Not','Portföy']].concat((d.accounts||[]).map(function(a){return[a.name,S.consts.account_kinds[a.kind]||a.kind,a.currency,a.balance_anchor,(a.balance_anchor_at||'').slice(0,10),memberName(a.member_id),a.credit_limit,a.archived?'Evet':'',a.notes||'',a.portfolio||'']}))],
     ['Hareketler',[['Tarih','Tutar','Para birimi','Tutar ₺','Tür','Kategori','Hesap','İşyeri / kişi','Açıklama','Kim','Kaynak']].concat((d.tx||[]).slice().sort(function(a,b){return a.at<b.at?-1:1}).map(function(t){return[t.at.slice(0,10),t.amount,t.currency,t.amount_try,S.consts.tx_kinds[t.kind]||t.kind,t.category,an(t.account_id),t.counterparty||'',t.description||'',memberName(t.member_id),t.source||'']}))],
     ['Ödemeler',[['Başlık','Tutar','Son ödeme','Tür','Durum','Ödenen','Kim']].concat((d.payables||[]).map(function(p){return[p.title,p.amount,p.due_date,S.consts.payable_kinds[p.kind]||p.kind,STATUS[p.status]||p.status,p.paid_amount,memberName(p.member_id)]}))],
     ['Borçlar',[['Ad','Yön','Karşı taraf','Toplam','Kalan','Para birimi','Aylık taksit','Ödeme günü','Bitiş','Not']].concat((d.debts||[]).map(function(x){return[x.name,x.direction==='owe'?'Borcum':'Alacağım',x.counterparty||'',x.principal,x.remaining,x.currency,x.monthly_payment,x.payment_day,x.end_date||'',x.notes||'']}))],
@@ -3224,7 +3168,7 @@ function vHow(){
     ['Ödeme planı ve aylık takip','Kira, aidat, okul, kredi taksitlerini Ödemeler\'e; Excel\'deki Mali Takip gibi aylık gelir, kart ekstresi ve giderleri Aylık takip\'e girin.'],
     ['Defter ve Analiz','Defter\'de ayın gideri, geliri, bütçesi ve kayıtlar gün gün (liste ya da takvim) görünür. Analiz\'de gider/gelir grafiği, kategori sıralaması, bütçe ve nakit tahmini vardır.'],
     ['Varlık ve canlı piyasa','Varlık sekmesi SpectAll gibi elinizdeki TL, döviz ve altının (gram, çeyrek, yarım, tam, ata, bilezik, gümüş) değerini, dağılımını ve alış maliyetine göre kâr/zararını canlı fiyatlarla gösterir. Portföy okları kişiye göre süzer, göz düğmesi tutarları gizler. Altın alırken "Aldım" ile ödediğiniz TL maliyete eklenir; bozdurunca maliyet ortalamaya göre düşer.'],
-    ['Takip dosyaları','Ev, araba, şirket ya da yatırım için bir dosya açın: borcun para birimi, tutarı ve borç günü kuru; döviz alışları (tarih, tutar, kur), ödemeler, masraflar ve notlar. Ortalama alış kuru, kur farkı zararı, kalan borç, ödeme takvimi ve bitiş tarihi grafiklerle gösterilir. Excel\'deki "Ev Ödeme" gibi sayfalar Takip dosyaları ekranından aktarılır.'],
+    ['Takip dosyaları','Ev, araba, şirket ya da yatırım için bir dosya açın: borcun para birimi, tutarı ve borç günü kuru; döviz alışları (tarih, tutar, kur), ödemeler, masraflar ve notlar. Ortalama alış kuru, kur farkı zararı, kalan borç, ödeme takvimi ve bitiş tarihi grafiklerle gösterilir.'],
     ['Raporlar','Raporlar sekmesinde: yaklaşan işlemler (süresi geçenler, bu ay, gelecek ay), Ön sezi, hesap ekstresi, aylık takip, paranın değeri, hedefler ve gelir-gider analizi.'],
     ['Veri & yedek','Excel\'den şablonla toplu kayıt alın: önce kartlar, sonra hareketler. Her aktarım önizlenir, onaylamadan hiçbir şey eklenmez. Haftada bir yedek indirin.']];
   return'<h1>💡 Nasıl çalışır?</h1><p class="muted" style="margin:0 0 12px">eDefter, ÖzERP\'deki gibi kart → hareket → rapor mantığıyla çalışır.</p>'+
