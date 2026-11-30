@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -53,13 +54,49 @@ def fetch(kind, start, end):
         raise SystemExit(f"TEFAS {kind}: beklenmeyen yanıt: {raw[:300]!r}")
 
 
+def discover():
+    """Servis adresi değişmişse bakım için: sayfanın ve betiklerinin kullandığı adresleri kayda yazar."""
+    import re
+    for page in ("/TarihselVeriler.aspx", "/", "/FonKarsilastirma.aspx"):
+        try:
+            with opener.open(urllib.request.Request(ROOT + page, headers={"User-Agent": UA}), timeout=60) as r:
+                html, final = r.read().decode("utf-8", "replace"), r.geturl()
+        except Exception as e:
+            print(f"[keşif] {page}: {e}")
+            continue
+        print(f"[keşif] {page} -> {final} ({len(html)} bayt)")
+        srcs = re.findall(r'<script[^>]+src="([^"]+)"', html)
+        print("[keşif] betikler:", srcs[:40])
+        texts = [("sayfa", html)]
+        for src in srcs[:40]:
+            url = urllib.parse.urljoin(final, src)
+            if urllib.parse.urlparse(url).netloc.endswith("tefas.gov.tr"):
+                try:
+                    with opener.open(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60) as r:
+                        texts.append((src, r.read().decode("utf-8", "replace")))
+                except Exception as e:
+                    print(f"[keşif] {src}: {e}")
+        for name, t in texts:
+            hits = sorted(set(re.findall(r'["\'`]((?:https?://[^"\'`\s]*)?/?api/[A-Za-z0-9_/.\-]+)', t)))
+            if hits:
+                print(f"[keşif] {name}: {hits[:60]}")
+            for m in re.finditer(r'(?i)(fontip|bastarih|fonkod|FIYAT)', t):
+                print(f"[keşif] {name} …{t[max(0, m.start() - 160):m.end() + 160]!r}")
+                break
+
+
 def main(out):
     read(urllib.request.Request(ROOT + "/TarihselVeriler.aspx", headers={"User-Agent": UA}))  # oturum çerezi
     today_tr = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=3)).date()
     start = today_tr - dt.timedelta(days=10)
     funds = {}
     for kind in KINDS:
-        rows = fetch(kind, start, today_tr)
+        try:
+            rows = fetch(kind, start, today_tr)
+        except urllib.error.HTTPError as e:
+            print(f"TEFAS servisi {e.code} döndü; adres değişmiş olabilir")
+            discover()
+            raise SystemExit(1)
         print(f"{kind}: {len(rows)} satır")
         for r in rows:
             code = str(r.get("FONKODU") or "").strip().upper()
