@@ -57,6 +57,18 @@ def fetch(kind, start, end):
 def discover():
     """Servis adresi değişmişse bakım için: sayfanın ve betiklerinin kullandığı adresleri kayda yazar."""
     import re
+    for root in (ROOT, "https://www.fundturkey.com.tr"):
+        for path, data in (("/TarihselVeriler.aspx", None), ("/api/DB/BindHistoryInfo", {"fontip": "YAT", "fonkod": "KLU", "bastarih": "20.11.2026", "bittarih": "30.11.2026"})):
+            req = urllib.request.Request(root + path, data=urllib.parse.urlencode(data).encode() if data else None, headers=dict(HEAD, Origin=root, Referer=root + "/TarihselVeriler.aspx") if data else {"User-Agent": UA})
+            try:
+                with opener.open(req, timeout=60) as r:
+                    body, code = r.read(), r.status
+            except urllib.error.HTTPError as e:
+                body, code = e.read(), e.code
+            except Exception as e:
+                print(f"[keşif] {root}{path}: {e}")
+                continue
+            print(f"[keşif] {root}{path}: HTTP {code}, {len(body)} bayt: {body[:400]!r}")
     for page in ("/TarihselVeriler.aspx", "/", "/FonKarsilastirma.aspx"):
         try:
             with opener.open(urllib.request.Request(ROOT + page, headers={"User-Agent": UA}), timeout=60) as r:
