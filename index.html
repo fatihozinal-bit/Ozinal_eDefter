@@ -303,7 +303,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-11-30 16:25";
+window.__WEB__ = true; window.__SITE__ = "2026-11-30 17:10";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -317,6 +317,9 @@ var CURRENCY_RE = '(?:TL|TRY|USD|EUR|GBP|₺|\\$|€|£)';
 var CURRENCY_ALIASES = { 'TL': 'TRY', 'TRY': 'TRY', '₺': 'TRY', 'YTL': 'TRY', 'USD': 'USD', '$': 'USD', 'EUR': 'EUR', '€': 'EUR', 'GBP': 'GBP', '£': 'GBP', 'CHF': 'CHF', 'XAU': 'XAU', 'XAG': 'XAG' };
 /** Kur tutulan birimler. XAU = gram altın (24 ayar), XAG = gram gümüş; sikkeler adet, ayarlı altın gram başına TL. */
 var RATE_CODES = ['USD', 'EUR', 'GBP', 'CHF', 'XAU', 'CEYREK', 'YARIM', 'TAM', 'ATA', 'B22', 'A18', 'A14', 'XAG'];
+/** Yatırım fonları birim olarak tutulur: 'F_' + TEFAS kodu (ör. F_KLU); miktar = pay adedi, kur = birim fiyat (TL). */
+function isFundCode(c) { return /^F_[A-Z0-9]{2,8}$/.test(String(c || '')); }
+function fundCodes(db) { var o = {}; db.all('accounts').forEach(function (a) { if (isFundCode(a.currency)) o[a.currency] = 1; }); return Object.keys(o).sort(); }
 /** Piyasa verisi yoksa sikke/ayar fiyatı gram altından tahmin edilir (içindeki saf altın gramı). */
 var GOLD_FACTORS = { CEYREK: 1.6077, YARIM: 3.2154, TAM: 6.4308, ATA: 6.6141, B22: 0.9166, A18: 0.75, A14: 0.585 };
 var MONTHS_TR = { 'ocak': 1, 'şubat': 2, 'subat': 2, 'mart': 3, 'nisan': 4, 'mayıs': 5, 'mayis': 5, 'haziran': 6, 'temmuz': 7, 'ağustos': 8, 'agustos': 8, 'eylül': 9, 'eylul': 9, 'ekim': 10, 'kasım': 11, 'kasim': 11, 'aralık': 12, 'aralik': 12 };
@@ -859,7 +862,7 @@ function derivedRate(db, code, day) { var f = GOLD_FACTORS[code]; if (!f) return
 function rateTables(db) {
   var since = addDays(today(), -400), info = {}, hist = {};
   db.all('rates').forEach(function (r) {
-    if (RATE_CODES.indexOf(r.code) < 0 || !r.value) return;
+    if ((RATE_CODES.indexOf(r.code) < 0 && !isFundCode(r.code)) || !r.value) return;
     if (!info[r.code] || info[r.code].day < r.day) info[r.code] = { day: r.day, value: r.value, source: r.source || null };
     if (r.day >= since) (hist[r.code] = hist[r.code] || []).push([r.day, r.value]);
   });
@@ -1576,7 +1579,7 @@ function handleAction(db, action, p) {
       var rday = /^\d{4}-\d{2}-\d{2}$/.test(p.day || '') ? p.day : today(), rsrc = String(p.source || 'canlı').slice(0, 60), rn = 0;
       Object.keys(p.rates || {}).forEach(function (c) {
         var code = String(c).toUpperCase(), rv = typeof p.rates[c] === 'number' ? p.rates[c] : num(p.rates[c]);
-        if (RATE_CODES.indexOf(code) < 0 || !rv || !(rv > 0)) return;
+        if ((RATE_CODES.indexOf(code) < 0 && !isFundCode(code)) || !rv || !(rv > 0)) return;
         var row = db.find('rates', function (r) { return r.code === code && r.day === rday; });
         if (row) { row.value = rv; row.source = rsrc; } else db.insert('rates', { code: code, day: rday, value: rv, source: rsrc });
         rn++;
@@ -1629,7 +1632,7 @@ function loadPayload(db) {
     notes: db.all('notes').map(function (n) { return { id: n.id, title: n.title, order: n.order, size: (n.rows || []).length }; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); }),
     projects: db.all('projects'), debts: db.all('debts'), tx: db.all('tx').slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; }).slice(0, 800),
     emails: emails, settings: settings, rules: db.all('rules'), value: valueReport(db),
-    rates: (function () { var o = {}; RATE_CODES.forEach(function (c) { o[c] = rateFor(db, c); }); return o; })(),
+    rates: (function () { var o = {}; RATE_CODES.concat(fundCodes(db)).forEach(function (c) { o[c] = rateFor(db, c); }); return o; })(),
     rate_info: rt.info, rate_hist: rt.hist,
     consts: { categories: ALL_CATEGORIES, expense_categories: EXPENSE_CATEGORIES, income_categories: INCOME_CATEGORIES, tx_kinds: TX_KINDS, account_kinds: ACCOUNT_KINDS, payable_kinds: PAYABLE_KINDS, event_types: EVENT_TYPES,
       banks: Object.keys(BANKS).map(function (k) { return BANKS[k].name; }) },
@@ -2036,7 +2039,24 @@ var UNITS={
 var GOLD_UNITS=['XAU','CEYREK','YARIM','TAM','ATA','B22','A18','A14'],FX_UNITS=['USD','EUR','GBP','CHF'];
 function uName(c){return(UNITS[c]&&UNITS[c].n)||c}
 function uQty(c){var u=UNITS[c];return u&&u.u?u.u:'tutar'}
-function unitIc(code,sz){sz=sz||36;var u=UNITS[code]||{s:code,g:'fx'},id='ug'+code+sz;
+// ---- Yatırım fonları: 'F_' + TEFAS kodu bir birimdir (miktar = pay adedi, kur = birim fiyat) ----
+function isFund(c){return/^F_[A-Z0-9]{2,8}$/.test(String(c||''))}
+function regFunds(){if(!S)return;var cs={};(S.accounts||[]).forEach(function(v){if(isFund(v.account.currency))cs[v.account.currency]=1});Object.keys(S.rates||{}).forEach(function(c){if(isFund(c))cs[c]=1});
+  Object.keys(cs).forEach(function(c){var k=c.slice(2),fp=fonPrice(k);if(!UNITS[c])UNITS[c]={n:k+' fonu',t:k,s:'pay',u:'pay',g:'fund',c:'#7c3aed'};if(fp&&fp.n)UNITS[c].n=fp.n;if(CUR_SYM)CUR_SYM[c]=k+' pay'})}
+// TEFAS fiyatları: GitHub'da her akşam çalışan iş tüm fonların son fiyatını fon/fiyatlar.json'a yazar (hangi fonu tuttuğunuz görünmez)
+var FON=null,fonBusy=null,FON_SRC=['https://raw.githubusercontent.com/fatihozinal-bit/Ozinal_eDefter/main/fon/fiyatlar.json','fon/fiyatlar.json'];
+function fonLoad(){if(FON)return Promise.resolve(FON);if(fonBusy)return fonBusy;var i=0;
+  fonBusy=(function next(){if(i>=FON_SRC.length)return Promise.resolve({f:{}});var u=FON_SRC[i++];
+    return fetch(u+(u.indexOf('http')===0?'?t='+Math.floor(Date.now()/36e5):''),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){if(!j||!j.f)throw new Error('biçim');return j}).catch(next)})()
+    .then(function(j){FON=j;fonBusy=null;return j});return fonBusy}
+function fonPrice(code){var x=FON&&FON.f&&FON.f[code];return x?{p:x[0],d:x[1]||FON.d,n:x[2]||''}:null}
+/** Elinizdeki fonların TEFAS fiyatı kayıtlı fiyattan yeniyse veriye yazar. */
+function fonSync(){if(!S)return Promise.resolve();var mine=(S.accounts||[]).filter(function(v){return!v.account.archived&&isFund(v.account.currency)}).map(function(v){return v.account.currency});if(!mine.length)return Promise.resolve();
+  return fonLoad().then(function(){var byDay={};mine.forEach(function(c){var fp=fonPrice(c.slice(2)),ri=(S.rate_info||{})[c];if(!fp||!(fp.p>0)||!fp.d)return;if(ri&&(ri.day>fp.d||(ri.day===fp.d&&Math.abs(ri.value-fp.p)<1e-9)))return;(byDay[fp.d]=byDay[fp.d]||{})[c]=fp.p});
+    regFunds();var days=Object.keys(byDay).sort();if(!days.length)return;
+    return days.reduce(function(pr,d){return pr.then(function(){return call('saveRates',{day:d,rates:byDay[d],source:'TEFAS'})})},Promise.resolve()).then(function(r){if(r&&r.today){S=r;mkRender()}})}).catch(function(){})}
+function unitIc(code,sz){sz=sz||36;var u=UNITS[code]||(isFund(code)?{t:code.slice(2),g:'fund',c:'#7c3aed'}:{s:code,g:'fx'}),id='ug'+code+sz;
+  if(u.g==='fund'){var ft=String(u.t||'').slice(0,5);return'<svg class="uic" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="11" fill="'+(u.c||'#7c3aed')+'"/><path d="M9 29l6-7 5 4 9-11" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="20" y="'+(ft.length>3?24:25)+'" text-anchor="middle" font-size="'+(ft.length>3?10:12.5)+'" font-weight="700" fill="#fff" font-family="Space Grotesk,Inter,system-ui,sans-serif">'+h(ft)+'</text></svg>'}
   var svg=function(inner,defs){return'<svg class="uic" width="'+sz+'" height="'+sz+'" viewBox="0 0 40 40" aria-hidden="true">'+(defs?'<defs>'+defs+'</defs>':'')+inner+'</svg>'};
   var txt=function(t,y,fs,fill){return'<text x="20" y="'+y+'" text-anchor="middle" font-size="'+fs+'" font-weight="700" fill="'+fill+'" font-family="Space Grotesk,Inter,system-ui,sans-serif">'+h(t)+'</text>'};
   if(u.g==='gold'||u.g==='silver'){var sv=u.g==='silver',a=sv?'#ffffff':'#fff6cc',b=sv?'#d3dae3':'#f3c443',c=sv?'#8a97a8':'#b7791f',d=sv?'#475569':'#7a4806';
@@ -2090,7 +2110,7 @@ function mkMerge(tg,ca){var items={};
   if(g)Object.keys(MK_FACTOR).forEach(function(c){if(!items[c])items[c]={b:g.b*MK_FACTOR[c],s:g.s*MK_FACTOR[c],c:g.c,e:1}});
   if(!items.ONS&&g&&usd)items.ONS={b:g.b*OZ/usd.s,s:g.s*OZ/usd.b,c:null,e:1};
   return items}
-function mkStart(){mkRefresh().catch(function(){});setInterval(function(){if(document.visibilityState!=='hidden')mkRefresh().catch(function(){})},MK_TTL+5e3);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mkRefresh().catch(function(){})})}
+function mkStart(){setTimeout(fonSync,1200);mkRefresh().catch(function(){});setInterval(function(){if(document.visibilityState!=='hidden')mkRefresh().catch(function(){})},MK_TTL+5e3);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')mkRefresh().catch(function(){})})}
 function mkLoadCache(){try{var x=JSON.parse(localStorage.getItem('edefter_mk')||'null');if(x&&x.items)MK=x}catch(e){}}
 function mkSaveCache(){try{localStorage.setItem('edefter_mk',JSON.stringify(MK))}catch(e){}}
 function mkRefresh(force){
@@ -2120,7 +2140,7 @@ function rateChg(c){var it=MK&&MK.items&&MK.items[c];if(it&&it.c!=null)return it
   return prev?(now/prev-1)*100:null}
 function isEst(c){var it=MK&&MK.items&&MK.items[c];return!!(it&&it.e)}
 function chgPill(c){if(c==null||isNaN(c))return'<span class="chg eq">—</span>';var up=c>.005,dn=c<-.005;return'<span class="chg '+(up?'up':dn?'dn':'eq')+'">'+(up?'▲ ':dn?'▼ ':'')+'%'+new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Math.abs(c))+'</span>'}
-function px(v,c){if(v==null)return'—';var d=FX_UNITS.indexOf(c)>=0?4:2;return new Intl.NumberFormat('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)}
+function px(v,c){if(v==null)return'—';var d=FX_UNITS.indexOf(c)>=0?4:isFund(c)?6:2;return new Intl.NumberFormat('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}).format(v)}
 function mkStatus(){if(mkBusy&&!(MK&&MK.fetched))return'Canlı kurlar alınıyor…';if(!MK||!MK.fetched){var d=Object.keys(S.rate_info||{}).map(function(c){return S.rate_info[c].day}).sort().pop();return(MK&&MK.err?'Canlı kurlara ulaşılamadı · ':'')+(d?'son kayıtlı kurlar ('+dt(d)+')':'kur girilmemiş')}
   var t=new Date(MK.fetched),hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'),old=Date.now()-MK.fetched>864e5;
   return(MK.err?'⚠︎ Yenilenemedi · ':'')+h(MK.src)+' · '+(old?t.toLocaleDateString('tr-TR')+' ':'')+hm+(old?'':'\'da')+' güncellendi'}
@@ -2152,7 +2172,7 @@ function go(v){if(v==='menu')v='me';if(v==='add'){quickAdd();return}if(v==='acco
 function closeMenu(){document.getElementById('overlay').innerHTML=''}
 
 function render(){
-  charts.forEach(function(c){c.destroy()});charts=[];
+  charts.forEach(function(c){c.destroy()});charts=[];regFunds();
   var tabOn=TAB_OF[view]||'me',top=document.querySelector('header.top');if(top)top.innerHTML=topHtml();
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     if(t[0]==='add')return'<div class="addb"><button type="button" aria-label="Yeni kayıt" onclick="quickAdd()">＋</button></div>';
@@ -2363,7 +2383,7 @@ function vReports(){
   return'<h1>Raporlar</h1><div class="tiles">'+T.map(function(x){return'<a onclick="go(\''+x[0]+'\')">'+icon(x[1],x[2])+'<span>'+x[3]+'</span>'+(x[4]?'<small class="out">'+x[4]+'</small>':'')+'</a>'}).join('')+'</div>'+vAnalysis().replace('<h1>Analiz</h1>','<h2 style="margin:6px 0 0">Gelir & gider analizi</h2>')}
 
 // ---- Varlık (SpectAll düzeni): değer / kâr-zarar halkası, portföy seçici, para birimi, gizleme ----
-var GRP={tl:['NAKİT & BANKA (TL)','#5eead4'],fx:['DÖVİZ','#60a5fa'],gold:['ALTIN','#facc15'],silver:['GÜMÜŞ','#e2e8f0'],inv:['YATIRIM & BES','#c084fc'],prop:['GAYRİMENKUL','#fb923c']};
+var GRP={tl:['NAKİT & BANKA (TL)','#5eead4'],fx:['DÖVİZ','#60a5fa'],gold:['ALTIN','#facc15'],silver:['GÜMÜŞ','#e2e8f0'],fund:['FON','#f472b6'],inv:['YATIRIM & BES','#c084fc'],prop:['GAYRİMENKUL','#fb923c']};
 function hideOn(){return!!ui.hide}
 function hv(s){return ui.hide?'•••••':s}
 function toggleHide(){ui.hide=!ui.hide;try{localStorage.setItem('edefter_hide',ui.hide?'1':'')}catch(e){}render()}
@@ -2377,7 +2397,7 @@ function pfCard(){var names=pfNames();
 function pfStep(d){var l=pfList(),i=l.findIndex(function(x){return x[0]===(ui.pf||'')});ui.pf=l[(i+d+l.length)%l.length][0];render()}
 function huStep(){var l=['TRY','USD','EUR','XAU'];ui.hu=l[(l.indexOf(ui.hu||'TRY')+1)%l.length];render()}
 function inHu(v,dec){var hu=ui.hu||'TRY';return hu==='TRY'?m0(v):money(v/(rateNow(hu)||1),hu,dec!=null?dec:hu==='XAU'?1:0)}
-function holdings(pf){var by={},grp={tl:0,fx:0,gold:0,silver:0,inv:0,prop:0},gcost={tl:0,fx:0,gold:0,silver:0,inv:0,prop:0},gday={},dchg=0;pf=pf||'';
+function holdings(pf){var by={},grp={tl:0,fx:0,gold:0,silver:0,fund:0,inv:0,prop:0},gcost={tl:0,fx:0,gold:0,silver:0,fund:0,inv:0,prop:0},gday={},dchg=0;pf=pf||'';
   S.accounts.forEach(function(v){var a=v.account;if(a.archived||!a.include||a.kind==='credit_card'||a.kind==='loan'||!(v.balance>0))return;
     if(!pfMatch(a,pf))return;
     var cur=a.currency||'TRY',r=rateNow(cur),val=r?v.balance*r:(v.balance_try||0);
@@ -2386,7 +2406,7 @@ function holdings(pf){var by={},grp={tl:0,fx:0,gold:0,silver:0,inv:0,prop:0},gco
     grp[g]+=val;gcost[g]+=c;
     if(cur!=='TRY'){var o=by[cur]=by[cur]||{code:cur,qty:0,val:0,cost:0,est:false,accs:[]};o.qty+=v.balance;o.val+=val;o.cost+=c;o.est=o.est||!!(v.cost&&v.cost.est);o.accs.push(v);
       var ch=rateChg(cur);if(ch!=null){var dd=val-val/(1+ch/100);dchg+=dd;gday[g]=(gday[g]||0)+dd}}});
-  var list=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.val-a.val}),hand=grp.tl+grp.fx+grp.gold+grp.silver,cost=gcost.tl+gcost.fx+gcost.gold+gcost.silver;
+  var list=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.val-a.val}),hand=grp.tl+grp.fx+grp.gold+grp.silver+grp.fund,cost=gcost.tl+gcost.fx+gcost.gold+gcost.silver+gcost.fund;
   return{grp:grp,gcost:gcost,gday:gday,list:list,dchg:dchg,hand:hand,cost:cost,pl:hand-cost,all:hand+grp.inv+grp.prop}}
 function plTxt(v,base,cls){var p=base>0?v/base*100:null;return'<span class="'+(cls||'')+(v>=0?' up':' dn')+'">'+(v>=0?'+':'−')+hv(inHu(Math.abs(v)).replace(/^-/,''))+(p!=null?' <i>'+(v>=0?'+':'−')+'%'+fmtPct(Math.abs(p))+'</i>':'')+'</span>'}
 function vAssets(){var seg=view==='market'?'market':'assets';
@@ -2394,7 +2414,7 @@ function vAssets(){var seg=view==='market'?'market':'assets';
 function holdPage(){
   if(ui.pf&&!pfList().some(function(x){return x[0]===ui.pf}))ui.pf='';
   var pf=ui.pf||'',pfl=pfList(),pfn=(pfl.find(function(x){return x[0]===pf})||pfl[0])[1],H=holdings(pf),mode=ui.spMode||'val',hu=ui.hu||'TRY';
-  var keys=['tl','fx','gold','silver'].filter(function(k){return H.grp[k]>0}),plPct=H.cost>0?H.pl/H.cost*100:null;
+  var keys=['tl','fx','gold','silver','fund'].filter(function(k){return H.grp[k]>0}),plPct=H.cost>0?H.pl/H.cost*100:null;
   var center=mode==='val'?'<div><div class="v">'+hv(inHu(H.hand))+'</div>'+(H.cost>0&&Math.abs(H.pl)>=1?'<button class="plpill '+(H.pl>=0?'up':'dn')+'" onclick="ui.spMode=\'pl\';render()" style="pointer-events:auto" aria-label="Kâr / zarar">'+(H.pl>=0?'+':'−')+hv(inHu(Math.abs(H.pl)))+' · %'+fmtPct(Math.abs(plPct))+'</button>':'<small style="opacity:.75">'+(Math.abs(H.dchg)>=1?'bugün '+(H.dchg>0?'+':'−')+hv(inHu(Math.abs(H.dchg))):'toplam değer')+'</small>')+'</div>'
     :'<div><div class="'+(H.pl>=0?'gup':'gdn')+'" style="font-weight:700">'+(plPct!=null?(H.pl>=0?'+':'−')+'%'+fmtPct(Math.abs(plPct)):'—')+'</div><div class="v '+(H.pl>=0?'gup':'gdn')+'">'+(H.pl>=0?'+':'−')+hv(inHu(Math.abs(H.pl)))+'</div><small style="opacity:.75">maliyet '+hv(inHu(H.cost))+'</small></div>';
   var below=mode==='val'?'<div class="splg">'+keys.map(function(k){return'<div><i style="background:'+GRP[k][1]+'"></i>'+GRP[k][0]+'<b>%'+fmtPct(H.grp[k]/(H.hand||1)*100)+'</b></div>'}).join('')+(keys.length?'':'<div style="opacity:.75;justify-content:center">Henüz varlık yok</div>')+'</div>'
@@ -2406,11 +2426,11 @@ function holdPage(){
     (pfl.length>1?'<div class="pfsel"><button class="arr" aria-label="Önceki portföy" onclick="pfStep(-1)">‹</button><span>'+h(pfn)+'</span><button class="arr" aria-label="Sonraki portföy" onclick="pfStep(1)">›</button></div>':'<div style="height:12px"></div>')+below+'</div>';
   var tl=S.accounts.filter(function(v){var a=v.account;if(a.archived||a.currency!=='TRY'||['cash','checking','savings'].indexOf(a.kind)<0)return false;return pfMatch(a,pf)}).sort(function(x,y){return y.balance-x.balance});
   return spa+mkStatusRow()+
-    '<div class="card"><div class="gtitle"><h2>Altın & döviz</h2><button class="addbtn" onclick="holdSheet()">＋ Ekle</button></div>'+
+    '<div class="card"><div class="gtitle"><h2>'+(H.list.some(function(o){return isFund(o.code)})?'Altın, döviz & fon':'Altın & döviz')+'</h2><span style="display:flex;gap:6px"><button class="addbtn" style="background:var(--surface-2);color:var(--text)" onclick="fundSheet()">＋ Fon</button><button class="addbtn" onclick="holdSheet()">＋ Ekle</button></span></div>'+
     (H.list.length?H.list.map(function(o){var rn=rateNow(o.code),pl=o.val-o.cost,avg=o.qty>0?o.cost/o.qty:0;
       return'<div class="trow" onclick="unitSheet(\''+o.code+'\')">'+unitIc(o.code,40)+'<div class="t"><b>'+h(uName(o.code))+'</b><small>'+fmtQty(o.qty,o.code)+(rn?' · '+(isEst(o.code)?'≈ ':'')+px(rn,o.code)+' ₺':'')+'</small><small>'+(o.cost>0?'ort. maliyet '+hv(px(avg,o.code))+' ₺'+(o.est?' (tahmini)':''):'maliyet girilmedi')+'</small></div>'+
         '<div class="a num">'+hv(m0(o.val))+(o.cost>0&&Math.abs(pl)>=1?'<small class="'+(pl>=0?'gain':'loss')+'">'+(pl>=0?'+':'−')+hv(m0(Math.abs(pl)))+' · %'+fmtPct(Math.abs(pl)/o.cost*100)+'</small>':'')+'<small>'+chgPill(rateChg(o.code))+'</small></div></div>'}).join('')
-      :'<div class="empty">Elinizdeki altını ve dövizi ekleyin; değeri ve kâr/zararı canlı fiyatlarla hesaplanır.<div class="row" style="justify-content:center;margin-top:12px"><button class="fit" onclick="holdSheet(\'CEYREK\')">'+unitIc('CEYREK',22)+' Altın ekle</button><button class="fit" onclick="holdSheet(\'USD\')">'+unitIc('USD',22)+' Döviz ekle</button></div></div>')+'</div>'+
+      :'<div class="empty">Elinizdeki altını ve dövizi ekleyin; değeri ve kâr/zararı canlı fiyatlarla hesaplanır.<div class="row" style="justify-content:center;margin-top:12px"><button class="fit" onclick="holdSheet(\'CEYREK\')">'+unitIc('CEYREK',22)+' Altın ekle</button><button class="fit" onclick="holdSheet(\'USD\')">'+unitIc('USD',22)+' Döviz ekle</button><button class="fit" onclick="fundSheet()">'+unitIc('F_FON',22)+' Fon ekle</button></div></div>')+'</div>'+
     pfCard()+pjAssetCard()+
     (tl.length?'<div class="card"><div class="gtitle"><h2>TL nakit & banka</h2><b class="num">'+hv(m0(H.grp.tl))+'</b></div>'+tl.slice(0,6).map(function(v){var a=v.account,ic=AK_IC[a.kind]||['•',210];return'<div class="trow" onclick="accSheet(\''+a.id+'\')">'+icon(ic[0],ic[1])+'<div class="t"><b>'+h(a.name)+'</b><small>'+h(a.member_id?memberName(a.member_id):'Ortak')+(v.stale?' · <span style="color:var(--warning)">bakiye girilmedi</span>':'')+'</small></div><div class="a num '+(v.balance<0?'out':'')+'">'+hv(m0(v.balance))+'</div></div>'}).join('')+'</div>':'')+
     '<div class="card"><ul class="list"><li><span>Diğer varlıklar (yatırım, BES, gayrimenkul)</span><b class="num">'+hv(m0(H.grp.inv+H.grp.prop))+'</b></li><li><span>Borçlar (kart, kredi, kişiler)</span><b class="num out">−'+hv(m0(S.nw.debts))+'</b></li><li><span><b>Net varlık</b> <small class="muted">tüm hane</small></span><b class="num">'+hv(m0(S.nw.net))+'</b></li></ul><a style="font-size:.85rem" onclick="go(\'value\')">💎 Paranın değeri raporu →</a></div>';
@@ -2420,8 +2440,8 @@ function topGainers(){var cs=GOLD_UNITS.concat(FX_UNITS,['XAG']).map(function(c)
   return'<div class="card"><h2>🏆 Bugün en çok kazandıranlar</h2>'+top.map(function(x,i){return'<div class="mrow" style="grid-template-columns:22px 36px minmax(0,1fr) auto" onclick="ui.mkHist=\''+x[0]+'\';ui.cvCur=\''+x[0]+'\';render()"><b class="muted">'+(i+1)+'</b>'+unitIc(x[0],34)+'<div class="nm"><b>'+h(UNITS[x[0]].t)+'</b><small>'+px(rateNow(x[0]),x[0])+' ₺</small></div><div class="cg">'+chgPill(x[1])+'</div></div>'}).join('')+'</div>'}
 
 // ---- Varlık yardımcıları, canlı piyasa sayfası, varlık ekleme ----
-function fmtQty(q,c){var u=UNITS[c]||{},f=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(q);return u.u==='adet'?f+' adet':u.u==='gram'?f+' gr':money(q,c)}
-function unitWord(c){var u=UNITS[c]||{};return u.u==='adet'?'adet':u.u==='gram'?'gr':u.s||c}
+function fmtQty(q,c){var u=UNITS[c]||{},f=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(q);return u.u==='adet'?f+' adet':u.u==='gram'?f+' gr':u.u==='pay'?f+' pay':money(q,c)}
+function unitWord(c){var u=UNITS[c]||{};return u.u==='adet'?'adet':u.u==='gram'?'gr':u.u==='pay'?'pay':u.s||c}
 function mkStatusRow(){return'<div class="status"><span>'+mkStatus()+'</span><button class="sm" onclick="mkRefresh(true).then(function(){toast(\'Kurlar güncellendi\')}).catch(function(e){toast(e.message||\'Canlı kurlara ulaşılamadı\',true)})">↻ Yenile</button></div>'}
 function marketPage(){
   var basis=S.settings.rate_basis==='sell'?'sell':'buy',any=false;
@@ -2445,16 +2465,45 @@ function cvOut(){var o=document.getElementById('cvO');if(!o)return;var v=parseTr
   if(!v||!r){o.innerHTML='<p class="muted" style="margin:8px 0 0;font-size:.85rem">'+(r?'Miktar girin':'Bu birimin kuru yok')+'</p>';return}
   var tl=v*r;o.innerHTML='<div class="cvgrid">'+['TRY','USD','EUR','GBP','XAU','CEYREK','YARIM','TAM','ATA','B22','XAG'].filter(function(k){return k!==c&&rateNow(k)}).map(function(k){return'<div>'+unitIc(k,26)+'<b>'+money(tl/rateNow(k),k,2)+'</b></div>'}).join('')+'</div>'}
 function unitSheet(code){
-  var H=holdings(),o=H.list.find(function(x){return x.code===code}),it=MK&&MK.items&&MK.items[code],rn=rateNow(code);
+  var H=holdings(),o=H.list.find(function(x){return x.code===code}),it=MK&&MK.items&&MK.items[code],rn=rateNow(code),fund=isFund(code),ri=(S.rate_info||{})[code];
   var body='<div style="display:flex;align-items:center;gap:14px">'+unitIc(code,56)+'<div><b style="font-family:var(--font-display);font-size:1.5rem">'+(o?m0(o.val):'—')+'</b><br><small class="muted">'+(o?fmtQty(o.qty,code):'')+'</small></div></div>'+
-    '<div class="card" style="margin:0;padding:4px 14px"><ul class="list"><li><span>Alış · bozdurursam</span><b class="num">'+px(it?it.b:rn,code)+' ₺</b></li><li><span>Satış · alırsam</span><b class="num">'+px(it?it.s:rn,code)+' ₺</b></li><li><span>Bugünkü değişim</span>'+chgPill(rateChg(code))+'</li>'+
+    '<div class="card" style="margin:0;padding:4px 14px"><ul class="list">'+(fund?'<li><span>Birim fiyat<br><small class="muted">'+(ri?dt(ri.day)+' · '+h(ri.source||''):'fiyat girilmedi')+'</small></span><b class="num">'+px(rn,code)+' ₺</b></li><li><span>Son değişim</span>'+chgPill(rateChg(code))+'</li>'
+      :'<li><span>Alış · bozdurursam</span><b class="num">'+px(it?it.b:rn,code)+' ₺</b></li><li><span>Satış · alırsam</span><b class="num">'+px(it?it.s:rn,code)+' ₺</b></li><li><span>Bugünkü değişim</span>'+chgPill(rateChg(code))+'</li>')+
       (o&&o.cost>0?'<li><span>Ortalama maliyet'+(o.est?' <small class="muted">(tahmini)</small>':'')+'</span><b class="num">'+px(o.cost/o.qty,code)+' ₺</b></li><li><span>Toplam maliyet</span><b class="num">'+m0(o.cost)+'</b></li><li><span>Kâr / zarar</span><b class="num '+(o.val>=o.cost?'pos':'neg')+'">'+(o.val>=o.cost?'+':'−')+m0(Math.abs(o.val-o.cost))+' · %'+fmtPct(Math.abs(o.val-o.cost)/o.cost*100)+'</b></li>':'<li><span class="muted" style="font-size:.84rem">Maliyet girilmedi: hesaba dokunup açılıştaki alış maliyetini yazın.</span></li>')+'</ul></div>'+
     '<div><p class="flabel">Hesaplar</p><div class="card" style="margin:0;padding:4px 12px">'+(o?o.accs:[]).map(function(v){var a=v.account;return'<div class="trow" onclick="accSheet(\''+a.id+'\')">'+unitIc(code,32)+'<div class="t"><b>'+h(a.name)+'</b><small>'+h(a.member_id?memberName(a.member_id):'Ortak')+(a.notes?' · '+h(a.notes):'')+'</small></div><div class="a num">'+fmtQty(v.balance,code)+'<small class="muted">≈ '+m0(v.balance*(rn||0))+'</small></div></div>'}).join('')+'</div></div>'+
-    '<p class="src">"Aldım" ve "Bozdurdum", TL hesabınızla bu hesap arasında transfer fişi açar; karşı tarafa geçen miktarı yazabilirsiniz.</p>';
-  sheet(uName(code),body,'<div class="btns"><button type="button" onclick="holdTrade(\''+code+'\',\'sell\')">Bozdurdum</button><button type="button" class="primary" onclick="holdTrade(\''+code+'\',\'buy\')">＋ Aldım</button></div><button type="button" onclick="holdSheet(\''+code+'\')">Ayrı bir '+h(UNITS[code].t.toLocaleLowerCase('tr'))+' kaydı ekle</button>')}
+    (fund?'<form class="row" style="align-items:center" onsubmit="event.preventDefault();fundPrice(\''+code+'\',this.p.value)"><input name="p" inputmode="decimal" placeholder="Yeni birim fiyat (₺)" autocomplete="off"><button class="fit">Fiyatı kaydet</button></form>'+
+      '<p class="src">Fiyat her akşam TEFAS\'tan kendiliğinden gelir; isterseniz buradan elle de girebilirsiniz. Fonu sattığınızda <b>Sattım</b>\'a dokunun: satılan pay adedi ve hesabınıza geçen TL ile fondan TL hesabınıza transfer fişi açılır.</p>'
+      :'<p class="src">"Aldım" ve "Bozdurdum", TL hesabınızla bu hesap arasında transfer fişi açar; karşı tarafa geçen miktarı yazabilirsiniz.</p>');
+  sheet(uName(code),body,'<div class="btns"><button type="button" onclick="holdTrade(\''+code+'\',\'sell\')">'+(fund?'Sattım':'Bozdurdum')+'</button><button type="button" class="primary" onclick="holdTrade(\''+code+'\',\'buy\')">＋ Aldım</button></div><button type="button" onclick="'+(fund?'fundSheet(\''+code.slice(2)+'\')':'holdSheet(\''+code+'\')')+'">Ayrı bir '+h(fund?UNITS[code].t+' fonu':UNITS[code].t.toLocaleLowerCase('tr'))+' kaydı ekle</button>')}
+function fundPrice(code,v){var x=parseTr(v);if(!(x>0)){toast('Birim fiyatı girin',true);return}var r={};r[code]=x;act('saveRates',{day:S.today,rates:r,source:'elle'},'Fiyat kaydedildi').then(function(res){if(res)unitSheet(code)})}
+function fundSheet(code){code=code||'';fonLoad().then(function(){fundPrev()});
+  var body='<div class="fgrp"><label><span>Fon kodu (TEFAS)</span><input name="code" value="'+h(code)+'" required maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Örn. KLU" oninput="var c=this.value.toLocaleUpperCase(\'tr\').replace(/[^A-Z0-9]/g,\'\');if(c!==this.value)this.value=c;fundPrev()"></label>'+
+    '<label><span>Pay adedi</span><input name="balance" inputmode="decimal" required placeholder="0" oninput="fundPrev()" autocomplete="off"></label>'+
+    '<label><span>Güncel birim fiyat (₺)</span><input name="price" inputmode="decimal" placeholder="TEFAS\'taki fiyat" oninput="fundPrev()" autocomplete="off"></label>'+
+    '<label><span>Toplam ödediğim (₺)</span><input name="cost" inputmode="decimal" placeholder="isteğe bağlı" oninput="fundPrev()" autocomplete="off"></label>'+
+    '<label><span>Ad</span><input name="name" placeholder="boşsa fon kodu"></label>'+
+    '<label><span>Portföy</span><input name="portfolio" list="pfDlF" placeholder="Örn. Kuveyt Türk (isteğe bağlı)" autocomplete="off"><datalist id="pfDlF">'+pfNames().map(function(n){return'<option value="'+h(n)+'">'}).join('')+'</datalist></label>'+
+    '<label><span>Tarih</span><input type="date" name="opening_date" value="'+S.today+'" style="text-align:right"></label></div>'+
+    '<p class="src" id="fdV" style="font-size:.86rem"></p>'+
+    (S.members.length?'<div><p class="flabel">Kimin</p>'+memberPills('member_id','')+'</div>':'')+
+    '<div class="fgrp"><textarea name="notes" placeholder="Hangi kurumda? (ör. Kuveyt Türk yatırım hesabı)"></textarea></div>';
+  sheet('Fon ekle',body,'<div class="btns one"><button class="primary">Ekle</button></div>',{form:'fundSave(this)'});fundPrev()}
+function fundPrev(){var f=document.querySelector('#overlay form'),v=document.getElementById('fdV');if(!f||!v||!f.elements.namedItem('code'))return;
+  var k=f.elements.namedItem('code').value,c='F_'+k,fp=k.length>=2?fonPrice(k):null,pi=f.elements.namedItem('price'),q=parseTr(f.elements.namedItem('balance').value),co=parseTr(f.elements.namedItem('cost').value);
+  if(fp&&fp.p>0)pi.placeholder='TEFAS: '+fmtIn(fp.p)+' ₺';else pi.placeholder='TEFAS\'taki fiyat';
+  var r=parseTr(pi.value)||(fp&&fp.p)||(k.length>=2?rateNow(c):null),pl=q&&r&&co?q*r-co:null;
+  v.innerHTML=(fp&&fp.n?'<b>'+h(fp.n)+'</b><br>TEFAS fiyatı '+px(fp.p,c)+' ₺ ('+dt(fp.d)+')<br>':k.length>=2&&FON&&!fp?'<span class="muted">Bu kod TEFAS listesinde bulunamadı; fiyatı elle girin.</span><br>':'')+
+    (q&&r?'Değeri ≈ <b>'+m0(q*r)+'</b>'+(pl!=null?' · kâr / zarar <b class="'+(pl>=0?'pos':'neg')+'">'+(pl>=0?'+':'−')+m0(Math.abs(pl))+' · %'+fmtPct(Math.abs(pl)/co*100)+'</b>':''):'')}
+function fundSave(f){var d=formData(f),k=String(d.code||'').toLocaleUpperCase('tr').replace(/[^A-Z0-9]/g,''),c='F_'+k,q=parseTr(d.balance),pr=parseTr(d.price),co=parseTr(d.cost),fp=fonPrice(k);
+  if(k.length<2){toast('Fon kodunu girin (ör. KLU)',true);return}if(!(q>0)){toast('Pay adedini girin',true);return}
+  if(!(pr>0)&&fp&&fp.p>0)pr=fp.p;if(!(pr>0)&&!rateNow(c)){toast('Güncel birim fiyatı girin',true);return}
+  var rates={};rates[c]=pr;
+  var acc={name:String(d.name||'').trim()||k+' fonu',kind:'investment',currency:c,balance:q,cost:co==null?'':co,opening_date:d.opening_date,member_id:d.member_id||'',portfolio:d.portfolio,notes:d.notes};
+  busy(true);(pr>0?call('saveRates',{day:fp&&fp.p===pr&&fp.d?fp.d:S.today,rates:rates,source:fp&&fp.p===pr?'TEFAS':'elle'}):Promise.resolve()).then(function(){return call('addAccount',acc)})
+    .then(function(r){if(r&&r.today){S=r;render()}closeMenu();toast('Fon eklendi')}).catch(function(e){toast((e&&e.message)||String(e),true)}).finally(function(){busy(false)})}
 function holdTrade(code,dir){var g=liveAccounts().filter(function(a){return a.currency===code})[0],tl=liveAccounts().filter(function(a){return a.currency==='TRY'&&['cash','checking','savings'].indexOf(a.kind)>=0})[0];
   if(!g){holdSheet(code);return}if(!tl){toast('Önce bir TL hesabı (nakit ya da banka) ekleyin',true);return}
-  QA={dir:'transfer',amt:'',cur:'TRY',cat:'',acc:dir==='buy'?tl.id:g.id,to:dir==='buy'?g.id:tl.id,toAmt:'',date:S.today,cp:'',desc:uName(code)+(dir==='buy'?' alımı':' bozdurma'),member:'',remember:false};txSheet()}
+  QA={dir:'transfer',amt:'',cur:'TRY',cat:'',acc:dir==='buy'?tl.id:g.id,to:dir==='buy'?g.id:tl.id,toAmt:'',date:S.today,cp:'',desc:uName(code)+(dir==='buy'?' alımı':isFund(code)?' satışı':' bozdurma'),member:'',remember:false};txSheet()}
 function holdSheet(code){code=code||'CEYREK';var units=GOLD_UNITS.concat(['XAG'],FX_UNITS);
   var body='<div><p class="flabel">Ne ekliyorsunuz?</p>'+pills('currency',units.map(function(c){return[c,unitIc(c,40)+'<span>'+h(UNITS[c].t)+'</span>']}),code,{grid:1,onchange:'holdPrev()'})+'</div>'+
     '<div class="fgrp"><label><span id="hqL">Miktar</span><input name="balance" inputmode="decimal" required placeholder="0" oninput="holdPrev()" autocomplete="off"></label>'+
@@ -2463,7 +2512,8 @@ function holdSheet(code){code=code||'CEYREK';var units=GOLD_UNITS.concat(['XAG']
     '<label><span>Tarih</span><input type="date" name="opening_date" value="'+S.today+'" style="text-align:right"></label></div>'+
     '<p class="src" id="hqV" style="font-size:.86rem"></p>'+
     (S.members.length?'<div><p class="flabel">Kimin</p>'+memberPills('member_id','')+'</div>':'')+
-    '<div class="fgrp"><textarea name="notes" placeholder="Nerede duruyor? (kasa, banka, kuyumcu…)"></textarea></div>';
+    '<div class="fgrp"><textarea name="notes" placeholder="Nerede duruyor? (kasa, banka, kuyumcu…)"></textarea></div>'+
+    '<p class="src">Yatırım fonu mu? <a onclick="fundSheet()">Fon ekle →</a></p>';
   sheet('Altın / döviz ekle',body,'<div class="btns one"><button class="primary">Ekle</button></div>',{form:'holdSave(this)'});holdPrev()}
 function holdPrev(){var f=document.querySelector('#overlay form');if(!f)return;var c=f.elements.namedItem('currency').value,q=parseTr(f.elements.namedItem('balance').value),r=rateNow(c),l=document.getElementById('hqL'),v=document.getElementById('hqV');
   if(l)l.textContent=uQty(c)==='adet'?'Adet':uQty(c)==='gram'?'Gram':'Tutar ('+UNITS[c].s+')';
