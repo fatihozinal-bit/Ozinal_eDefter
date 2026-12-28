@@ -18,9 +18,9 @@
 :root{/* Düzen: tek sütun mobil uygulama, alt menü + hızlı ekleme düğmesi */
 --bg:#edf1f6;--surface:#fff;--surface-2:#eef2f6;--text:#14191a;--muted:#5f6b6a;--border:#dfe5e3;--brand:#0f766e;--brand-soft:#d5f3ee;
 --danger:#c2410c;--danger-soft:#ffedd5;--warning:#a16207;--warning-soft:#fef9c3;--success:#15803d;--success-soft:#dcfce7;--info:#1d4ed8;--info-soft:#dbeafe;
---in:#1d64c8;--out:#c62828;--on-brand:#fff;--radius:14px;--font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-display:"Space Grotesk","Inter",system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1214;--surface:#171b1f;--surface-2:#1f2429;--text:#e8eaed;--muted:#9ba4ad;--border:#2a3036;--brand:#2dd4bf;--brand-soft:#123e3a;--danger:#fb923c;--danger-soft:#3d1a0c;--warning:#facc15;--warning-soft:#3a2e07;--success:#4ade80;--success-soft:#0d2e1a;--info:#93c5fd;--info-soft:#16233f;--in:#60a5fa;--out:#f87171;--on-brand:#06201d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1214;--surface:#171b1f;--surface-2:#1f2429;--text:#e8eaed;--muted:#9ba4ad;--border:#2a3036;--brand:#2dd4bf;--brand-soft:#123e3a;--danger:#fb923c;--danger-soft:#3d1a0c;--warning:#facc15;--warning-soft:#3a2e07;--success:#4ade80;--success-soft:#0d2e1a;--info:#93c5fd;--info-soft:#16233f;--in:#60a5fa;--out:#f87171;--on-brand:#06201d;color-scheme:dark}
+--in:#1d64c8;--out:#c62828;--on-brand:#fff;--prev:#8593a3;--p1:#257de0;--p2:#f47230;--p3:#00b894;--p4:#f2a600;--p5:#ee7fac;--radius:14px;--font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-display:"Space Grotesk","Inter",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1214;--surface:#171b1f;--surface-2:#1f2429;--text:#e8eaed;--muted:#9ba4ad;--border:#2a3036;--brand:#2dd4bf;--brand-soft:#123e3a;--danger:#fb923c;--danger-soft:#3d1a0c;--warning:#facc15;--warning-soft:#3a2e07;--success:#4ade80;--success-soft:#0d2e1a;--info:#93c5fd;--info-soft:#16233f;--in:#60a5fa;--out:#f87171;--on-brand:#06201d;--prev:#687482;--p1:#338ced;--p2:#e76624;--p3:#00a888;--p4:#d28e05;--p5:#e24d8b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1214;--surface:#171b1f;--surface-2:#1f2429;--text:#e8eaed;--muted:#9ba4ad;--border:#2a3036;--brand:#2dd4bf;--brand-soft:#123e3a;--danger:#fb923c;--danger-soft:#3d1a0c;--warning:#facc15;--warning-soft:#3a2e07;--success:#4ade80;--success-soft:#0d2e1a;--info:#93c5fd;--info-soft:#16233f;--in:#60a5fa;--out:#f87171;--on-brand:#06201d;--prev:#687482;--p1:#338ced;--p2:#e76624;--p3:#00a888;--p4:#d28e05;--p5:#e24d8b;color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}
 body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
@@ -325,6 +325,22 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 .sprow button{flex:0 0 auto;width:36px;height:36px;padding:0;border:0;background:transparent;color:var(--muted)}
 .mload{display:flex;gap:8px;align-items:flex-end;height:92px;margin:10px 0 6px}.mload>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
 .mload i{display:block;width:100%;max-width:40px;min-height:3px;border-radius:5px 5px 2px 2px;background:var(--brand)}.mload b{font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums}.mload small{font-size:.72rem;color:var(--muted)}
+/* ---- Raporlar: özet kutuları, yıl farkı çubukları, tablolar ---- */
+.ypick{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.ypick select{flex:1 1 0;font-family:var(--font-display);font-weight:700;font-size:1.05rem;text-align:center;text-align-last:center}.ypick span{color:var(--muted);font-size:.86rem}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}@media(min-width:700px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--surface-2);border-radius:12px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.kpi small{font-size:clamp(.66rem,3.1vw,.76rem);color:var(--muted);white-space:nowrap}
+.kpi>b{font-family:var(--font-display);font-size:clamp(.95rem,4.9vw,1.24rem);letter-spacing:-.02em;white-space:nowrap}
+.cg{display:inline-block;font-size:.78rem;font-weight:600;color:var(--muted);white-space:nowrap}.cg.bad{color:var(--out)}.cg.good{color:var(--success)}
+.ytools{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-bottom:10px}
+.ydl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);padding:0 0 2px 44px}
+.ydiff{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;color:var(--text)}.ydiff[role]{cursor:pointer}.ydiff+.ydiff{border-top:1px solid var(--border)}
+.ydiff .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.92rem}.ydiff .l>b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ydiff .l>.num{flex:0 0 auto}.ydiff .l small{font-size:.77rem;color:var(--muted)}.ydiff .l:last-child{flex-wrap:wrap;gap:0 10px}.ydiff .l:last-child small+small{margin-left:auto}
+.dv{position:relative;height:8px;margin:5px 0;background:var(--surface-2);border-radius:99px}.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--muted)}.dv i{position:absolute;top:0;bottom:0;min-width:2px}.dv i[style^=left]{border-radius:0 99px 99px 0}.dv i[style^=right]{border-radius:99px 0 0 99px}.dv i.bad{background:var(--out)}.dv i.good{background:var(--success)}
+.say{margin:10px 0 0;font-size:.92rem;line-height:1.45}
+.yrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:10px 0;align-items:end}.yrow+.yrow{border-top:1px solid var(--border)}.yrow .y{font-family:var(--font-display);font-size:1.06rem}.yrow .y small{font-weight:500;font-size:.74rem;color:var(--muted)}
+.yrow span{display:grid;gap:1px;min-width:0}.yrow span small{font-size:.73rem;color:var(--muted)}.yrow span b{font-size:clamp(.74rem,3.5vw,.92rem);font-weight:600;white-space:nowrap}.yrow .v{grid-area:1/2/2/4;text-align:right}
+@media(min-width:700px){.yrow{grid-template-columns:90px repeat(4,minmax(0,1fr))}.yrow .v{grid-area:auto;text-align:left}}
+.rtab{width:100%;border-collapse:collapse;font-size:.84rem}.rtab th{font-size:.74rem;font-weight:600;color:var(--muted);text-align:right;padding:4px 0 6px 8px;white-space:nowrap}.rtab td{text-align:right;padding:8px 0 8px 8px;border-top:1px solid var(--border);white-space:nowrap}.rtab th:first-child,.rtab td:first-child{text-align:left;padding-left:0}.rtab td small{color:var(--muted);margin-left:6px}
 .hint{font-size:.8rem;color:var(--muted);margin:0;line-height:1.4}.hint b{color:var(--text)}
 </style>
 </head>
@@ -2642,7 +2658,7 @@ var NI={
   assets:'<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5"/><ellipse cx="15.5" cy="15" rx="5" ry="2.3"/><path d="M10.5 15v3.5c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V15"/>',
   reports:'<path d="M5 20V11M10 20V5M15 20v-8M20 20V8M3 20.5h18"/>'};
 var TABS = [['home','Defter'],['tx','İşlemler'],['add',''],['assets','Varlık'],['reports','Raporlar']];
-var TAB_OF = {home:'home',accounts:'home',tx:'tx',assets:'assets',market:'assets',reports:'reports',analysis:'reports',insights:'reports',statement:'reports',months:'reports',value:'reports',goals:'reports',payments:'reports',budget:'reports',regular:'reports',projects:'assets',project:'assets'};
+var TAB_OF = {home:'home',accounts:'home',tx:'tx',assets:'assets',market:'assets',reports:'reports',analysis:'reports',insights:'reports',statement:'reports',months:'reports',years:'reports',value:'reports',goals:'reports',payments:'reports',budget:'reports',regular:'reports',projects:'assets',project:'assets'};
 
 // ---- Birimler: döviz, altın, gümüş ----------------------------------------------
 // s: sembol, t: kısa ad, u: miktar birimi, g: grup, k: simge türü (coin/ring/bar), f: içindeki saf altın gramı
@@ -2793,7 +2809,7 @@ function render(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     if(t[0]==='add')return'<div class="addb"><button type="button" aria-label="Yeni kayıt" onclick="quickAdd()">＋</button></div>';
     return'<a class="'+(tabOn===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(tabOn===t[0]?2:1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NI[t[0]]+'</svg>'+t[1]+'</a>'}).join('');
-  var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular}[view]||vHome;
+  var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular}[view]||vHome;
   document.getElementById('app').innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
   hsFix(document.getElementById('app'));
   clearTimeout(render.t);if(window.after){var a=window.after;window.after=null;render.t=setTimeout(a,0)} // art arda iki çizimde yalnız sonuncunun grafikleri kurulur
@@ -2902,11 +2918,8 @@ function vAnalysis(){
   if(per==='m'){var y=+m.slice(0,4),mo=+m.slice(5,7),daily=[];nd=new Date(Date.UTC(y,mo,0)).getUTCDate();for(var i=0;i<nd;i++)daily.push(0);
     S.tx.forEach(function(t){if(t.at.slice(0,7)!==m||txType(t)!==dir)return;var v=Math.abs(t.amount_try||0);daily[+t.at.slice(8,10)-1]+=v;total+=v;cnt++;txParts(t).forEach(function(x){cats[x[0]]=(cats[x[0]]||0)+(out?-x[1]:x[1])})});
     labels=daily.map(function(_,i){return String(i+1)});vals=daily;span=m===S.today.slice(0,7)?+S.today.slice(8,10):m>S.today.slice(0,7)?1:nd}
-  else{var since=(S.series[0]?S.series[0].start:S.today)+'T00:00';
-    S.series.forEach(function(s){labels.push(s.start.slice(5,7)+'.'+s.start.slice(2,4));var v=out?s.expense:s.income;vals.push(v);total+=v});span=S.series.length||1;
-    if(out)S.series.forEach(function(s){Object.keys(s.by_category||{}).forEach(function(c){cats[c]=(cats[c]||0)+s.by_category[c]})});
-    else S.tx.forEach(function(t){if(t.at<since||txType(t)!=='in')return;var c=t.category||'Diğer';cats[c]=(cats[c]||0)+Math.abs(t.amount_try||0)});
-    cnt=S.series.reduce(function(a,s){return a+(s.count||0)},0)}
+  else{var l12=monLast(12),xlm=false,lk={};span=l12.filter(function(x){return!x.none}).length||1;
+    l12.forEach(function(x){var c=out?x.co:x.ci,v=out?x.exp:x.inc,t=(out?x.so:x.si)==='tx';if(!t)xlm=true;labels.push(x.k.slice(5,7)+'.'+x.k.slice(2,4));vals.push(v);total+=v;cnt+=out?x.no:x.ni;Object.keys(c).forEach(function(k){cats[k]=(cats[k]||0)+c[k];if(t)lk[k]=1})})}
   var ck=Object.keys(cats).filter(function(c){return cats[c]>0}).sort(function(a,b){return cats[b]-cats[a]}),top=ck.length?cats[ck[0]]:1,ctot=ck.reduce(function(a,c){return a+cats[c]},0)||1;
   var tg={},r12=fsRange('12');S.tx.forEach(function(t){if(!t.tags||txType(t)!==dir)return;var d=t.at.slice(0,10);if(per==='m'?d.slice(0,7)!==m:d<r12[0]||d>r12[1])return;t.tags.forEach(function(g){var x=tg[g]=tg[g]||[0,0];x[0]+=Math.abs(t.amount_try||0);x[1]++})});var tk=Object.keys(tg).sort(function(a,b){return tg[b][0]-tg[a][0]});
   var dl=ck.slice(0,7),dv=dl.map(function(c){return cats[c]});if(ck.length>7){dl.push('Diğerleri');dv.push(ck.slice(7).reduce(function(a,c){return a+cats[c]},0))}
@@ -2927,11 +2940,11 @@ function vAnalysis(){
     '<div class="row" style="align-items:center;margin-bottom:10px"><div class="seg fit"><button class="sm '+(per==='m'?'on':'')+'" onclick="ui.anP=\'m\';render()">Ay</button><button class="sm '+(per==='y'?'on':'')+'" onclick="ui.anP=\'y\';render()">Son 12 ay</button></div>'+
       (per==='m'?'<div class="mnav" style="margin:0;flex:1 1 200px"><button aria-label="Önceki ay" onclick="anMonth(-1)">‹</button><b>'+monthLabel(m)+'</b><button aria-label="Sonraki ay" onclick="anMonth(1)">›</button></div>':'')+'</div>'+
     '<div class="card"><div class="sumrow"><div><small>Toplam '+(out?'gider':'gelir')+'</small><b class="'+dir+'">'+m0(total)+'</b></div><div><small>'+(per==='m'?'Günlük ort.':'Aylık ort.')+'</small><b>'+m0(total/Math.max(span,1))+'</b></div><div><small>'+(per==='m'?'Kayıt':'Hareket')+'</small><b>'+cnt+'</b></div></div>'+
-      '<div class="chart" style="margin-top:10px"><canvas id="cAn"></canvas></div>'+(per==='y'&&out?'<p class="src">Aylık giderler; Excel\'den aktarılan aylık özetler dahil.</p>':'')+'</div>'+
+      '<div class="chart" style="margin-top:10px"><canvas id="cAn"></canvas></div>'+(xlm?'<p class="src">Aylık takip özetleri dahil. Bir ayın hem hareketleri hem özeti varsa büyük olan sayılır.</p>':'')+'</div>'+
     budCard+
     '<div class="card"><h2>'+(out?'Harcamaların dağılımı':'Gelir kaynakları')+'</h2>'+(ck.length?
       '<div class="chart" style="height:190px"><canvas id="cAnD"></canvas><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center"><div><small class="muted">'+(out?'Gider':'Gelir')+'</small><br><b class="num" style="font-family:var(--font-display);font-size:1.05rem">'+m0(ctot)+'</b></div></div></div>'+
-      ck.slice(0,ui.catAll?99:8).map(function(c,i){var pc=cats[c]/ctot*100;return'<div class="cbar'+(out?'':' inc')+'" onclick="anGo(this.getAttribute(\'data-c\'))" data-c="'+h(c)+'">'+catIc(c,'sm')+'<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:.86rem"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:'+(i<7?PAL[i]:PAL[7])+'"></i>'+h(c)+'</span><span class="muted">%'+fmtPct(pc)+'</span></div><div class="bar"><div style="width:'+Math.max(2,Math.round(cats[c]/top*100))+'%"></div></div></div><b class="num" style="font-size:.88rem">'+m0(cats[c])+'</b></div>'}).join('')+
+      ck.slice(0,ui.catAll?99:8).map(function(c,i){var pc=cats[c]/ctot*100;return'<div class="cbar'+(out?'':' inc')+'"'+(!lk||lk[c]?' onclick="anGo(this.getAttribute(\'data-c\'))"':' style="cursor:default"')+' data-c="'+h(c)+'">'+catIc(c,'sm')+'<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:.86rem"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:'+(i<7?PAL[i]:PAL[7])+'"></i>'+h(c)+'</span><span class="muted">%'+fmtPct(pc)+'</span></div><div class="bar"><div style="width:'+Math.max(2,Math.round(cats[c]/top*100))+'%"></div></div></div><b class="num" style="font-size:.88rem">'+m0(cats[c])+'</b></div>'}).join('')+
       (ck.length>8?'<a style="font-size:.85rem" onclick="ui.catAll=!ui.catAll;render()">'+(ui.catAll?'Daha az':'Tümü ('+ck.length+')')+'</a>':'')
       :'<div class="empty">Bu dönemde '+(out?'gider':'gelir')+' yok</div>')+'</div>'+
     (tk.length?'<div class="card"><h2>🏷️ Etiketler</h2>'+tk.slice(0,ui.tagAll?99:8).map(function(g){return'<div class="trow rg" data-g="'+h(g)+'" onclick="anJump({txTag:this.dataset.g})"><div class="t"><b>#'+h(g)+'</b><small>'+tg[g][1]+' kayıt</small></div><div class="a num '+dir+'">'+m0(tg[g][0])+'</div><span class="acts" onclick="event.stopPropagation()"><button data-g="'+h(g)+'" aria-label="'+h(g)+' etiketini düzenle" onclick="tagSheet(this.dataset.g)">✎</button></span></div>'}).join('')+(tk.length>8?'<a style="font-size:.85rem" onclick="ui.tagAll=!ui.tagAll;render()">'+(ui.tagAll?'Daha az':'Tümü ('+tk.length+')')+'</a>':'')+'<p class="src" style="margin:8px 0 0">Bir fişte birden çok etiket olabilir; toplamlar birbirine eklenmez.</p></div>':'')+
@@ -3083,9 +3096,9 @@ function vHome(){
     body=mnav+(ck.length?'<div class="piebox"><div class="donutw sm">'+donutSvg(segs,'var(--surface-2)')+'<div class="ctr"><div><small class="muted">'+AYLAR[+m.slice(5,7)-1].toLocaleUpperCase('tr')+' GİDER</small><div class="v num" style="font-size:1rem">'+m0(A.exp)+'</div></div></div></div>'+
       '<div class="plg">'+ck.slice(0,6).map(function(c,i){return'<a onclick="txGo({txMonth:\''+m+'\',txCat:this.getAttribute(\'data-c\'),txType:\'out\'})" data-c="'+h(c)+'"><i style="background:'+CATPAL[i]+'"></i><span>'+h(c)+'</span><b>%'+Math.round(A.cats[c]/A.exp*100)+'</b></a>'}).join('')+'</div></div>':'<div class="empty">Bu ay gider yok</div>');
     list='<div class="ablist" style="padding:0 14px 6px">'+timeline(A.rows.filter(function(t){return txType(t)==='out'}).sort(function(a,b){return a.at<b.at?1:-1}))+'</div>'}
-  else{var ser=S.series.slice(-6);window.after=function(){chart('cHb',{type:'bar',data:{labels:ser.map(function(s){return AYLAR[+s.start.slice(5,7)-1].slice(0,3)}),datasets:[{label:'Gelir',data:ser.map(function(s){return s.income}),backgroundColor:css('--in'),borderRadius:3},{label:'Gider',data:ser.map(function(s){return s.expense}),backgroundColor:css('--out'),borderRadius:3}]},options:{plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{ticks:{callback:axNum}}}}})};
+  else{var ser=monLast(6);window.after=function(){chart('cHb',{type:'bar',data:{labels:ser.map(function(s){return AYLAR[+s.k.slice(5,7)-1].slice(0,3)}),datasets:[{label:'Gelir',data:ser.map(function(s){return s.inc}),backgroundColor:css('--in'),borderRadius:3},{label:'Gider',data:ser.map(function(s){return s.exp}),backgroundColor:css('--out'),borderRadius:3}]},options:{plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{ticks:{callback:axNum}}}}})};
     body='<div class="chart" style="height:180px"><canvas id="cHb"></canvas></div>';
-    list='<div class="ablist">'+S.series.slice().reverse().filter(function(s){return s.count}).map(function(s){var mk=s.start.slice(0,7);return'<div class="ar" onclick="ui.hm=\'month\';ui.hmMonth=\''+mk+'\';render()"><div class="t"><b>'+monthLabel(mk)+'</b><small><span class="in">+'+m0(s.income)+'</span> · <span class="out">−'+m0(s.expense)+'</span></small></div><div class="a '+(s.net<0?'out':'in')+'">'+(s.net>0?'+':'')+m0(s.net)+'</div></div>'}).join('')+'</div>'}
+    list='<div class="ablist">'+monLast(12).reverse().filter(function(s){return!s.none}).map(function(s){var d=s.inc-s.exp;return'<div class="ar" onclick="'+(s.n?'ui.hm=\'month\';ui.hmMonth=\''+s.k+'\';render()':'go(\'months\')')+'"><div class="t"><b>'+monthLabel(s.k)+'</b><small><span class="in">+'+m0(s.inc)+'</span> · <span class="out">−'+m0(s.exp)+'</span>'+(s.n?'':' · aylık özet')+'</small></div><div class="a '+(d<0?'out':'in')+'">'+(d>0?'+':'')+m0(d)+'</div></div>'}).join('')+'</div>'}
   var alerts=S.insights.filter(function(i){return i.level==='danger'}).slice(0,2);
   return first+'<div class="abcard"><div class="rail">'+RAIL.map(function(r){return'<button class="'+(mode===r[0]?'on':'')+'" aria-label="'+r[1]+'" title="'+r[1]+'" onclick="ui.hm=\''+r[0]+'\';render()">'+svgI(r[2])+'</button>'}).join('')+'</div><div class="abody">'+body+'</div></div>'+
     tickerHtml()+(mode==='acc'?homeTiles():'')+regHome()+(alerts.length?tips(alerts):'')+list;
@@ -3094,7 +3107,7 @@ function vHome(){
 // ---- Raporlar: rapor kutuları + analiz ----
 function vReports(){
   var dc=dueCounts();
-  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['regular','🔁',200,'Düzenli kayıtlar',regPending().length?regPending().length+' bekliyor':''],['budget','🧮',120,'Bütçe',''],['insights','🧭',270,'Ön sezi',''],['statement','📄',210,'Hesap ekstresi',''],['months','📊',160,'Aylık takip',''],
+  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['regular','🔁',200,'Düzenli kayıtlar',regPending().length?regPending().length+' bekliyor':''],['budget','🧮',120,'Bütçe',''],['insights','🧭',270,'Ön sezi',''],['statement','📄',210,'Hesap ekstresi',''],['years','📆',190,'Yıl karşılaştırması',''],['months','📊',160,'Aylık takip',''],
     ['value','💎',190,'Paranın değeri',''],['market','🪙',45,'Canlı piyasa',''],['projects','🗂️',25,'Takip dosyaları',''],['goals','🎯',0,'Hedefler',''],['data','⇩',220,'Excel / yedek','']];
   return'<h1>Raporlar</h1><div class="tiles">'+T.map(function(x){return'<a onclick="go(\''+x[0]+'\')">'+icon(x[1],x[2])+'<span>'+x[3]+'</span>'+(x[4]?'<small class="out">'+x[4]+'</small>':'')+'</a>'}).join('')+'</div>'+vAnalysis().replace('<h1>Analiz</h1>','<h2 style="margin:6px 0 0">Gelir & gider analizi</h2>')}
 
@@ -3440,11 +3453,11 @@ function regAuto(){if(!S||rgBusy||window.__DEMO__)return;var l=(S.regulars||[]).
 
 // ---- Ön sezi --------------------------------------------------------------------
 function vInsights(){
-  var fc=S.forecast,fs=fc.series.slice(0,ui.fcDays+1),last=fs[fs.length-1],minP=fs.reduce(function(a,x){return x[1]<a[1]?x:a},fs[0]);
+  var y12=monLast(12),fc=S.forecast,fs=fc.series.slice(0,ui.fcDays+1),last=fs[fs.length-1],minP=fs.reduce(function(a,x){return x[1]<a[1]?x:a},fs[0]);
   var inSum=fc.events.filter(function(e){return e.amount>0&&e.day<=last[0]}).reduce(function(a,e){return a+e.amount},0),outSum=fc.events.filter(function(e){return e.amount<0&&e.day<=last[0]}).reduce(function(a,e){return a+e.amount},0);
   window.after=function(){
     chart('cFc2',{type:'line',data:{labels:fs.map(function(x){return dt(x[0]).slice(0,5)}),datasets:[{label:'Tahmini bakiye',data:fs.map(function(x){return x[1]}),borderColor:css('--brand'),pointRadius:0,tension:.2,segment:{borderColor:function(c){return c.p1.parsed.y<0?css('--out'):css('--brand')}}}]},options:{plugins:{legend:{display:false}}}});
-    chart('cY',{type:'bar',data:{labels:S.series.map(function(s){return s.start.slice(5,7)+'.'+s.start.slice(2,4)}),datasets:[{label:'Gelir',data:S.series.map(function(s){return s.income}),backgroundColor:css('--in')},{label:'Harcama',data:S.series.map(function(s){return s.expense}),backgroundColor:css('--out')},{label:'Yatırım/BES',data:S.series.map(function(s){return s.investment}),backgroundColor:css('--info')}]}});
+    chart('cY',{type:'bar',data:{labels:y12.map(function(s){return s.k.slice(5,7)+'.'+s.k.slice(2,4)}),datasets:[{label:'Gelir',data:y12.map(function(s){return s.inc}),backgroundColor:css('--in')},{label:'Harcama',data:y12.map(function(s){return s.exp-s.inv}),backgroundColor:css('--out')},{label:'Yatırım/BES',data:y12.map(function(s){return s.inv}),backgroundColor:css('--info')}]}});
   };
   return'<h1>🧭 Ön Sezi</h1><div class="seg" style="margin:6px 0 12px">'+[30,60,90].map(function(d){return'<button class="sm '+(ui.fcDays===d?'on':'')+'" onclick="ui.fcDays='+d+';render()">'+d+' gün</button>'}).join('')+'</div>'+
   '<div class="card"><h2>Nakit akışı tahmini</h2><div class="chart"><canvas id="cFc2"></canvas></div><ul class="list" style="margin-top:8px">'+
@@ -3452,7 +3465,7 @@ function vInsights(){
     '<li><span>Dönem sonu</span><b class="num">'+m0(last[1])+'</b></li><li><span>Beklenen giriş / çıkış</span><b class="num ws"><span class="in">'+m0(inSum)+'</span> / <span class="out">'+m0(outSum)+'</span></b></li>'+
     '<li><span>Günlük değişken harcama</span><b class="num">'+m0(fc.daily_spend)+'</b></li></ul></div>'+
   '<div class="card"><h2>Uyarılar ve öneriler</h2>'+tips(S.insights)+'</div>'+
-  '<div class="card"><h2>Son 12 ay</h2><div class="chart"><canvas id="cY"></canvas></div><ul class="list" style="margin-top:8px">'+S.series.slice().reverse().filter(function(s){return s.count}).map(function(s){return'<li><span>'+s.start.slice(5,7)+'.'+s.start.slice(0,4)+'</span><span class="num ws"><span class="in">'+m0(s.income)+'</span> · <span class="out">'+m0(s.expense)+'</span> · <b class="'+(s.net<0?'out':'in')+'">'+m0(s.net)+'</b></span></li>'}).join('')+'</ul></div>'+
+  '<div class="card"><h2>Son 12 ay</h2><div class="chart"><canvas id="cY"></canvas></div><ul class="list" style="margin-top:8px">'+y12.slice().reverse().filter(function(s){return!s.none}).map(function(s){return'<li><span>'+s.k.slice(5,7)+'.'+s.k.slice(0,4)+'</span><span class="num ws"><span class="in">'+m0(s.inc)+'</span> · <span class="out">'+m0(s.exp)+'</span> · <b class="'+(s.inc<s.exp?'out':'in')+'">'+m0(s.inc-s.exp)+'</b></span></li>'}).join('')+'</ul></div>'+
   regSummary('<div class="gtitle"><h2>🔁 Düzenli gelir ve giderler</h2><a onclick="go(\'regular\')">Tümü →</a></div>')+regFound();
 }
 
@@ -3512,6 +3525,103 @@ function rateIdx(c){if(!RI||RI.s!==S)RI={s:S,m:{}};if(RI.m[c])return RI.m[c];var
 /** Bir günün kuru: o güne en yakın kayıt. Kayıt max günden uzaksa null; uydurma kurla çevrilmez. */
 function rateOn(c,day,max){if(c==='TRY')return 1;var l=rateIdx(c),a=0,b=l.length;while(a<b){var m=(a+b)>>1;if(l[m][0]<day)a=m+1;else b=m}
   var far=function(q){return q?Math.abs(daysBetween(q[0],day)):1e9},g=far(l[a])<=far(l[a-1])?l[a]:l[a-1];return far(g)<=(max==null?45:max)?g[1]:null}
+
+/** Ayın ortalama kuru; o ay kayıt yoksa en çok 45 gün uzaktaki kayıt, o da yoksa null. */
+function rateMon(c,k){if(c==='TRY')return 1;rateIdx(c);var id=c+k,M=RI.a||(RI.a={});if(id in M)return M[id];var l=rateIdx(c).filter(function(x){return x[0].slice(0,7)===k});return M[id]=l.length?l.reduce(function(a,x){return a+x[1]},0)/l.length:rateOn(c,k+'-15',45)}
+
+// ---- Ay toplamları: yıl karşılaştırması, eğilim ve aylık rapor aynı kuraldan beslenir ----
+/**
+ * Her ayın geliri ve gideri. Kural Defter'dekidir: hesaplar arası transfer, kart ödemesi ve bakiye düzeltme sayılmaz; giren para gelir,
+ * çıkan para giderdir. Ayın hem hareketleri hem Aylık takip özeti varsa ikisi toplanmaz, tutarı büyük (daha eksiksiz) olan alınır.
+ * inc/exp toplam, ci/co kategorilere göre, si/so kaynağı ('tx' hareket, 'xl' özet), part: kaydı ay ortasında başlayan ilk ay.
+ */
+var MT=null;
+function monNew(s){return{inc:0,exp:0,inv:0,ni:0,no:0,ci:{},co:{},si:s,so:s}}
+function monAdd(x,t,ty){var i=ty==='in',o=i?x.ci:x.co,q=i?1:-1;x[i?'ni':'no']++;txParts(t).forEach(function(c){x[i?'inc':'exp']+=q*c[1];o[c[0]]=(o[c[0]]||0)+q*c[1]});if(!i&&t.kind==='investment')x.inv-=t.amount_try||0;return x}
+function monAll(){
+  if(MT&&MT.s===S)return MT;var tx={},xl={},o={},first='',cur=S.today.slice(0,7);
+  S.tx.forEach(function(t){var k=t.at.slice(0,7),ty=txType(t);if(k>cur||ty==='tr')return;var d=t.at.slice(0,10);if(!first||d<first)first=d;monAdd(tx[k]||(tx[k]=monNew('tx')),t,ty)});
+  (S.monthly||[]).forEach(function(m){if(m.plan||m.month>cur)return;var x=xl[m.month]=monNew('xl');x.inc=m.income_total||0;x.exp=m.expense_total||0;x.ci=Object.assign({},m.income);Object.keys(m.cards||{}).forEach(function(c){x.co['Kart: '+c]=m.cards[c]});Object.keys(m.expenses||{}).forEach(function(c){x.co[c]=(x.co[c]||0)+m.expenses[c]})});
+  Object.keys(Object.assign({},tx,xl)).forEach(function(k){var a=tx[k]||monNew('tx'),b=xl[k]||monNew('xl'),i=b.inc>a.inc?b:a,e=b.exp>a.exp?b:a;if(!a.ni&&!a.no&&!b.inc&&!b.exp)return;
+    o[k]={inc:i.inc,ci:i.ci,si:i.si,ni:i.ni,exp:e.exp,co:e.co,so:e.so,no:e.no,inv:e.inv,n:a.ni+a.no}});
+  var f=first.slice(0,7);if(o[f]&&o[f].so==='tx'&&+first.slice(8,10)>7)o[f].part=true;
+  return MT={s:S,o:o,first:first}}
+/** Ayın belli bir güne kadarki toplamı (yalnız hareketlerden). */
+function monTo(k,day){var x=monNew('tx'),z=k+'-'+pad2(day);S.tx.forEach(function(t){if(t.at.slice(0,7)!==k||t.at.slice(0,10)>z)return;var ty=txType(t);if(ty!=='tr')monAdd(x,t,ty)});return x}
+/** Bu ay dahil son n ay, eskiden yeniye: {k:'2026-11', inc, exp, …}; kaydı olmayan ayda none:true. */
+function monLast(n){var o=monAll().o,l=[],k=addMonth(S.today.slice(0,7),1-n);for(var i=0;i<n;i++,k=addMonth(k,1))l.push(Object.assign({k:k},o[k]||Object.assign(monNew('tx'),{n:0,none:true})));return l}
+
+// ---- Yıl karşılaştırması ----
+/**
+ * İki yılı karşılaştırır. mode 'same': yalnız iki yılda da kaydı olan aylar, süren ayda iki yıl da bugünkü güne kadar; 'all': yılların tamamı.
+ * unit TRY dışındaysa her ay kendi ortalama kuruyla çevrilir; kuru bilinmeyen ay iki yılda da sayılmaz. Sayılmayan aylar nedenleriyle not edilir.
+ */
+function yearCmp(A,B,mode,unit){
+  var o=monAll().o,cur=S.today.slice(0,7),cd=+S.today.slice(8,10),r={ms:[],a:{inc:0,exp:0},b:{inc:0,exp:0},cat:{},ci:{},none:{},part:[],run:false,cut:false,rate:[],same:{cat:{tx:[],xl:[]},ci:{tx:[],xl:[]}}},put=function(m,x,y){
+    var f=[rateMon(unit,A+'-'+m),rateMon(unit,B+'-'+m)];if((x&&!f[0])||(y&&!f[1])){r.rate.push(+m);return}
+    var row={m:+m,a:null,b:null};[['a',x,f[0]],['b',y,f[1]]].forEach(function(z){if(!z[1])return;row[z[0]]={inc:z[1].inc/z[2],exp:z[1].exp/z[2]};r[z[0]].inc+=z[1].inc/z[2];r[z[0]].exp+=z[1].exp/z[2]});r.ms.push(row);
+    // kategori adları yalnız aynı kaynakta (iki yılda da hareket ya da iki yılda da özet) eşleşir
+    [['co','so','cat'],['ci','si','ci']].forEach(function(k){var s=x&&y&&x[k[1]]===y[k[1]]?x[k[1]]:'';if(s)r.same[k[2]][s].push(+m);[['a',x,f[0]],['b',y,f[1]]].forEach(function(z){if(!z[1])return;
+      Object.keys(z[1][k[0]]).forEach(function(c){var e=r[k[2]][c]||(r[k[2]][c]={a:0,b:0,ta:0,tb:0,src:{}}),v=z[1][k[0]][c]/z[2];e['t'+z[0]]+=v;if(s){e[z[0]]+=v;e.src[s]=1}})})})};
+  for(var i=1;i<=12;i++){var m=pad2(i),ka=A+'-'+m,kb=B+'-'+m,x=ka<=cur?o[ka]:null,y=kb<=cur?o[kb]:null;if(!x&&!y)continue;
+    if(mode==='same'){
+      if(!x||!y){if(ka>cur||kb>cur)continue;(r.none[x?B:A]=r.none[x?B:A]||[]).push(i);continue}
+      if(x.part||y.part){r.part.push(i);continue}
+      if(ka===cur||kb===cur){if(x.so==='tx'&&x.si==='tx'&&y.so==='tx'&&y.si==='tx'){r.cut=true;x=monTo(ka,cd);y=monTo(kb,cd)}else{r.run=true;continue}}}
+    put(m,x,y)}
+  return r}
+/** Kaydı olan yıllar, yeniden eskiye. */
+function yearList(){var y={};Object.keys(monAll().o).forEach(function(k){y[k.slice(0,4)]=1});return Object.keys(y).sort().reverse()}
+/** Ay numaraları kısa yazıyla: Oca–Haz, Eyl */
+function monSpan(l){var o=[],s=l[0],p=l[0],nm=function(i){return AYLAR[i-1].slice(0,3)},add=function(){o.push(s===p?nm(s):p===s+1?nm(s)+', '+nm(p):nm(s)+'–'+nm(p))};if(!l.length)return'';l.slice(1).forEach(function(x){if(x===p+1){p=x;return}add();s=p=x});add();return o.join(', ')}
+/** Değişim: yön oku ve yüzde. Giderde artış, gelirde azalış uyarı rengiyle; renk tek başına anlam taşımaz. */
+function chgTxt(a,b,bad){if(!(b>0))return a>0?'<span class="cg">yeni</span>':'';var p=a/b-1,up=p>0,n=Math.abs(p*100);if(n<.5)return'<span class="cg">≈ aynı</span>';
+  return'<span class="cg '+(bad==null?'':up===(bad==='up')?'bad':'good')+'">'+(up?'▲':'▼')+' '+(p>=9?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(a/b)+' katı':'%'+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:n<10?1:0}).format(n))+'</span>'}
+var YK={exp:['Gider','--out','up'],inc:['Gelir','--in','down'],net:['Kalan','--brand','down']};
+function yVal(x,k){return x?k==='net'?x.inc-x.exp:x[k]:null}
+var YR=null;
+function vYears(){
+  var ys=yearList(),cy=S.today.slice(0,4),H1='<h1>📆 Yıl karşılaştırması</h1>';if(!ys.length)return H1+'<div class="card empty">Henüz gelir ya da gider kaydı yok</div>';
+  if(ys.indexOf(ui.yA)<0)ui.yA=ys[0]===cy&&S.today.slice(5,7)==='01'&&ys[1]?ys[1]:ys[0];
+  if(ys.indexOf(ui.yB)<0||ui.yB===ui.yA)ui.yB=ys.filter(function(y){return y<ui.yA})[0]||ys.filter(function(y){return y!==ui.yA})[0]||'';
+  var A=ui.yA,B=ui.yB,one=!B,mode=ui.yM||'same',U=ui.yU||'TRY',K=ui.yK||'exp',cum=!!ui.yC,F=function(v){return gFmt(v,U)},R=yearCmp(A,one?A:B,one?'all':mode,U),na=R.a.inc-R.a.exp,nb=R.b.inc-R.b.exp,hd=YK[K],
+    ms=R.ms.map(function(x){return x.m}),lm=ms[ms.length-1],cd=+S.today.slice(8,10),nm=function(m){return AYLAR[m-1].slice(0,3)},has=function(k){return R.ms.filter(function(x){return x[k]}).map(function(x){return x.m})};
+  var span=!ms.length?'':R.cut?(ms.length>1&&ms.length===lm?'1 Oca – ':monSpan(ms.slice(0,-1))+(ms.length>1?', ':'')+'1 – ')+cd+' '+nm(lm):monSpan(ms);
+  // hangi ayların neden sayılmadığı
+  var note=[];Object.keys(R.none).forEach(function(y){note.push(y+' yılında '+monSpan(R.none[y])+' kaydı yok')});if(R.part.length)note.push(monSpan(R.part)+' kaydı ay ortasında başlıyor');if(R.run)note.push('süren ay, öbür yılın aylık özeti güne bölünemediği için katılmadı');if(R.rate.length)note.push(monSpan(R.rate)+' için '+(UNITS[U]||{}).t.toLocaleLowerCase('tr')+' kuru kayıtlı değil');
+  if(!one&&mode==='all'&&monSpan(has('a'))!==monSpan(has('b')))note.unshift(A+' yılından '+(monSpan(has('a'))||'hiç ay yok')+', '+B+' yılından '+(monSpan(has('b'))||'hiç ay yok')+' toplandı');
+  var box=function(l,a,b,bad){return'<div class="kpi"><small>'+l+'</small><b class="num'+(l==='Kalan'&&a<0?' out':'')+'">'+F(a)+'</b>'+(one?'':'<small class="num">'+B+': '+F(b)+'</small>'+(l==='Kalan'?'<span class="cg '+(a>=b?'good':'bad')+' num">'+(a>=b?'▲ +':'▼ ')+F(a-b)+'</span>':chgTxt(a,b,bad)))+'</div>'},pc=function(n,i){return i>0?'%'+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(n/i*100):'—'};
+  // kategori farkları: yalnız iki yılda da aynı kaynaktan (hareket ya da aylık özet) gelen aylar karşılaştırılır
+  var src=K==='inc'?R.ci:R.cat,sm=R.same[K==='inc'?'ci':'cat'],tm=sm.tx,tl=tm[tm.length-1],cm=function(c){return Object.keys(src[c].src).reduce(function(a,s){return a.concat(sm[s])},[]).sort(function(x,y){return x-y})},big=function(c,x,y){return src[c][x]>=.5||src[c][y]>=.5},
+    cs=Object.keys(src).filter(function(c){return cm(c).length&&big(c,'a','b')}).sort(function(x,y){return Math.abs(src[y].a-src[y].b)-Math.abs(src[x].a-src[x].b)}),un=Object.keys(src).filter(function(c){return!cm(c).length&&big(c,'ta','tb')}).sort(function(x,y){return src[y].ta+src[y].tb-src[x].ta-src[x].tb}),top=cs.reduce(function(a,c){return Math.max(a,Math.abs(src[c].a-src[c].b))},1),bad=K==='inc'?'down':'up',sp=cs.map(function(c){return monSpan(cm(c))}),few=cs.some(function(c){return cm(c).length<ms.length}),uni=sp.every(function(x){return x===sp[0]});
+  YR=tl?[A+'-'+pad2(tm[0])+'-01',R.cut&&tl===lm?A+'-'+pad2(tl)+'-'+pad2(cd):addDays(addMonths(A+'-'+pad2(tl)+'-01',1),-1)]:null;
+  var row=function(c){var e=src[c],d=e.a-e.b,w=Math.abs(d)/top*50,go1=e.src.tx&&e.a>=.5;return'<div class="ydiff" data-c="'+h(c)+'"'+(go1?' role="button" tabindex="0" onclick="yearGo(this.dataset.c)"':'')+'>'+catIc(c,'sm')+'<div class="b"><div class="l"><b>'+h(c)+'</b><b class="num">'+F(e.a)+'</b></div><div class="dv"><i class="'+(d>0===(bad==='up')?'bad':'good')+'" style="'+(d<0?'right:50%':'left:50%')+';width:'+w.toFixed(1)+'%"></i></div><div class="l"><small class="num">'+B+': '+F(e.b)+(few&&!uni?' · '+monSpan(cm(c)):'')+'</small><small class="num">'+(Math.abs(d)<.5?'':(d>0?'+':'')+F(d)+' ')+chgTxt(e.a,e.b,bad)+'</small></div></div></div>'};
+  // özet cümlesi
+  var say='';if(!one&&R.b.exp>0){var dx=R.a.exp-R.b.exp,sg=dx>0?1:-1,mv=Object.keys(R.cat).filter(function(c){var e=R.cat[c];return Object.keys(e.src).length&&(e.a-e.b)*sg>Math.abs(dx)*.05}).sort(function(x,y){return(R.cat[y].a-R.cat[y].b-R.cat[x].a+R.cat[x].b)*sg}).slice(0,2);
+    say='<p class="say">'+(Math.abs(dx/R.b.exp)<.005?'Gider '+B+' yılıyla aynı düzeyde.':'Gider '+B+' yılına göre <b class="num">'+F(Math.abs(dx))+'</b> '+(dx>0?'fazla':'az')+'.'+(mv.length?' En çok '+(dx>0?'artan':'azalan')+': <b>'+mv.map(h).join('</b> ve <b>')+'</b>.':''))+'</p>'}
+  if(ms.length)window.after=function(){var run=function(k){var s=0;return R.ms.map(function(x){var v=yVal(x[k],K);return v==null?null:cum?s+=v:v})},ds=[[A,'a',hd[1]]].concat(one?[]:[[B,'b','--prev']]).map(function(z){return cum?{label:z[0],data:run(z[1]),borderColor:css(z[2]),backgroundColor:css(z[2]),borderWidth:2,pointRadius:3,pointHitRadius:14,pointBorderColor:css('--surface'),pointBorderWidth:1.5}:{label:z[0],data:run(z[1]),backgroundColor:css(z[2]),borderRadius:4,maxBarThickness:20,categoryPercentage:.78,barPercentage:.9}});
+    chart('cYr',{type:cum?'line':'bar',data:{labels:ms.map(nm),datasets:ds},options:{interaction:{mode:'index',intersect:false},plugins:{legend:{display:!one,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{title:function(t){var m=ms[t[0].dataIndex];return cum?'1 Ocak – '+(R.cut&&m===lm?cd+' ':'')+AYLAR[m-1]+(R.cut&&m===lm?'':' sonu'):AYLAR[m-1]+(R.cut&&m===lm?' (ilk '+cd+' gün)':'')},label:function(t){return t.dataset.label+': '+F(t.parsed.y)}}}},scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true}},y:{ticks:{callback:axNum,maxTicksLimit:6}}}}})};
+  var seg=function(k,l,cur){return'<div class="seg fit">'+l.map(function(x){return'<button class="sm '+(cur===x[0]?'on':'')+'" aria-pressed="'+(cur===x[0])+'" onclick="ui.'+k+'='+(typeof x[0]==='boolean'?x[0]:'\''+x[0]+'\'')+';render()">'+x[1]+'</button>'}).join('')+'</div>'},sel=function(k,v,skip){return'<select aria-label="'+(k==='yA'?'Yıl':'Karşılaştırılan yıl')+'" onchange="ui.'+k+'=this.value;render()">'+ys.filter(function(y){return y!==skip}).map(function(y){return'<option'+(y===v?' selected':'')+'>'+y+'</option>'}).join('')+'</select>'};
+  return H1+'<div class="ypick">'+sel('yA',A,'')+(one?'':'<span>ile</span>'+sel('yB',B,A))+'</div>'+
+    '<div class="row" style="margin:0 0 10px">'+(one?'':seg('yM',[['same','Aynı aylar'],['all','Yılın tamamı']],mode))+seg('yU',[['TRY','₺'],['USD','$'],['XAU','gr altın']],U)+'</div>'+
+    (one?'<div class="tip"><div>📊</div><div><b>Karşılaştıracak ikinci bir yıl yok</b><p>Eski yılların aylık gelir ve giderlerini <a onclick="go(\'months\')">Aylık takip</a> sayfasından ya da <a onclick="go(\'data\')">Excel ile</a> ekleyebilirsiniz.</p></div></div>':'')+
+    (ms.length?'<div class="card"><div class="gtitle"><h2>'+(one?A:A+' ve '+B)+'</h2><small class="muted num">'+span+'</small></div><div class="kpis">'+box('Gelir',R.a.inc,R.b.inc,'down')+box('Gider',R.a.exp,R.b.exp,'up')+box('Kalan',na,nb)+'<div class="kpi"><small>Gelirden kalan</small><b class="num">'+pc(na,R.a.inc)+'</b>'+(one?'':'<small class="num">'+B+': '+pc(nb,R.b.inc)+'</small>')+'</div></div>'+say+
+      (note.length?'<p class="hint" style="margin-top:8px">'+(mode==='same'&&!one?'Sayılmayan aylar: ':'Not: ')+h(note.join('; '))+'.</p>':'')+'</div>'+
+      '<div class="card"><div class="ytools">'+seg('yK',[['exp','Gider'],['inc','Gelir'],['net','Kalan']],K)+seg('yC',[[false,'Ay ay'],[true,'Birikimli']],cum)+'</div><div class="chart" style="height:230px"><canvas id="cYr" role="img" aria-label="'+hd[0]+', '+(cum?'yıl başından beri toplam':'ay ay')+': '+A+(one?'':' ve '+B)+'"></canvas></div>'+
+      '<details style="margin-top:8px"><summary>Ay ay tablo</summary><table class="rtab"><thead><tr><th>Ay</th><th>'+A+'</th>'+(one?'':'<th>'+B+'</th><th>Fark</th>')+'</tr></thead><tbody>'+R.ms.map(function(x){var a=yVal(x.a,K),b=yVal(x.b,K);return'<tr><td>'+(R.cut&&x.m===lm?'1–'+cd+' ':'')+nm(x.m)+'</td><td class="num">'+(a==null?'—':F(a))+'</td>'+(one?'':'<td class="num">'+(b==null?'—':F(b))+'</td><td class="num">'+(a==null||b==null?'—':(a-b>0?'+':'')+F(a-b))+'</td>')+'</tr>'}).join('')+'</tbody></table></details></div>'
+      :'<div class="card empty">'+A+' ve '+B+' yıllarında karşılaştırılacak ortak ay yok.<br><small>'+h(note.join('; '))+'</small><br><button class="sm" style="margin-top:10px" onclick="ui.yM=\'all\';render()">Yılın tamamına bak</button></div>')+
+    (one||K==='net'||!ms.length?'':'<div class="card"><h2>'+(K==='inc'?'Gelirde':'Giderde')+' ne değişti</h2>'+(few?'<p class="hint" style="margin:0 0 8px">'+(uni?'Karşılaştırılan aylar: <b>'+sp[0]+'</b>. Öbür aylar bir yılda hareketlerden, öbüründe aylık özetten geldiği için kategori adları eşleşmiyor.':'Kategoriler, iki yılda da aynı kaynaktan (hareket ya da aylık özet) gelen aylarda karşılaştırılır; satırdaki ay adları hangi aylar olduğunu gösterir.')+'</p>':'')+
+      (cs.length?'<div class="ydl"><span>◀ azaldı</span><span>arttı ▶</span></div>'+cs.slice(0,ui.yAll?99:8).map(row).join('')+(cs.length>8?'<a style="font-size:.85rem" onclick="ui.yAll=!ui.yAll;render()">'+(ui.yAll?'Daha az':'Tümü ('+cs.length+')')+'</a>':''):'<div class="empty">Kategori kategori karşılaştırılabilecek ay yok</div>')+
+      (un.length?'<details style="margin-top:8px"><summary>Karşılaştırılamayan kalemler ('+un.length+')</summary><p class="hint" style="margin:0 0 6px">Bir yıl hareketlerden, öbür yıl aylık özetten geldiği için eşleşmeyen kalemler; toplamlara dahildir.</p><ul class="list">'+un.map(function(c){return'<li><span>'+h(c)+'</span><span class="num ws">'+[[A,src[c].ta],[B,src[c].tb]].filter(function(x){return x[1]>=.5}).map(function(x){return x[0]+': <b>'+F(x[1])+'</b>'}).join(' · ')+'</span></li>'}).join('')+'</ul></details>':'')+'</div>')+
+    yearTable(ys,U,F)+'<p class="src">'+(U==='TRY'?'₺ artışı fiyat artışını da içerir. $ ve gr altın düğmeleri her ayı kendi ortalama kuruyla çevirir.':'Her ay kendi ortalama kuruyla çevrilir.')+'</p>'}
+/** Karşılaştırılan ayların bu kategorideki hareketleri. */
+function yearGo(c){if(YR)txGo({txType:ui.yK==='inc'?'in':'out',txCat:c,txFrom:YR[0],txTo:YR[1]})}
+/** Bütün yıllar; yıl sonu varlığı o yılın son kaydından (süren yılda bugünkü). */
+function yearTable(ys,U,F){
+  var o=monAll().o,cy=S.today.slice(0,4),hist=(S.value||{}).history||[],bad=false,cell=function(l,v,c){return'<span'+(c?' class="'+c+'"':'')+'><small>'+l+'</small><b class="num'+(v<0?' out':'')+'">'+(v==null||isNaN(v)?'—':F(v))+'</b></span>'},rows=ys.map(function(y){var i=0,e=0,n=0;for(var k=1;k<=12;k++){var x=o[y+'-'+pad2(k)],r=x&&rateMon(U,y+'-'+pad2(k));if(!x)continue;if(!r){bad=true;continue}n++;i+=x.inc/r;e+=x.exp/r}
+    var s=hist.filter(function(x){return x.day.slice(0,4)===y}).pop(),v=null;if(y===cy)v=S.value.gross/(U==='TRY'?1:S.rates[U]||NaN);else if(s&&s.day>=y+'-11-15'){var sr=U==='TRY'?1:(s.r||{})[U]||rateOn(U,s.day,20);if(sr)v=(s.gr!=null?s.gr:s.nt)/sr}
+    return'<div class="yrow"><b class="y">'+y+(n<12?' <small>'+n+' ay</small>':'')+'</b>'+cell('Gelir',i)+cell('Gider',e)+cell('Kalan',i-e)+cell(y===cy?'Bugünkü varlık':'Yıl sonu varlık',v,'v')+'</div>'}).join('');
+  return'<div class="card"><h2>Bütün yıllar</h2>'+rows+'<p class="hint" style="margin-top:8px">Varlık, BES hariç ve borçlar düşülmeden.'+(bad?' Kuru kayıtlı olmayan aylar sayılmadı.':'')+'</p></div>'}
 
 // ---- Hedefler & Planlar -------------------------------------------------------
 var GL_TPL=[['🛟','Acil durum parası'],['🏖️','Tatil'],['🚗','Araba'],['🏠','Ev'],['🥇','Altın birikimi'],['🎓','Eğitim'],['🔧','Tadilat']];
@@ -4067,6 +4177,7 @@ function kpPress(k){var s=QA.amt||'';
   else if(k===','){if(s.indexOf(',')<0)s=(s||'0')+','}
   else{var p=s.split(',');if(p.length>1&&p[1].length>=2)return;if(p[0].length>=10&&p.length<2)return;s=(s==='0'?'':s)+k}
   QA.amt=s;var v=document.getElementById('qaV');if(v){v.innerHTML=qaAmtHtml();v.className='v num '+(s?(QA.dir==='transfer'?'tr':QA.dir):'zero')}var qi=document.getElementById('qaI');if(qi)qi.innerHTML=qaInstTxt();splitPrev('QA')}
+document.addEventListener('keydown',function(e){var b=e.target;if((e.key==='Enter'||e.key===' ')&&b&&b.getAttribute&&b.getAttribute('role')==='button'){e.preventDefault();b.click()}});
 document.addEventListener('keydown',function(e){if(!document.getElementById('kp'))return;var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
   if(/^[0-9]$/.test(e.key))kpPress(e.key);else if(e.key===','||e.key==='.')kpPress(',');else if(e.key==='Backspace')kpPress('⌫');else if(e.key==='Escape')closeMenu();else if(e.key==='Enter')qaSave(false);else return;e.preventDefault()});
 function qaSave(again){
