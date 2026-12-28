@@ -765,7 +765,7 @@ var SCHEMA = {
   rates: ['code', 'day', 'value:n', 'source'],
   snapshots: ['day', 'liquid:n', 'assets:n', 'debts:n', 'net:n', 'gross:n', 'usd:n', 'eur:n', 'gold:n', 'note', 'source'],
   monthly: ['id', 'month', 'income:j', 'cards:j', 'expenses:j', 'income_total:n', 'expense_total:n', 'net:n', 'plan:b', 'source', 'note'],
-  goals: ['id', 'name', 'currency', 'target:n', 'start', 'basis', 'note'],
+  goals: ['id', 'name', 'currency', 'target:n', 'start', 'basis', 'note', 'end', 'accounts:j', 'portfolio', 'icon', 'start_value:n'],
   plans: ['id', 'name', 'order:n', 'summary:j', 'table:j', 'note'],
   notes: ['id', 'title', 'order:n', 'rows:j'],
   projects: ['id', 'name', 'kind', 'member_id', 'note', 'debt:j', 'asset:j', 'events:j', 'archived:b', 'order:n'],
@@ -1342,13 +1342,27 @@ function grossAssets(db) {
     var a = v.account; return a.include && v.balance_try > 0 && ['credit_card', 'loan', 'pension'].indexOf(a.kind) < 0;
   }), function (v) { return v.balance_try; }));
 }
+/** Hedefin ölçtüğü hesaplar: seçilenler (acc) ya da bir portföy (pf). Toplam ve net varlık hedefinde null. */
+function goalAccs(g, accounts) {
+  if (g.basis === 'acc') return accounts.filter(function (a) { return (g.accounts || []).indexOf(a.id) >= 0; });
+  if (g.basis === 'pf') return accounts.filter(function (a) { return !a.archived && !!g.portfolio && a.portfolio === g.portfolio; });
+  return null;
+}
 function goalProgress(db, g) {
-  var rate = rateFor(db, g.currency || 'USD') || 0, nw = netWorth(db), gross = grossAssets(db);
+  var gc = g.currency || 'USD', rate = rateFor(db, gc) || 0, nw = netWorth(db), gross = grossAssets(db), accs = goalAccs(g, db.all('accounts')), skip = 0;
   var basis = g.basis === 'net' ? nw.net : gross;
   var cur = rate ? basis / rate : null;
+  if (accs) { // hedefle aynı birimdeki hesap kura çevrilmeden sayılır; kuru bilinmeyen hesap sayılmaz
+    basis = 0; cur = 0;
+    accs.forEach(function (a) {
+      var b = accountBalance(db, a), c = a.currency || 'TRY', r = rateFor(db, c) || 0; basis += b * r;
+      if (c === gc) cur += b; else if (r && rate) cur += b * r / rate; else if (b) skip++;
+    });
+    basis = round2(basis); if (!accs.length) cur = null;
+  }
   var start = g.start || null, months = start ? Math.max(0, Math.round(daysBetween(start, today()) / 30.44)) : null;
   return { current: cur, current_try: basis, gross_try: gross, net_try: nw.net, net_cur: rate ? nw.net / rate : null, gross_cur: rate ? gross / rate : null,
-    pct: cur != null && g.target ? cur / g.target * 100 : null, remaining: cur != null ? g.target - cur : null, rate: rate, months: months };
+    pct: cur != null && g.target ? cur / g.target * 100 : null, remaining: cur != null ? g.target - cur : null, rate: rate, months: months, accs: accs ? accs.length : null, skip: skip };
 }
 function monthlySeries(db, n) {
   var out = [], m0 = monthStart(today());
@@ -1533,7 +1547,7 @@ function valueReport(db) {
   if (infl) { var a = infl / 100; r.monthly_loss = nw.liquid_try_only * (Math.pow(1 + a, 1 / 12) - 1); r.horizons = [1, 3, 6, 12, 24].map(function (m) { return [m, nw.liquid_try_only / Math.pow(1 + a, m / 12)]; }); }
   var snaps = db.all('snapshots').slice().sort(function (x, y) { return x.day < y.day ? -1 : 1; });
   var val = function (s) { return s.gross != null ? s.gross : s.net; };
-  r.history = snaps.map(function (s) { return { day: s.day, net: val(s), usd: s.usd ? val(s) / s.usd : null, gold: s.gold ? val(s) / s.gold : null, note: s.note || null, source: s.source || null }; });
+  r.history = snaps.map(function (s) { return { day: s.day, net: val(s), usd: s.usd ? val(s) / s.usd : null, gold: s.gold ? val(s) / s.gold : null, note: s.note || null, source: s.source || null, nt: s.net, gr: s.gross, r: { USD: s.usd, EUR: s.eur, XAU: s.gold } }; });
   r.gross = grossAssets(db);
   r.changes = [];
   if (snaps.length) {
@@ -1796,11 +1810,36 @@ function handleAction(db, action, p) {
       if (mrec.source && mrec.source.indexOf('Excel') === 0) mrec.source += ' · düzenlendi';
       db.touch('monthly'); return undefined;
     }
+    case 'saveGoal': {
+      var gn = String(p.name || '').trim(), gt = num(p.target), gb = ['net', 'pf', 'acc'].indexOf(p.basis) >= 0 ? p.basis : 'gross', gl = db.get('goals', p.id || p.new_id || '');
+      if (!p.id && gl) return undefined; // aynı istek ikinci kez geldi
+      if (p.id && !gl) throw new Error('Hedef bulunamadı; başka bir cihazdan silinmiş olabilir.');
+      if (!gn) throw new Error('Hedefe bir ad verin'); if (!(gt > 0)) throw new Error('Hedef tutarı girin');
+      if (gb === 'acc' && p.new_account) { // hedefe ayrı bir birikim hesabı: 0 bakiyeyle açılır, para transferle gelir
+        if (!db.get('accounts', p.new_account)) db.insert('accounts', { id: p.new_account, name: gn, kind: p.currency === 'XAU' ? 'gold' : p.currency && p.currency !== 'TRY' ? 'fx' : 'savings', currency: p.currency || 'TRY', bank: 'manual', identifier: 'manual-' + newId(), member_id: null, balance_anchor: 0, balance_anchor_at: today() + 'T00:00', include: true, archived: false });
+        p.accounts = (p.accounts || []).concat([p.new_account]);
+      }
+      var ga = gb === 'acc' ? (p.accounts || []).filter(function (i) { return db.get('accounts', i); }) : null, gp = gb === 'pf' ? String(p.portfolio || '') : null;
+      if (gb === 'acc' && !ga.length) throw new Error('Paranın biriktiği en az bir hesap seçin');
+      if (gb === 'pf' && !db.find('accounts', function (a) { return !a.archived && !!gp && a.portfolio === gp; })) throw new Error('Portföy seçin');
+      var ge = /^\d{4}-\d{2}-\d{2}$/.test(p.end || '') ? p.end : null; if (ge && ge <= today() && (!gl || gl.end !== ge)) throw new Error('Bitiş tarihi ileri bir gün olmalı');
+      var gkey = function (x) { return x ? [['net', 'pf', 'acc'].indexOf(x.basis) >= 0 ? x.basis : 'gross', x.currency || 'USD', x.portfolio || '', (x.accounts || []).slice().sort().join()].join('|') : ''; }, gwas = gkey(gl);
+      if (!gl) gl = db.insert('goals', { id: p.new_id || newId() });
+      gl.name = gn; gl.target = gt; gl.currency = p.currency || 'TRY'; gl.basis = gb; gl.end = ge; gl.icon = p.icon || null; gl.note = String(p.note || '').trim() || null;
+      setOpt(gl, 'accounts', ga); setOpt(gl, 'portfolio', gp);
+      if (gkey(gl) !== gwas) { var gv = goalProgress(db, gl).current; gl.start = today(); gl.start_value = gv == null ? null : round2(gv); } // ölçtüğü şey değiştiyse baştan başlar
+      db.touch('goals'); return undefined;
+    }
+    case 'deleteGoal': db.remove('goals', function (x) { return x.id === p.id; }); return undefined; // hesaplara dokunmaz
     case 'deleteMonthly': db.remove('monthly', function (x) { return x.month === p.month; }); return undefined;
     case 'setPortfolio': {
       // Portföye hesap topla / çıkar / yeniden adlandır: yalnız portföy adı değişir, hesabın diğer bilgileri olduğu gibi kalır
       var pn = String(p.name || '').trim() || null, po = String(p.old || '').trim(), pick = {};
       (p.ids || []).forEach(function (i) { pick[i] = 1; });
+      if (po && po !== pn) db.filter('goals', function (g) { return g.basis === 'pf' && g.portfolio === po; }).forEach(function (g) {
+        if (pn) g.portfolio = pn; else { g.accounts = goalAccs(g, db.all('accounts')).map(function (a) { return a.id; }); g.basis = 'acc'; delete g.portfolio; }
+        db.touch('goals');
+      });
       db.all('accounts').forEach(function (a) {
         var wasIn = !!po && (a.portfolio || '') === po;
         if (pick[a.id]) a.portfolio = pn;
@@ -1811,6 +1850,7 @@ function handleAction(db, action, p) {
     case 'deleteAccount': {
       if (db.filter('tx', function (t) { return t.account_id === p.id; }).length) throw new Error('Bu hesabın hareketleri var; silmek yerine arşivleyin.');
       var user = db.find('regulars', function (r) { return r.account_id === p.id || r.to_account_id === p.id; }); if (user) throw new Error('Bu hesap "' + user.name + '" düzenli kaydında kullanılıyor; önce onun hesabını değiştirin.');
+      db.filter('goals', function (g) { return (g.accounts || []).indexOf(p.id) >= 0; }).forEach(function (g) { g.accounts = g.accounts.filter(function (i) { return i !== p.id; }); db.touch('goals'); });
       db.remove('accounts', function (x) { return x.id === p.id; }); return undefined;
     }
     case 'statement': {
@@ -2760,7 +2800,7 @@ function render(){
 }
 function chart(id,cfg){var el=document.getElementById(id);if(!el||!window.Chart)return;var cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--muted').trim();Chart.defaults.borderColor=cs.getPropertyValue('--border').trim();
   cfg.options=Object.assign({responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,boxHeight:10}},tooltip:{callbacks:{label:function(c){return(c.dataset.label||c.label)+': '+m0(c.parsed.y!=null?c.parsed.y:c.parsed)}}}},
-    scales:cfg.type==='doughnut'?{}:{y:{ticks:{callback:function(x){return new Intl.NumberFormat('tr-TR',{notation:'compact'}).format(x)}}}}},cfg.options||{});charts.push(new Chart(el,cfg))}
+    scales:cfg.type==='doughnut'?{}:{y:{ticks:{callback:axNum}}}},cfg.options||{});charts.push(new Chart(el,cfg))}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function tips(list){return list.length?list.map(function(t){return'<div class="tip '+t.level+'"><div>'+t.icon+'</div><div><b>'+(t.view?'<a style="color:inherit" onclick="go(\''+t.view+'\')">'+h(t.title)+'</a>':h(t.title))+'</b>'+(t.detail?'<p>'+h(t.detail)+'</p>':'')+'</div></div>'}).join(''):'<div class="tip success"><div>✅</div><div><b>Her şey yolunda görünüyor</b></div></div>'}
 
@@ -2787,6 +2827,9 @@ function txSpan(f){return f.txFrom||f.txTo?(f.txFrom?dt(f.txFrom):'')+' – '+(f
 function txAmtTxt(f){return f.txMin!=null&&f.txMax!=null?m0(f.txMin)+' – '+m0(f.txMax):f.txMin!=null?'en az '+m0(f.txMin):'en çok '+m0(f.txMax)}
 function bookMonth(d){ui.txMonth=addMonth(ui.txMonth||S.today.slice(0,7),d);ui.txDay='';render()}
 function cmp(v){return new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:v>=1e4?0:1}).format(v)}
+/** Eksen yazısı: kısa biçim, çizgi aralığını doğru gösterecek kadar ondalıkla (2.500 "3 B" değil "2,5 B" olur; komşu iki çizgi aynı yazıyı taşımaz). */
+function axNum(x,i,t){var a=Math.abs(x),u=a>=1e9?1e9:a>=1e6?1e6:a>=1e3?1e3:1,s=(t&&t.length>1?Math.abs(t[1].value-t[0].value):a)/u,d=0;while(d<3&&Math.abs(s*Math.pow(10,d)-Math.round(s*Math.pow(10,d)))>1e-6)d++;
+  return new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:d}).format(x)}
 function fmtPct(v){return new Intl.NumberFormat('tr-TR',{maximumFractionDigits:v<10?2:1}).format(v)}
 function tickerHtml(){var cs=['XAU','CEYREK','USD','EUR','TAM','B22','ATA','GBP'].filter(function(c){return rateNow(c)});
   if(!cs.length)return'<div class="ticker"><div class="tick" onclick="go(\'market\')">'+unitIc('XAU',28)+'<div><small class="muted">Canlı kurlar</small><b>'+(mkBusy?'yükleniyor…':'piyasayı aç')+'</b></div></div></div>';
@@ -2870,7 +2913,7 @@ function vAnalysis(){
   var bud=+S.settings.monthly_budget||0,fc=S.forecast,fs=fc.series.slice(0,61);
   window.after=function(){
     var col=css(out?'--out':'--in');
-    chart('cAn',{type:'bar',data:{labels:labels,datasets:[{label:out?'Gider':'Gelir',data:vals,backgroundColor:col,borderRadius:4,maxBarThickness:28}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:per==='m'?8:12}},y:{ticks:{callback:function(x){return cmp(x)}}}}}});
+    chart('cAn',{type:'bar',data:{labels:labels,datasets:[{label:out?'Gider':'Gelir',data:vals,backgroundColor:col,borderRadius:4,maxBarThickness:28}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:per==='m'?8:12}},y:{ticks:{callback:axNum}}}}});
     if(dl.length)chart('cAnD',{type:'doughnut',data:{labels:dl,datasets:[{data:dv,borderWidth:0,backgroundColor:PAL}]},options:{cutout:'66%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(x){return x.label+': '+m0(x.parsed)}}}}}});
     chart('cFc',{type:'line',data:{labels:fs.map(function(x){return dt(x[0]).slice(0,5)}),datasets:[{label:'Tahmini bakiye',data:fs.map(function(x){return x[1]}),borderColor:css('--brand'),pointRadius:0,tension:.2,segment:{borderColor:function(c){return c.p1.parsed.y<0?css('--out'):css('--brand')}}}]},options:{plugins:{legend:{display:false}}}});
   };
@@ -3040,7 +3083,7 @@ function vHome(){
     body=mnav+(ck.length?'<div class="piebox"><div class="donutw sm">'+donutSvg(segs,'var(--surface-2)')+'<div class="ctr"><div><small class="muted">'+AYLAR[+m.slice(5,7)-1].toLocaleUpperCase('tr')+' GİDER</small><div class="v num" style="font-size:1rem">'+m0(A.exp)+'</div></div></div></div>'+
       '<div class="plg">'+ck.slice(0,6).map(function(c,i){return'<a onclick="txGo({txMonth:\''+m+'\',txCat:this.getAttribute(\'data-c\'),txType:\'out\'})" data-c="'+h(c)+'"><i style="background:'+CATPAL[i]+'"></i><span>'+h(c)+'</span><b>%'+Math.round(A.cats[c]/A.exp*100)+'</b></a>'}).join('')+'</div></div>':'<div class="empty">Bu ay gider yok</div>');
     list='<div class="ablist" style="padding:0 14px 6px">'+timeline(A.rows.filter(function(t){return txType(t)==='out'}).sort(function(a,b){return a.at<b.at?1:-1}))+'</div>'}
-  else{var ser=S.series.slice(-6);window.after=function(){chart('cHb',{type:'bar',data:{labels:ser.map(function(s){return AYLAR[+s.start.slice(5,7)-1].slice(0,3)}),datasets:[{label:'Gelir',data:ser.map(function(s){return s.income}),backgroundColor:css('--in'),borderRadius:3},{label:'Gider',data:ser.map(function(s){return s.expense}),backgroundColor:css('--out'),borderRadius:3}]},options:{plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{ticks:{callback:function(x){return cmp(x)}}}}}})};
+  else{var ser=S.series.slice(-6);window.after=function(){chart('cHb',{type:'bar',data:{labels:ser.map(function(s){return AYLAR[+s.start.slice(5,7)-1].slice(0,3)}),datasets:[{label:'Gelir',data:ser.map(function(s){return s.income}),backgroundColor:css('--in'),borderRadius:3},{label:'Gider',data:ser.map(function(s){return s.expense}),backgroundColor:css('--out'),borderRadius:3}]},options:{plugins:{legend:{position:'top',align:'end'}},scales:{x:{grid:{display:false}},y:{ticks:{callback:axNum}}}}})};
     body='<div class="chart" style="height:180px"><canvas id="cHb"></canvas></div>';
     list='<div class="ablist">'+S.series.slice().reverse().filter(function(s){return s.count}).map(function(s){var mk=s.start.slice(0,7);return'<div class="ar" onclick="ui.hm=\'month\';ui.hmMonth=\''+mk+'\';render()"><div class="t"><b>'+monthLabel(mk)+'</b><small><span class="in">+'+m0(s.income)+'</span> · <span class="out">−'+m0(s.expense)+'</span></small></div><div class="a '+(s.net<0?'out':'in')+'">'+(s.net>0?'+':'')+m0(s.net)+'</div></div>'}).join('')+'</div>'}
   var alerts=S.insights.filter(function(i){return i.level==='danger'}).slice(0,2);
@@ -3462,24 +3505,108 @@ function vSettings(){
 function memberForm(m){return'<form class="stack" style="margin-top:8px" onsubmit="event.preventDefault();var d=formData(this);'+(m?'d.id=\''+m.id+'\';':'')+'act(\'saveMember\',d)"><div class="row"><label>Ad<input name="name" required value="'+h(m?m.name:'')+'"></label><label>Gmail adresi<input name="email" type="email" value="'+h(m&&m.email||'')+'"></label></div>'+
   '<label>Maillerdeki ad biçimleri (virgülle)<input name="aliases" value="'+h(m?(m.aliases||[]).join(', '):'')+'" placeholder="AD İKİNCİAD SOYAD"></label><div class="row"><button class="primary fit">Kaydet</button>'+(m?'<button type="button" class="danger fit" onclick="sure(this,function(){act(\'deleteMember\',{id:\''+m.id+'\'},\'Silindi\')})">Sil</button>':'')+'</div></form>'}
 
+// ---- Kur geçmişi: günlük kurlar ile varlık kayıtlarındaki kurlar birlikte ----
+var RI=null;
+function rateIdx(c){if(!RI||RI.s!==S)RI={s:S,m:{}};if(RI.m[c])return RI.m[c];var o={};((S.value||{}).history||[]).forEach(function(x){var r=x.r&&x.r[c];if(r)o[x.day]=r});((S.rate_hist||{})[c]||[]).forEach(function(x){o[x[0]]=x[1]});
+  return RI.m[c]=Object.keys(o).sort().map(function(d){return[d,o[d]]})}
+/** Bir günün kuru: o güne en yakın kayıt. Kayıt max günden uzaksa null; uydurma kurla çevrilmez. */
+function rateOn(c,day,max){if(c==='TRY')return 1;var l=rateIdx(c),a=0,b=l.length;while(a<b){var m=(a+b)>>1;if(l[m][0]<day)a=m+1;else b=m}
+  var far=function(q){return q?Math.abs(daysBetween(q[0],day)):1e9},g=far(l[a])<=far(l[a-1])?l[a]:l[a-1];return far(g)<=(max==null?45:max)?g[1]:null}
+
 // ---- Hedefler & Planlar -------------------------------------------------------
+var GL_TPL=[['🛟','Acil durum parası'],['🏖️','Tatil'],['🚗','Araba'],['🏠','Ev'],['🥇','Altın birikimi'],['🎓','Eğitim'],['🔧','Tadilat']];
+function gFmt(v,c){var u=UNITS[c]||{};return v!=null&&u.u?money(v,c,u.d===0&&Math.abs(v-Math.round(v))<1e-9?0:Math.abs(v)<1000?1:0):m0(v,c)}
+/** Gün sayısı yazıyla: 12 gün, 5 ay, 2 yıl 4 ay */
+function spanTxt(d){var m=Math.round(d/30.44);return d<45?Math.max(0,Math.round(d))+' gün':m<24?m+' ay':Math.floor(m/12)+' yıl'+(m%12?' '+m%12+' ay':'')}
+function allAccs(){return S.accounts.map(function(v){return v.account})}
+function goalWhat(g){var l=goalAccs(g,allAccs());return g.basis==='pf'?g.portfolio+' portföyü':g.basis==='acc'?(l.length===1?l[0].name:l.length+' hesap'):g.basis==='net'?'net varlık':'toplam varlık'}
+/** Hedefin son bir yıldaki yolu, hedefin biriminde: [[gün, değer]…]. Varlık hedefinde günlük varlık kayıtları; hesap hedefinde hareketler, bugünkü kurla. */
+function goalPath(g){
+  var gc=g.currency||'USD',accs=goalAccs(g,allAccs()),lim=shiftDay(S.today,-365),out=[],cur=(g.progress||{}).current;if(cur==null)return out;
+  if(!accs){((S.value||{}).history||[]).forEach(function(x){if(x.day<lim||x.day>=S.today)return;var v=g.basis==='net'?x.nt:x.gr!=null?x.gr:x.nt,r=gc==='TRY'?1:(x.r||{})[gc]||rateOn(gc,x.day,10);if(v!=null&&r)out.push([x.day,v/r])});out.push([S.today,cur]);return out}
+  var rg=gc==='TRY'?1:S.rates[gc]||0,ids={},open=S.today,chg={};
+  accs.forEach(function(a){var c=a.currency||'TRY';ids[a.id]={k:c===gc?1:rg?(c==='TRY'?1:S.rates[c]||0)/rg:0,at:a.balance_anchor_at||''};if(a.balance_anchor_at&&a.balance_anchor_at.slice(0,10)<open)open=a.balance_anchor_at.slice(0,10)});
+  S.tx.forEach(function(t){var x=ids[t.account_id];if(!x||t.at<x.at)return;var d=t.at.slice(0,10);if(!x.at&&d<open)open=d;chg[d]=(chg[d]||0)+t.amount*x.k});
+  // bugünden geriye: o günden sonraki hareketler düşülür
+  var st=open>lim?open:lim;Object.keys(chg).sort().reverse().forEach(function(d){if(d>st&&d<=S.today)out.push([d,cur]);if(d>st)cur-=chg[d]});
+  if(!out.length||out[0][0]!==S.today)out.unshift([S.today,out.length?out[0][1]:cur]);if(st<S.today)out.push([st,cur]);return out.reverse()}
+/** Tempo: son 6 ayda (kayıt daha yeniyse ilk kayıttan beri, en az 30 gün) ayda ortalama değişim; bu tempoyla varış ve bitiş tarihi için gereken. */
+function goalPace(g){
+  var P=g.progress||{},path=goalPath(g),o={path:path},n=path.length,lim=shiftDay(S.today,-183);if(P.current==null)return o;
+  if(n>1){var b=path.filter(function(x){return x[0]<=lim}).pop(),f=b?[P.accs!=null?lim:b[0],b[1]]:path[0],m=daysBetween(f[0],S.today)/30.44;if(m>=.98){o.since=f[0];o.mon=(path[n-1][1]-f[1])/m}}
+  if(P.remaining>0){if(o.mon>0&&P.remaining/o.mon<=600)o.eta=shiftDay(S.today,Math.round(P.remaining/o.mon*30.44));
+    if(g.end){o.days=daysUntil(g.end);if(o.days>0){o.need=P.remaining/Math.max(1,o.days/30.44);if(o.mon!=null)o.ok=o.mon>=o.need*.995}}}
+  return o}
+/** Gün eksenli tek çizgi: noktalar takvimdeki yerindedir, aradaki boş günler sıkıştırılmaz. */
+function dayLine(id,name,path,fmt,step){var a=dayNum(path[0][0]),z=dayNum(path[path.length-1][0]),day=function(x){return shiftDay(path[0][0],Math.round(x)-a)};
+  chart(id,{type:'line',data:{datasets:[{label:name,data:path.map(function(x){return{x:dayNum(x[0]),y:x[1]}}),borderColor:css('--brand'),backgroundColor:css('--brand')+'1a',fill:'start',borderWidth:2,pointRadius:0,pointHitRadius:12,stepped:step?'before':false}]},
+    options:{parsing:false,interaction:{mode:'nearest',axis:'x',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:function(t){return dt(day(t[0].parsed.x))},label:function(t){return fmt(t.parsed.y)}}}},
+      scales:{x:{type:'linear',min:a,max:z,grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:5,callback:function(x){return dayKisa(day(x))}}},y:{grace:'8%',ticks:{maxTicksLimit:4,callback:axNum}}}}})}
+function goalCard(g,i){
+  var P=g.progress||{},c=g.currency||'USD',pct=Math.max(0,Math.min(100,P.pct||0)),T=goalPace(g),done=P.remaining!=null&&P.remaining<=0,li=function(a,b){return'<li><span>'+a+'</span><b class="num ws">'+b+'</b></li>'},rows='',one=g.basis==='acc'&&goalAccs(g,allAccs()).filter(function(a){return!a.archived})[0],chartOn=T.path.length>2&&daysBetween(T.path[0][0],S.today)>=14;
+  if(!done&&P.current!=null){
+    if(T.mon!=null)rows+=li('Tempo ('+(daysBetween(T.since,S.today)>=180?'son 6 ay':'son '+spanTxt(daysBetween(T.since,S.today)))+')','ayda '+(T.mon>0?'+':'')+gFmt(T.mon,c));
+    if(T.eta)rows+=li('Bu tempoyla','<span>'+AYLAR[+T.eta.slice(5,7)-1]+' '+T.eta.slice(0,4)+'</span> <small>'+spanTxt(daysUntil(T.eta))+' sonra</small>');
+    else if(T.mon!=null&&T.mon<=0)rows+=li('Bu tempoyla','hedefe yaklaşmıyor');
+    if(g.end)rows+=T.days>0?li(dt(g.end)+' için gereken','ayda '+gFmt(T.need,c)+(T.ok==null?'':' <span class="badge '+(T.ok?'success':'warning')+'">'+(T.ok?'✓ tempo yetiyor':'⚠ tempo yetmiyor')+'</span>')):li('Bitiş tarihi','<span class="out">'+dt(g.end)+' geçti</span>')}
+  if(chartOn)window.after=(function(prev){return function(){if(prev)prev();dayLine('cG'+i,g.name,T.path,function(v){return gFmt(v,c)},P.accs!=null)}})(window.after);
+  return'<div class="card"><div class="gtitle"><h2>'+(g.icon?h(g.icon)+' ':'')+h(g.name)+'</h2><button class="sm" aria-label="'+h(g.name)+' hedefini düzenle" onclick="goalEdit(\''+g.id+'\')">✎ Düzenle</button></div>'+
+    '<div class="stat"><div class="v num">'+gFmt(P.current,c)+' <small class="muted">/ '+gFmt(g.target,c)+'</small></div></div><div class="progress" style="height:10px"><div style="width:'+pct.toFixed(1)+'%"></div></div>'+
+    '<p style="margin:8px 0 0;font-size:.92rem">'+(P.current==null?'<span class="out">'+(P.accs===0?'Hedefe bağlı hesap kalmamış; düzenleyip hesap seçin.':'Kur bilinmediği için hesaplanamadı.')+'</span>':done?'🎉 <b>Hedefe ulaştınız.</b>':'<b>%'+fmtPct(Math.max(0,P.pct||0))+'</b> tamam · kalan <b class="num">'+gFmt(P.remaining,c)+'</b>')+'</p>'+
+    (P.skip?'<p class="hint">Kuru girilmemiş '+P.skip+' hesap sayılmadı.</p>':'')+(rows?'<ul class="list" style="margin-top:6px">'+rows+'</ul>':'')+
+    (!done&&P.current!=null&&T.mon==null?'<p class="hint" style="margin-top:6px">Tempo, en az bir aylık kayıt olunca hesaplanır.</p>':'')+(chartOn?'<div class="chart" style="height:130px;margin-top:8px"><canvas id="cG'+i+'" role="img" aria-label="'+h(g.name)+' hedefinin son bir yıldaki seyri"></canvas></div>':'')+
+    '<div class="row" style="align-items:center;margin-top:8px"><small class="muted">Ölçülen: '+h(goalWhat(g))+(g.start?' · '+dt(g.start)+' başladı'+(g.start_value!=null&&P.current!=null&&g.start<S.today?', o günden beri '+(P.current>=g.start_value?'+':'')+gFmt(P.current-g.start_value,c):''):'')+'</small>'+(one&&!done?'<button class="sm fit" onclick="goalPay(\''+one.id+'\')">＋ Para ekle</button>':'')+'</div>'+
+    (P.accs==null&&P.current!=null?'<details style="margin-top:8px"><summary>Nasıl hesaplandı?</summary><ul class="list"><li><span>Toplam varlık (Excel yöntemi: BES hariç, borç düşülmeden)</span><b class="num ws">'+m0(P.gross_try)+' · '+gFmt(P.gross_cur,c)+'</b></li><li><span>Net varlık (borçlar düşülmüş, BES dahil)</span><b class="num ws">'+m0(P.net_try)+' · '+gFmt(P.net_cur,c)+'</b></li>'+(c==='TRY'?'':'<li><span>Kullanılan kur</span><b class="num">1 '+h((UNITS[c]||{}).t||c)+' = '+money(P.rate)+'</b></li>')+'</ul></details>':'')+
+    (g.note?'<p class="muted" style="font-size:.84rem;margin:8px 0 0">'+h(g.note)+'</p>':'')+'</div>'}
+function goalPay(id){quickAdd('transfer');QA.to=id;if(QA.acc===id)QA.acc='';txSheet()}
 function vGoals(){
-  var g=(S.goals||[]);
-  return '<h1>🎯 Hedefler & Planlar</h1>'+
-  (g.length?g.map(function(x){var p=x.progress||{},pct=Math.max(0,Math.min(100,p.pct||0));
-    return '<div class="card"><h2>'+h(x.name)+'</h2>'+
-    '<div class="stat"><div class="v num">'+m0(p.current,x.currency)+' <small class="muted">/ '+m0(x.target,x.currency)+'</small></div></div>'+
-    '<div class="progress" style="height:10px"><div style="width:'+pct.toFixed(1)+'%"></div></div>'+
-    '<p style="margin:8px 0 0"><b>%'+(p.pct!=null?p.pct.toFixed(1):'—')+'</b> tamamlandı · kalan '+m0(p.remaining,x.currency)+(p.months!=null?' · başlangıçtan bu yana '+p.months+' ay':'')+'</p>'+
-    '<ul class="list" style="margin-top:8px"><li><span>Toplam varlık (Excel yöntemi: BES hariç, borç düşülmeden)</span><b class="num ws">'+m0(p.gross_try)+' · '+m0(p.gross_cur,x.currency)+'</b></li>'+
-    '<li><span>Net varlık (borçlar düşülmüş, BES dahil)</span><b class="num ws">'+m0(p.net_try)+' · '+m0(p.net_cur,x.currency)+'</b></li>'+
-    '<li><span>Kullanılan kur</span><b class="num">1 '+h(x.currency)+' = '+money(p.rate)+'</b></li></ul>'+
-    (x.note?'<p class="muted" style="font-size:.84rem">'+h(x.note)+'</p>':'')+'</div>'}).join(''):'<div class="card empty">Henüz hedef yok</div>')+
+  var g=S.goals||[];window.after=null;
+  return'<div class="headrow"><h1>🎯 Hedefler & planlar</h1><button class="addbtn" onclick="goalNew()">＋ Hedef</button></div>'+
+  (g.length?g.map(goalCard).join(''):'<div class="card"><h2>İlk hedefinizi kurun</h2><p class="muted" style="margin:0 0 10px">Tutarı ve paranın hangi hesapta birikeceğini seçin. İlerleme hesap bakiyesinden kendiliğinden hesaplanır; ne zaman ulaşacağınız ve ayda ne kadar gerektiği burada görünür.</p><div class="chips">'+GL_TPL.map(function(t,i){return'<button onclick="goalNew();goalTpl('+i+')">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div></div>')+
   (S.plans||[]).map(function(pl){
     return '<div class="card"><details><summary><b style="color:var(--text);font-size:1rem">'+h(pl.name)+'</b></summary>'+
     (pl.summary&&pl.summary.length?'<ul class="list">'+pl.summary.map(function(r){return'<li><span>'+h(r[0])+'</span><b class="num">'+h(r[1])+'</b></li>'}).join('')+'</ul>':'')+
     (pl.table&&pl.table.length?gridTable(pl.table,true):'')+(pl.note?'<p class="muted" style="font-size:.84rem">'+h(pl.note)+'</p>':'')+'</details></div>'}).join('');
 }
+// Hedef kurma / düzenleme paneli
+var GL=null;
+function goalNew(pre){GL=Object.assign({id:'',nid:newId(),aid:newId(),name:'',icon:'🎯',amt:'',cur:'TRY',basis:'acc',accs:[],yeni:false,pf:pfNames()[0]||'',end:'',note:''},pre||{});goalForm()}
+function goalEdit(id){var g=S.goals.find(function(x){return x.id===id});if(!g)return;
+  GL={id:id,aid:newId(),name:g.name||'',icon:g.icon||'🎯',amt:fmtIn(g.target),cur:g.currency||'USD',basis:['net','pf','acc'].indexOf(g.basis)>=0?g.basis:'gross',accs:(g.accounts||[]).slice(),yeni:false,pf:g.portfolio||pfNames()[0]||'',end:g.end||'',end0:g.end||'',note:g.note||''};goalForm()}
+function goalSet(k,v){GL[k]=v;goalForm()}
+/** Son 3 tam ayın ortalama gideri (yalnız kayıt olan aylar). */
+function avgSpend(){var s=0,n=0;for(var i=1;i<=3;i++){var c=catSpend(S.tx,addMonth(S.today.slice(0,7),-i)),k=Object.keys(c);if(k.length){n++;k.forEach(function(x){s+=c[x]})}}return n?s/n:0}
+function goalTpl(i){var t=GL_TPL[i],a;GL.icon=t[0];GL.name=t[1];GL.tpl=i;
+  if(i===0&&(a=avgSpend())){GL.amt=fmtIn(Math.ceil(a*3/1000)*1000);GL.cur='TRY'}
+  if(i===4){GL.cur='XAU';GL.accs=goalList().filter(function(v){return v.account.kind==='gold'}).map(function(v){return v.account.id})}goalForm()}
+/** Hedefe girebilecek hesaplar: kart ve kredi dışında açık hesaplar, düzenlemede seçili olanlar başta. */
+function goalList(){var on=GL.on0=GL.on0||GL.accs.slice(),r=function(v){return(on.indexOf(v.account.id)>=0?0:100)+AK_ORDER.indexOf(v.account.kind)};
+  return S.accounts.filter(function(v){return on.indexOf(v.account.id)>=0||(!v.account.archived&&['credit_card','loan'].indexOf(v.account.kind)<0)}).sort(function(x,y){return r(x)-r(y)||accVal(y)-accVal(x)})}
+function goalForm(){
+  var curs=['TRY','USD','EUR','GBP','XAU'];S.accounts.forEach(function(v){var c=v.account.currency;if(!v.account.archived&&UNITS[c]&&UNITS[c].g!=='fund'&&!UNITS[c].x&&curs.indexOf(c)<0)curs.push(c)});if(curs.indexOf(GL.cur)<0)curs.push(GL.cur);
+  var pf=pfNames(),W=[['acc','Seçtiğim hesaplar','Birikim hesabı, kumbara, altın, döviz']].concat(pf.length||GL.basis==='pf'?[['pf','Bir portföy','Portföye sonradan eklenen hesaplar da sayılır']]:[],[['gross','Toplam varlığım','BES hariç, borçlar düşülmeden'],['net','Net varlığım','Borçlar düşülmüş, BES dahil']]);
+  var row=function(v){var a=v.account,c=a.currency||'TRY',k=AK_IC[a.kind]||['•',210];return'<label class="pfrow"><input type="checkbox" value="'+h(a.id)+'"'+(GL.accs.indexOf(a.id)>=0?' checked':'')+' onchange="goalPick(this.value,this.checked)">'+(c!=='TRY'?unitIc(c,34):icon(k[0],k[1],'sm'))+'<span class="t"><b>'+h(a.name)+'</b><small>'+(c==='TRY'?money(v.balance):fmtQty(v.balance,c)+' · '+m0(accVal(v)))+(a.archived?' · arşivde':'')+'</small></span></label>'};
+  var body=(GL.id?'':'<div class="hs">'+GL_TPL.map(function(t,i){return'<button type="button" class="pill'+(GL.tpl===i?' on':'')+'" onclick="goalTpl('+i+')">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div>')+
+    '<div class="setamt"><input class="bigamt num" id="glA" inputmode="decimal" autocomplete="off" aria-label="Hedef tutar" placeholder="0" value="'+h(GL.amt)+'" oninput="GL.amt=this.value;goalPrev()"><select aria-label="Birim" style="width:auto;border:0;background:transparent;font-size:1.05rem;color:var(--muted);padding:4px 0" onchange="GL.cur=this.value;goalPrev()">'+opts(curs.reduce(function(o,c){o[c]=CUR_SYM[c]||c;return o},{}),GL.cur)+'</select></div>'+
+    (GL.tpl===0?'<p class="hint" style="text-align:center;margin-top:-8px">Önerilen tutar, son aylardaki ortalama giderinizin üç katıdır; değiştirebilirsiniz.</p>':'')+
+    '<div class="fgrp"><label><span>Hedefin adı</span><input value="'+h(GL.name)+'" placeholder="Örn. Yaz tatili" oninput="GL.name=this.value" autocomplete="off"></label><label><span>Bitiş tarihi</span><input type="date" value="'+h(GL.end)+'" onchange="GL.end=this.value;goalPrev()" style="text-align:right" aria-label="Bitiş tarihi, isteğe bağlı"></label></div>'+
+    '<p class="hint" id="glP" style="margin-top:-6px"></p>'+
+    '<div><p class="flabel">Ne ölçülsün</p><div class="fgrp">'+W.map(function(x){return'<label class="pfrow"><input type="radio" name="glb"'+(GL.basis===x[0]?' checked':'')+' onchange="goalSet(\'basis\',\''+x[0]+'\')"><span class="t"><b>'+x[1]+'</b><small>'+x[2]+'</small></span></label>'}).join('')+'</div></div>'+
+    (GL.basis==='acc'?'<div><p class="flabel">Paranın biriktiği hesaplar</p><div class="fgrp"><label class="pfrow"><input type="checkbox"'+(GL.yeni?' checked':'')+' onchange="GL.yeni=this.checked;goalPrev()">'+icon('＋',150,'sm')+'<span class="t"><b>Bu hedef için yeni hesap aç</b><small>0 ile başlar, parayı transferle eklersiniz</small></span></label>'+goalList().map(row).join('')+'</div></div>'
+      :GL.basis==='pf'?'<div class="fgrp"><label><span>Portföy</span><select onchange="GL.pf=this.value;goalPrev()">'+opts(pf.indexOf(GL.pf)<0&&GL.pf?pf.concat([GL.pf]):pf,GL.pf)+'</select></label></div>':'')+
+    '<div class="fgrp"><label><span>Not</span><input value="'+h(GL.note)+'" placeholder="isteğe bağlı" oninput="GL.note=this.value"></label></div>'+
+    (GL.id?'<button type="button" class="dangerlink" onclick="sure(this,function(){closeMenu();act(\'deleteGoal\',{id:GL.id},\'Hedef silindi, hesaplar duruyor\')})">Hedefi sil (hesaplar silinmez)</button>':'');
+  sheet(GL.id?'Hedefi düzenle':'Yeni hedef',body,'<div class="btns one"><button class="primary">'+(GL.id?'Kaydet':'Hedefi kur')+'</button></div>',{form:'goalSave()',keepScroll:true});goalPrev()}
+function goalPick(id,on){GL.accs=GL.accs.filter(function(x){return x!==id}).concat(on?[id]:[]);goalPrev()}
+/** Seçime göre bugünkü tutar, hedefin biriminde (kaydedilince motorun hesaplayacağı). */
+function goalNow(){var c=GL.cur,r=function(k){return k==='TRY'?1:S.rates[k]||0},rg=r(c);if(GL.basis==='gross'||GL.basis==='net')return rg?(GL.basis==='net'?S.nw.net:S.value.gross)/rg:null;
+  var l=goalAccs({basis:GL.basis,accounts:GL.accs,portfolio:GL.pf},allAccs());return S.accounts.reduce(function(a,v){if(l.indexOf(v.account)<0)return a;var k=v.account.currency||'TRY';return a+(k===c?v.balance:rg?v.balance*r(k)/rg:0)},0)}
+function goalPrev(){var o=document.getElementById('glP'),i=document.getElementById('glA');if(!o)return;if(i)i.style.width=(Math.max(3,i.value.length)*.62+.3)+'em';
+  var t=parseTr(GL.amt),n=goalNow(),d=GL.end?daysUntil(GL.end):0;if(!(t>0)||n==null){o.textContent=n==null?'Bu birimin kuru yok; Ayarlar\'dan girin.':'';return}
+  o.innerHTML=(GL.basis==='acc'&&!GL.accs.length&&!GL.yeni?'Aşağıdan paranın biriktiği hesabı seçin. ':n>=t?'Seçilenlerde şimdiden <b>'+gFmt(n,GL.cur)+'</b> var: hedef dolmuş görünecek. ':'Bugün <b>'+gFmt(n,GL.cur)+'</b> var (%'+fmtPct(Math.max(0,n/t*100))+'). ')+
+    (n<t&&d>0?dt(GL.end)+' için ayda <b>'+gFmt((t-n)/Math.max(1,d/30.44),GL.cur)+'</b> gerekir.':GL.end&&d<=0&&GL.end!==GL.end0?'<span class="out">Bitiş tarihi ileri bir gün olmalı.</span>':'')}
+function goalSave(){var v=parseTr(GL.amt);if(!(v>0)){toast('Hedef tutarı girin',true);return}if(!GL.name.trim()){toast('Hedefe bir ad verin (ör. Yaz tatili)',true);return}if(GL.basis==='acc'&&!GL.accs.length&&!GL.yeni){toast('Paranın biriktiği hesabı seçin',true);return}
+  act('saveGoal',{id:GL.id,new_id:GL.nid,name:GL.name,icon:GL.icon,target:v,currency:GL.cur,basis:GL.basis,accounts:GL.accs,new_account:GL.basis==='acc'&&GL.yeni?GL.aid:'',portfolio:GL.pf,end:GL.end,note:GL.note},GL.id?'Hedef kaydedildi':'Hedef kuruldu').then(function(r){if(r)closeMenu()})}
 function gridTable(rows,head){
   return '<div style="overflow-x:auto;margin-top:8px"><table style="border-collapse:collapse;font-size:.8rem;min-width:100%">'+rows.map(function(r,i){
     return '<tr>'+r.map(function(c){var tag=head&&i===0?'th':'td';return'<'+tag+' style="border:1px solid var(--border);padding:4px 6px;white-space:nowrap;text-align:'+(/^[-+]?[\d.,]+( ?[₺$€%]| gr)?$/.test(c||'')?'right':'left')+';'+(tag==='th'?'background:var(--surface-2)':'')+'">'+h(c)+'</'+tag+'>'}).join('')+'</tr>'}).join('')+'</table></div>';
@@ -3670,7 +3797,7 @@ function pjChart(p,o){var mode=ui.pjc||'rem',cur=o.cur,cO=css('--out'),cI=css('-
     var ds=[{label:'Kalan borç',data:act,borderColor:cO,backgroundColor:cO,pointRadius:0,borderWidth:2.5,tension:.15}];
     if(o.sched.length)ds.push({label:'Plan',data:plan,borderColor:cO,backgroundColor:cO,borderDash:[6,4],pointRadius:0,borderWidth:2});
     if(o.fx)ds.push({label:'Daha alınacak',data:buy,borderColor:cI,backgroundColor:cI,pointRadius:0,borderWidth:2,tension:.15});
-    chart('cPj',{type:'line',data:{labels:labels.map(ml),datasets:ds},options:opt(fc,{scales:{y:{beginAtZero:true,ticks:{callback:function(x){return cmp(x)}}}}})})}
+    chart('cPj',{type:'line',data:{labels:labels.map(ml),datasets:ds},options:opt(fc,{scales:{y:{beginAtZero:true,ticks:{callback:axNum}}}})})}
   else if(mode==='month'){var labels2=[],m2=startM,n2=0;while(m2<=tm&&n2<480){labels2.push(m2);m2=addMonth(m2,1);n2++}
     var ds2=[];if(o.fx)ds2.push({label:'Alınan',data:labels2.map(function(m){return(o.months[m]||{}).buy||0}),backgroundColor:cI,borderRadius:4});
     ds2.push({label:'Ödenen',data:labels2.map(function(m){return(o.months[m]||{}).pay||0}),backgroundColor:cB,borderRadius:4});
