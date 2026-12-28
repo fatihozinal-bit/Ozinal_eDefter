@@ -358,7 +358,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-12-28 14:22";
+window.__WEB__ = true; window.__SITE__ = "2026-12-28 16:41";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1386,18 +1386,6 @@ function goalProgress(db, g) {
   return { current: cur, current_try: basis, gross_try: gross, net_try: nw.net, net_cur: rate ? nw.net / rate : null, gross_cur: rate ? gross / rate : null,
     pct: cur != null && g.target ? cur / g.target * 100 : null, remaining: cur != null ? g.target - cur : null, rate: rate, months: months, accs: accs ? accs.length : null, skip: skip };
 }
-function monthlySeries(db, n) {
-  var out = [], m0 = monthStart(today());
-  for (var i = n - 1; i >= 0; i--) { var st = addMonths(m0, -i); out.push(periodSummary(db, st, addMonths(st, 1))); }
-  return out;
-}
-function statementsByMonth(db, n) {
-  var since = addMonths(monthStart(today()), -(n - 1)), out = {};
-  db.filter('payables', function (p) { return p.kind === 'card_statement' && p.due_date >= since; }).forEach(function (p) {
-    var k = monthKey(p.due_date); out[k] = (out[k] || 0) + p.amount * (rateFor(db, p.currency) || 1);
-  });
-  return out;
-}
 function remaining(p) { return Math.max(0, round2(p.amount - (p.paid_amount || 0))); }
 function openPayables(db) { return db.filter('payables', function (p) { return p.status === 'open' || p.status === 'partial'; }).sort(function (a, b) { return a.due_date < b.due_date ? -1 : 1; }); }
 function autoCloseBills(db) {
@@ -2159,8 +2147,6 @@ function pagePayload(db) {
     .map(function (p) { var o = JSON.parse(JSON.stringify(p)); o.remaining = remaining(p); return o; });
   var stHist = {};
   views.forEach(function (v) { if (v.account.kind === 'credit_card') stHist[v.account.id] = db.filter('payables', function (p) { return p.account_id === v.account.id && p.kind === 'card_statement'; }).sort(function (a, b) { return a.due_date < b.due_date ? 1 : -1; }).slice(0, 6); });
-  var series = monthlySeries(db, 12), sbm = statementsByMonth(db, 12);
-  series.forEach(function (s) { s.cards = round2(sbm[monthKey(s.start)] || 0); });
   var emails = db.all('emails').slice().sort(function (a, b) { return a.received_at < b.received_at ? 1 : -1; }).slice(0, 200)
     .map(function (e) { return { id: e.id, received_at: e.received_at, sender: e.sender, subject: e.subject, bank: e.bank, status: e.status, parser: e.parser, types: (e.result || []).map(function (r) { return r.type; }) }; });
   var bills = {}; views.forEach(function (v) { if (!v.account.archived && v.account.cut_day) bills[v.account.id] = cardBills(db, v.account, addDays(t0, 90)); });
@@ -2169,7 +2155,7 @@ function pagePayload(db) {
   return {
     today: t0, now: nowLocal(),
     members: db.all('members'), accounts: views, nw: netWorth(db),
-    month: periodSummary(db, ms + 'T00:00', addMonths(ms, 1) + 'T00:00'), series: series,
+    month: periodSummary(db, ms + 'T00:00', addMonths(ms, 1) + 'T00:00'),
     forecast: { start_balance: fc.start_balance, series: fc.series, events: fc.events.slice(0, 60), min_balance: fc.min_balance, min_day: fc.min_day, daily_spend: fc.daily_spend },
     recurring: fc.recurring, insights: buildInsights(db, fc), payables: payables, statement_history: stHist, card_bills: bills,
     monthly: db.all('monthly').slice().sort(function (a, b) { return a.month < b.month ? 1 : -1; }),
@@ -3746,13 +3732,12 @@ function repAccounts(from,to){
     r.gap=Math.abs(r.start+r.inn-r.out-r.end)>=1;return r.n||(!a.archived&&(Math.abs(r.start)>=.005||Math.abs(r.end)>=.005))?r:null}).filter(Boolean)}
 /** Raporun bütün sayıları; çizimden bağımsız. Süren ayda ay da önceki ay da bugünkü güne kadar alınır. */
 function repData(m){
-  var o=monAll().o,cur=S.today.slice(0,7),run=m===cur,day=+S.today.slice(8,10),nd=daysInMonth(+m.slice(0,4),+m.slice(5,7)),pm=addMonth(m,-1),from=m+'-01',to=run?S.today:m+'-'+pad2(nd),x=o[m]||monNew('tx'),y=o[pm]||null,near2=m>=addMonth(cur,-1);
-  if(run&&x.so==='tx'&&x.si==='tx'){x=monTo(m,day);y=y&&y.so==='tx'&&y.si==='tx'?monTo(pm,day):null}
-  if(y&&y.part)y=null;
-  var R={m:m,run:run,from:from,to:to,nd:nd,x:x,y:y,xl:x.so==='xl'||x.si==='xl',prev:(run?'1–'+Math.min(day,daysInMonth(+pm.slice(0,4),+pm.slice(5,7)))+' ':'')+AYLAR[+pm.slice(5,7)-1],
-    prevD:AYLAR[+pm.slice(5,7)-1]+(run?' ayının ilk '+(day>1?day+' ':'')+'gününe':' ayına')};
+  var o=monAll().o,cur=S.today.slice(0,7),run=m===cur,day=+S.today.slice(8,10),nd=daysInMonth(+m.slice(0,4),+m.slice(5,7)),pm=addMonth(m,-1),from=m+'-01',to=run?S.today:m+'-'+pad2(nd),x=o[m]||monNew('tx'),y=o[pm]&&!o[pm].part?o[pm]:null,near2=m>=addMonth(cur,-1);
+  var cut=run&&x.so==='tx'&&x.si==='tx';if(cut){x=monTo(m,day);y=y&&y.so==='tx'&&y.si==='tx'?monTo(pm,day):null}
+  var R={m:m,run:run,from:from,to:to,nd:nd,x:x,y:y,xl:x.so==='xl'||x.si==='xl',prev:(cut?'1–'+Math.min(day,daysInMonth(+pm.slice(0,4),+pm.slice(5,7)))+' ':'')+AYLAR[+pm.slice(5,7)-1],
+    prevD:AYLAR[+pm.slice(5,7)-1]+(cut?' ayının ilk '+(day>1?day+' ':'')+'gününe':' ayına')};
   var list=function(k,q){var a=x[k],b=y&&y[q]===x[q]?y[k]:null;return Object.keys(a).filter(function(c){return a[c]>=.5}).sort(function(i,j){return a[j]-a[i]}).map(function(c){return{c:c,v:a[c],p:b?b[c]||0:null}})};
-  R.cats=list('co','so');R.incs=list('ci','si');R.lim=near2?S.settings.category_budgets||{}:{};R.bud=near2?budgetNow(m):null;if(R.bud&&R.bud.part)R.bud=null;
+  R.cats=list('co','so');R.incs=list('ci','si');R.lim=near2?S.settings.category_budgets||{}:{};R.bud=near2&&x.so==='tx'?budgetNow(m):null;if(R.bud&&R.bud.part)R.bud=null;
   R.gone=y&&y.so===x.so?Object.keys(y.co).filter(function(c){return y.co[c]>=.5&&!(x.co[c]>=.5)}).map(function(c){return{c:c,v:0,p:y.co[c]}}):[];
   R.y12=monLast(12,m).map(function(k){return k.k===m?Object.assign({},k,{inc:x.inc,exp:x.exp}):k});
   // hareketler: yalnız gelir ve gider; transferlerin sayısı ayrıca verilir
@@ -3766,8 +3751,8 @@ function repData(m){
   var hist=(S.value||{}).history||[],at=function(k){return hist.filter(function(s){return s.day.slice(0,7)===k&&+s.day.slice(8,10)>=15}).pop()||null},A=run?{day:S.today,nt:S.nw.net,gr:S.value.gross}:at(m);R.nw=A&&{a:A,b:at(pm)};
   R.accs=repAccounts(from,to);
   R.pays=S.payables.filter(function(p){return p.status!=='ignored'&&p.due_date.slice(0,7)===m}).concat(run?cardDue().filter(function(p){return p.due_date.slice(0,7)===m}):[]).sort(function(a,b){return a.due_date<b.due_date?-1:1});
-  R.goals=near2?S.goals||[]:[];R.debts=near2?S.debts.filter(function(d){return d.active&&d.remaining>0}):[];var end=addDays(addMonths(m+'-01',2),-1);
-  R.next=near2?S.forecast.events.filter(function(e){return e.amount<0&&e.day<=end&&e.kind!=='plan'}):[];R.nextTo=end;
+  R.goals=near2?S.goals||[]:[];R.debts=near2?S.debts.filter(function(d){return d.active&&d.remaining>0}):[];var end=addDays(addMonths(m+'-01',2),-1),ev=S.forecast.events;if(ev.length>=60&&ev[ev.length-1].day<end)end=ev[ev.length-1].day; // tahmin en çok 60 kalem taşır
+  R.next=near2?ev.filter(function(e){return e.amount<0&&e.day<=end&&e.kind!=='plan'}):[];R.nextTo=end;
   return R}
 
 /** TTF okuyucu: harften glife, glif genişliği (1000'lik), PDF'in istediği ölçüler. */
@@ -3806,7 +3791,7 @@ function rpDoc(title){
   D.sec=function(t,right,cols,rows,o){var rh=(o&&o.rh)||16.5;D.head(t,right,13+rh*(rows.length<=14?rows.length:5)+(o&&o.note?12:0));D.table(cols,rows,o);if(o&&o.note){D.text(D.L,D.y+1,o.note,{z:7.4,c:RC.mut});D.y+=8}};
   /** Tablo. cols: [başlık, genişlik, hiza]; hücre: yazı ya da {t,c,b,bar:[oran,renk]}. Sayfa bitince başlık yinelenir. */
   D.table=function(cols,rows,o){o=o||{};var x0=o.x||D.L,rh=o.rh||16.5,z=o.z||8.8,W=cols.reduce(function(a,c){return a+c[1]},0),hd=function(){var x=x0;cols.forEach(function(c){D.text(c[2]==='r'?x+c[1]:x,D.y+8,c[0],{z:7.6,c:RC.mut,a:c[2],w:c[1]-6});x+=c[1]});D.y+=13;D.line(x0,D.y,x0+W,D.y,RC.line,.8)};
-    hd();rows.forEach(function(r,i){if(D.y+rh*(i&&i===rows.length-2?2:1)>D.B){D.page();hd()}var x=x0;cols.forEach(function(c,j){var q=r[j];if(q&&typeof q==='object'){if(q.bar){D.rect(x+8,D.y+rh/2-2.5,c[1]-44,5,RC.soft,2.5);D.rect(x+8,D.y+rh/2-2.5,Math.max(1.5,(c[1]-44)*q.bar[0]),5,q.bar[1],2.5)}}else q={t:q};
+    hd();rows.forEach(function(r,i){if(D.y+rh*(i&&i===rows.length-2?2:1)>D.B){D.page();hd()}var x=x0;cols.forEach(function(c,j){var q=r[j];if(q&&typeof q==='object'){if(q.bar){D.rect(x+8,D.y+rh/2-2.5,c[1]-44,5,RC.soft,2.5);D.rect(x+8,D.y+rh/2-2.5,Math.max(1.5,(c[1]-44)*Math.min(1,q.bar[0])),5,q.bar[1],2.5)}}else q={t:q};
         D.text(c[2]==='r'?x+c[1]:x+(q.dot?11:0),D.y+rh/2+3,q.t,{z:z,b:q.b,c:q.c,a:c[2],fit:c[2]==='r',w:q.bar?33:c[1]-6-(q.dot?11:0)});if(q.dot)D.rect(x,D.y+rh/2-3.5,7,7,q.dot,2);x+=c[1]});D.y+=rh;if(i<rows.length-1)D.line(x0,D.y,x0+W,D.y,'#edf1ef',.5)});D.y+=o.gap==null?8:o.gap};
   /** Çubuk grafik. sets: [{v,c}], lab: alt yazılar, hi: vurgulu sıra. */
   D.bars=function(h,lab,sets,hi,x0,w){
@@ -3818,7 +3803,7 @@ function rpDoc(title){
   D.page();return D}
 /** Raporun sayfaları. opt.nw: varlık ve hesaplar, opt.all: bütün hareketler. */
 function rpBuild(R,opt){
-  var ad=monthLabel(R.m),D=rpDoc('eDefter · '+ad+' raporu'),L=D.L,W=D.R-L,x=R.x,y=R.y,mem=(S.members||[]).map(function(m){return String(m.name).split(' ')[0]}).join(' & '),pc=function(v){return v>0&&v<.5?'<%1':(v<=-.5?'-%':'%')+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(Math.abs(v))},dk=function(d){return d.slice(8,10)+'.'+d.slice(5,7)},cg=function(a,b,bad){var c=b==null?null:chgVal(a,b,bad);return c?{t:c[0],c:RC[c[1]],b:!!c[1]}:''};
+  var ad=monthLabel(R.m),o1=monAll().o[R.m]||{},D=rpDoc('eDefter · '+ad+' raporu'),L=D.L,W=D.R-L,x=R.x,y=R.y,mem=(S.members||[]).map(function(m){return String(m.name).split(' ')[0]}).join(' & '),pc=function(v){return v>0&&v<.5?'<%1':(v<=-.5?'-%':'%')+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(Math.abs(v))},dk=function(d){return d.slice(8,10)+'.'+d.slice(5,7)},cg=function(a,b,bad){var c=b==null?null:chgVal(a,b,bad);return c?{t:c[0],c:RC[c[1]],b:!!c[1]}:''};
   // başlık
   D.rect(L,38,28,28,RC.brand,8);D.text(L+14,57.5,'₺',{z:16,b:1,c:'#ffffff',a:'c'});D.text(L+37,50,'eDefter',{z:12,b:1});D.text(L+37,62,'Aylık rapor',{z:8.8,c:RC.mut});D.text(D.R,50,mem||'Hane bütçesi',{z:10,b:1,a:'r',w:260});D.text(D.R,62,'Hazırlanma '+dt(S.today),{z:8.5,c:RC.mut,a:'r'});
   D.text(L,100,ad,{z:25,b:1});D.text(L,115,(+R.from.slice(8,10))+'–'+(+R.to.slice(8,10))+' '+ad+(R.run?' · ay sürüyor, tutarlar bugüne kadar':''),{z:9.2,c:RC.mut});D.y=128;
@@ -3829,26 +3814,28 @@ function rpBuild(R,opt){
     D.para(Math.abs(dx/y.exp)<.005?[['Gider '+R.prevD+' göre aynı düzeyde.',0]]:[['Gider '+R.prevD+' göre',0],[m0(Math.abs(dx)),1],[dx>0?'fazla.':'az.',0]].concat(mv.length?[['En çok '+(dx>0?'artan:':'azalan:'),0]].concat(mv.reduce(function(a,c,i){return a.concat(i?[['ve',0]]:[],[[c.c+(i===mv.length-1?'.':''),1]])},[])):[]),W,9.6)}
   if(R.bud)D.para([['Aylık bütçe '+m0(R.bud.tot)+', harcanan '+m0(R.bud.spent)+' ('+pc(R.bud.spent/R.bud.tot*100)+').',0]].concat(R.bud.spent>R.bud.tot?[['▲ Bütçe '+m0(R.bud.spent-R.bud.tot)+' aşıldı.',1]]:[]),W,9.6);
   if(R.xl)D.para([['Bu ayın '+(x.so==='xl'&&x.si==='xl'?'tutarları':x.so==='xl'?'giderleri':'gelirleri')+' Aylık takip özetinden alındı; gün, yer ve kişi ayrımı yalnız hareketlerden yapılır.',0]],W,8.4);
+  if(o1.part)D.para([['Hareket kayıtları '+dt(monAll().first)+' tarihinde başlıyor; ayın önceki günleri bu raporda yok.',0]],W,8.4);
   // son 12 ay
   var y12=R.y12.slice(R.y12.findIndex(function(k){return!k.none}));if(y12.length>1){D.head('Son '+y12.length+' ay','',150);var ly=D.y-9,lx=D.R;[['Gider',RC.exp],['Gelir',RC.inc]].forEach(function(l){var w=rpW(l[0],8.2,false);D.text(lx-w,ly,l[0],{z:8.2,c:RC.mut});D.rect(lx-w-11,ly-6.5,7,7,l[1],2);lx-=w+22});
     D.bars(140,y12.map(function(k,i){var a=AYLAR[+k.k.slice(5,7)-1].slice(0,3);return i===0||k.k.slice(5)==='01'?a+" '"+k.k.slice(2,4):a}),[{v:y12.map(function(k){return k.inc}),c:RC.inc},{v:y12.map(function(k){return k.exp}),c:RC.exp}],y12.length-1)}
   // giderler
-  var lim=R.cats.some(function(c){return R.lim[c.c]}),row=function(c){var l=R.lim[c.c],r=[c.c,{t:m0(c.v),b:1},{t:pc(c.v/x.exp*100),bar:[c.v/R.cats[0].v,RC.exp]},c.p==null?'—':m0(c.p),cg(c.v,c.p,'up')];if(lim)r.push(l?{t:c.v>l?m0(l)+' ▲':m0(l),c:c.v>l?RC.exp:RC.ink,b:c.v>l}:'');return r},rest=R.cats.slice(16);
-  if(R.cats.length){D.sec('Giderler',R.cats.length+' kategori · '+m0(x.exp),[['Kategori',lim?150:175,'l'],['Tutar',74,'r'],['Pay',lim?98:112,'r'],[R.prev,lim?72:84,'r'],['Değişim',lim?56:70,'r']].concat(lim?[['Limit',65,'r']]:[]),R.cats.slice(0,16).map(row).concat(rest.length?[row({c:'Diğer '+rest.length+' kategori',v:rest.reduce(function(a,c){return a+c.v},0),p:rest[0].p==null?null:rest.reduce(function(a,c){return a+c.p},0)})]:[]),{note:R.cats.some(function(c){return R.lim[c.c]&&c.v>R.lim[c.c]})?'▲ işareti kategori limitinin aşıldığını gösterir.':''})}
+  var top=function(l,n){if(l.length<=n+1)return l;var r=l.slice(n),s=function(k){return r.reduce(function(a,c){return a+c[k]},0)};return l.slice(0,n).concat([{c:'Diğer '+r.length+' kalem',v:s('v'),p:r[0].p==null?null:s('p')}])},cmp=function(l){return l.some(function(c){return c.p!=null})};
+  var cl=top(R.cats,16),mx=Math.max.apply(null,[1].concat(cl.map(function(c){return c.v}))),lim=R.cats.some(function(c){return R.lim[c.c]}),old=cmp(R.cats),w5=old?lim?[150,74,98,72,56,65]:[175,74,112,84,70]:lim?[215,90,140,0,0,70]:[240,95,180];
+  if(cl.length)D.sec('Giderler',R.cats.length+' kategori · '+m0(x.exp),[['Kategori',w5[0],'l'],['Tutar',w5[1],'r'],['Pay',w5[2],'r']].concat(old?[[R.prev,w5[3],'r'],['Değişim',w5[4],'r']]:[],lim?[['Limit',w5[5],'r']]:[]),cl.map(function(c){var l=R.lim[c.c];
+    return[c.c,{t:m0(c.v),b:1},{t:pc(c.v/x.exp*100),bar:[c.v/mx,RC.exp]}].concat(old?[m0(c.p),cg(c.v,c.p,'up')]:[],lim?[l?{t:c.v>l?m0(l)+' ▲':m0(l),c:c.v>l?RC.exp:RC.ink,b:c.v>l}:'']:[])}),{note:R.cats.some(function(c){return R.lim[c.c]&&c.v>R.lim[c.c]})?'▲ işareti kategori limitinin aşıldığını gösterir.':''});
   // yan yana iki küçük tablo
   var two=function(a,b){a=a&&a.rows.length?a:null;b=b&&b.rows.length?b:null;if(!a&&!b)return;var hh=function(q){return q?50+q.rows.length*16.5:0};D.need(Math.max(hh(a),hh(b)));var y0=D.y,ym=y0;[a,b].forEach(function(q,i){if(!q)return;D.y=y0;var X=a&&b?L+i*(W/2+10):L,w=a&&b?W/2-10:W,k=w/q.cols.reduce(function(s,c){return s+c[1]},0);D.head(q.t,q.r||'',0,X,w);D.table(q.cols.map(function(c){return[c[0],c[1]*k,c[2]]}),q.rows,{x:X});ym=Math.max(ym,D.y)});D.y=ym};
-  var inS=R.incs.length>8?R.incs.slice(0,7).concat([{c:'Diğer',v:R.incs.slice(7).reduce(function(a,c){return a+c.v},0),p:R.incs[7].p==null?null:R.incs.slice(7).reduce(function(a,c){return a+c.p},0)}]):R.incs;
-  two({t:'Gelir kaynakları',cols:[['Kaynak',110,'l'],['Tutar',70,'r'],[R.prev,65,'r']],rows:inS.map(function(c){return[c.c,{t:m0(c.v),b:1},c.p==null?'—':m0(c.p)]})},R.people.length>1&&{t:'Kişiler',cols:[['',95,'l'],['Gider',75,'r'],['Gelir',75,'r']],rows:R.people.map(function(q){return[{t:q.n,dot:RC[q.col]},{t:q.exp>=.5?m0(q.exp):'—',b:1},q.inc>=.5?m0(q.inc):'—']})});
+  two({t:'Gelir kaynakları',cols:[['Kaynak',110,'l'],['Tutar',70,'r']].concat(cmp(R.incs)?[[R.prev,65,'r']]:[]),rows:top(R.incs,7).map(function(c){return[c.c,{t:m0(c.v),b:1}].concat(cmp(R.incs)?[m0(c.p)]:[])})},R.people.length>1&&{t:'Kişiler',cols:[['',95,'l'],['Gider',75,'r'],['Gelir',75,'r']],rows:R.people.map(function(q){return[{t:q.n,dot:RC[q.col]},{t:q.exp>=.5?m0(q.exp):'—',b:1},q.inc>=.5?m0(q.inc):'—']})});
   if(R.big.length){
     var spent=R.daily.reduce(function(a,v){return a+v},0),nz=R.run?+R.to.slice(8,10):R.nd;D.head('Gün gün gider','günde ortalama '+m0(spent/nz),110);D.bars(98,R.daily.map(function(_,i){return i===0||(i+1)%5===0?String(i+1):''}),[{v:R.daily,c:RC.exp}],-1);
     D.sec('En büyük giderler','',[['Tarih',42,'l'],['Nerede',153,'l'],['Kategori',115,'l'],['Hesap',135,'l'],['Tutar',70,'r']],R.big.map(function(t){var a=accById(t.account_id);return[dk(t.at),t.counterparty||t.description||t.category,{t:catTxt(t),c:RC.mut},{t:a?a.name:'',c:RC.mut},{t:m0(Math.abs(t.amount_try)),b:1}]}));
-    var sm=function(l){return l.slice(0,8).map(function(q){return[q.n,{t:String(q.c),c:RC.mut},{t:m0(q.v),b:1}]})},cl=[['',125,'l'],['Kayıt',40,'r'],['Toplam',80,'r']];two({t:'Sık harcama yapılan yerler',cols:cl,rows:sm(R.places.filter(function(q){return q.c>1}))},{t:'Etiketler',cols:cl,rows:sm(R.tags)})}
+    var sm=function(l){return l.slice(0,8).map(function(q){return[q.n,{t:String(q.c),c:RC.mut},{t:m0(q.v),b:1}]})},c3=[['',125,'l'],['Kayıt',40,'r'],['Toplam',80,'r']];two({t:'Sık harcama yapılan yerler',cols:c3,rows:sm(R.places.filter(function(q){return q.c>1}))},{t:'Etiketler',cols:c3,rows:sm(R.tags)})}
   // varlık ve hesaplar
   if(opt.nw){
     if(R.nw){var A=R.nw.a,B=R.nw.b,df=function(a,b){return a==null||b==null?null:[(a>=b?'▲ +':'▼ ')+m0(a-b),a>=b?'good':'bad']},bx=[['Toplam varlık',A.gr,B&&B.gr],['Net varlık (borçlar düşülmüş)',A.nt,B&&B.nt]].filter(function(q){return q[1]!=null});
       D.head(R.run?'Bugünkü varlık':'Ay sonu varlık',dt(A.day)+(B?' · önceki kayıt '+dt(B.day):''),70);bx.forEach(function(q,i){var X=L+i*(W/2+4),w=W/2-4,d=df(q[1],q[2]);D.rect(X,D.y,w,46,RC.soft,8);D.text(X+10,D.y+14,q[0],{z:8.4,c:RC.mut});D.text(X+10,D.y+33,m0(q[1]),{z:15,b:1,w:w*.58,fit:1});if(d)D.text(X+w-10,D.y+33,d[0],{z:9,b:1,a:'r',w:w*.34,fit:1,c:RC[d[1]]})});D.y+=58}
     if(R.accs.length){D.sec('Hesaplar',R.run?'bugüne kadar':'',[['Hesap',203,'l'],['Ay başı',78,'r'],['Giren',78,'r'],['Çıkan',78,'r'],[R.run?'Bugün':'Ay sonu',78,'r']],R.accs.map(function(a){var f=function(v){return gFmt(v,a.cur)};return[a.name+(a.gap?' *':''),a.fresh?'—':f(a.start),a.inn>=.005?f(a.inn):'',a.out>=.005?f(a.out):'',{t:f(a.end),b:1,c:a.end<-.005?RC.exp:RC.ink}]}),{note:[R.accs.some(function(a){return a.fresh})?'— : hesap ay içinde açıldı; açılış bakiyesi '+(R.run?'bugünkü':'ay sonu')+' tutara dahildir.':'',R.accs.some(function(a){return a.gap})?'* : kart ekstresindeki tutar esas alındı; kayıtlı hareketlerin toplamı bundan farklı.':''].filter(Boolean).join('  ')})}
-    if(R.pays.length){D.sec('Bu ayın ödemeleri','',[['Son gün',52,'l'],['Ödeme',243,'l'],['Durum',120,'l'],['Tutar',100,'r']],R.pays.map(function(q){var ok=q.status==='paid',late=!ok&&q.status!=='closed'&&q.due_date<S.today;return[dk(q.due_date),q.title,{t:ok?'✓ ödendi':late?(q.status==='partial'?'kısmi ödendi, ':'')+'gecikti':STATUS[q.status]||q.status,c:ok?RC.good:late?RC.exp:RC.mut},{t:gFmt(q.amount,q.currency||'TRY'),b:1}]}))}
+    if(R.pays.length){D.sec('Ayın ödemeleri','',[['Son gün',52,'l'],['Ödeme',243,'l'],['Durum',120,'l'],['Tutar',100,'r']],R.pays.map(function(q){var ok=q.status==='paid',late=!ok&&q.status!=='closed'&&q.due_date<S.today;return[dk(q.due_date),q.title,{t:ok?'✓ ödendi':late?(q.status==='partial'?'kısmi ödendi, ':'')+'gecikti':STATUS[q.status]||q.status,c:ok?RC.good:late?RC.exp:RC.mut},{t:gFmt(q.amount,q.currency||'TRY'),b:1}]}))}
     if(R.debts.length)D.sec('Krediler, borçlar, alacaklar',R.run?'':'bugün itibarıyla',[['',165,'l'],['Tür',55,'l'],['Aylık ödeme',85,'r'],['Ödenen',110,'r'],['Kalan',100,'r']],R.debts.map(function(d){var c=d.currency||'TRY',q=d.principal>0?Math.max(0,Math.min(1,1-d.remaining/d.principal)):null;return[d.name,{t:d.direction==='owe'?'borç':'alacak',c:RC.mut},d.monthly_payment?gFmt(d.monthly_payment,c):'—',q==null?'—':{t:pc(q*100),bar:[q,RC.brand]},{t:gFmt(d.remaining,c),b:1}]}));
     if(R.goals.length){D.sec('Hedefler',R.run?'':'bugün itibarıyla',[['Hedef',165,'l'],['Birikmiş',85,'r'],['Hedef tutar',85,'r'],['İlerleme',100,'r'],['Aylık tempo',80,'r']],R.goals.map(function(g){var P=g.progress||{},c=g.currency||'USD',T=goalPace(g);return[g.name,{t:P.current==null?'—':gFmt(P.current,c),b:1},gFmt(g.target,c),{t:pc(P.pct||0),bar:[Math.max(0,Math.min(1,(P.pct||0)/100)),RC.brand]},T.mon==null?'—':gFmt(T.mon,c)]}))}
     if(R.next.length){var nx=R.next.slice(0,14),ns=R.next.reduce(function(a,e){return a-e.amount},0);D.sec('Önümüzdeki ödemeler',dt(R.nextTo)+' tarihine kadar · '+m0(ns),[['Gün',52,'l'],['Ödeme',243,'l'],['Tür',120,'l'],['Tutar',100,'r']],nx.map(function(e){return[dk(e.day),e.title,{t:EVK[e.kind]||'',c:RC.mut},{t:m0(-e.amount),b:1}]}),{note:R.next.length>14?'ve '+(R.next.length-14)+' ödeme daha':''})}}
