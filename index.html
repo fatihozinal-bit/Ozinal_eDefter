@@ -1848,29 +1848,53 @@ function loadPayload(db) {
     function doc(path) {
       var i = path.indexOf('/'), col = path.slice(0, i), id = path.slice(i + 1);
       return {
-        get: async function () { var r = await sb.from(T).select('*').eq('col', col).eq('id', id).maybeSingle(); if (r.error) throw fail(r.error); return { exists: !!r.data, ver: r.data && r.data.updated_at, data: function () { return r.data ? r.data.data : undefined; } }; },
+        get: async function () { var r = await sb.from(T).select('data').eq('col', col).eq('id', id).maybeSingle(); if (r.error) throw fail(r.error); return { exists: !!r.data, data: function () { return r.data ? r.data.data : undefined; } }; },
         set: async function (d) { var r = await sb.from(T).upsert({ col: col, id: id, data: d }); if (r.error) throw fail(r.error); },
         delete: async function () { var r = await sb.from(T).delete().eq('col', col).eq('id', id); if (r.error) throw fail(r.error); }
       };
     }
     /**
-     * Belgeleri yazar: ya hepsi kaydolur ya hiçbiri. seen: az önce okunan hâlleri. Okunduktan sonra başka cihaz
-     * değiştirdiyse veritabanı reddeder (conflict). Birden çok belgede önce her biri koşullu olarak tutulur (içerik
-     * aynı kalır, zaman damgası yenilenir; eskisini okumuş olan cihaz artık yazamaz), sonra hepsi tek istekte yazılır.
+     * Birden çok belge yazan telefon önce "kilit" satırını damgalar, yazması bitince "kilit_son" satırını. kilit daha yeniyse
+     * bir telefon yazmanın ortasındadır ve öbürleri bekler (busy). 6 saniye değişmeyen kilit yarıda kopmuş telefondandır, sayılmaz.
+     */
+    var LOCK = 'kilit', LOCK_END = 'kilit_son', mine = '', other = { ver: '', at: 0 };
+    function clash(busy) { var c = new Error('conflict'); c.conflict = true; c.busy = !!busy; return c; }
+    function stampOf(s) { var m = /^(.*?)(?:\.(\d+))?([+-]\d\d:?\d\d|Z)$/.exec(s || ''); return m ? Date.parse(m[1] + m[3]) + +('0.' + (m[2] || 0)) * 1000 : 0; }
+    /** Belgeleri ve kilidi tek sorguda, aynı ana ait hâlleriyle okur. */
+    async function peek(col, ids) {
+      var r = await sb.from(T).select('id,data,updated_at').eq('col', col).in('id', ids.concat(LOCK, LOCK_END)), by = {}; if (r.error) throw fail(r.error);
+      (r.data || []).forEach(function (x) { by[x.id] = x; });
+      var held = (by[LOCK] || {}).updated_at;
+      if (held && held !== mine && stampOf(held) > stampOf((by[LOCK_END] || {}).updated_at)) {
+        if (other.ver !== held) other = { ver: held, at: Date.now() };
+        if (Date.now() - other.at < 6000) throw clash(true);
+      }
+      var out = ids.map(function (id) { var x = by[id]; return { exists: !!x, ver: x && x.updated_at, data: function () { return x ? x.data : undefined; } }; });
+      out.lock = { kilit: held, kilit_son: (by[LOCK_END] || {}).updated_at };
+      return out;
+    }
+    /**
+     * Belgeleri yazar: ya hepsi kaydolur ya hiçbiri. seen: peek ile az önce okunan hâlleri; okunduktan sonra başka cihaz
+     * değiştirdiyse hiçbir şey yazılmaz (conflict). Tek belge koşullu yazılır. Birden çok belge önce tek istekte, koşullu olarak
+     * tutulur (içerik aynı kalır, zaman damgası yenilenir: eskisini okumuş telefon artık yazamaz), sonra tek istekte yazılır.
      */
     async function commit(col, list, seen) {
-      var check = function (r) {
-        if (r.error ? r.error.code === '23505' : r.data && !r.data.length) { var c = new Error('conflict'); c.conflict = true; throw c; }
-        if (r.error) throw fail(r.error);
-      };
-      var ifSame = function (i, body) { return sb.from(T).update(body).eq('col', col).eq('id', list[i][0]).eq('updated_at', seen[i].ver).select('id'); };
       var row = function (x) { return { col: col, id: x[0], data: x[1] }; };
-      if (list.length === 1 && seen[0].ver) return check(await ifSame(0, { data: list[0][1] }));
-      if (list.length === 1 && !seen[0].exists) return check(await sb.from(T).insert(row(list[0])));
-      (await Promise.all(list.map(function (x, i) { return seen[i].ver ? ifSame(i, { col: col }) : {}; }))).forEach(check);
-      check(await sb.from(T).upsert(list.map(row)));
+      var ok = function (r, n) { if (r.error ? r.error.code === '23505' : n && (r.data || []).length < n) throw clash(); if (r.error) throw fail(r.error); return r.data || []; };
+      if (list.length === 1) {
+        ok(await (seen[0].exists ? sb.from(T).update({ data: list[0][1] }).eq('col', col).eq('id', list[0][0]).eq('updated_at', seen[0].ver) : sb.from(T).insert(row(list[0]))).select('id'), 1);
+        return;
+      }
+      var ver = { kilit: seen.lock.kilit }, keep = [LOCK].concat(list.map(function (x) { return x[0]; }));
+      list.forEach(function (x, i) { ver[x[0]] = seen[i].ver; });
+      var fresh = keep.concat(seen.lock.kilit_son ? [] : LOCK_END).filter(function (id) { return !ver[id]; }); // henüz olmayan belge boş açılır ki tutulabilsin
+      if (fresh.length) ok(await sb.from(T).insert(fresh.map(function (id) { return row([id, id === LOCK || id === LOCK_END ? {} : { rows: [] }]); })).select('id,updated_at'), fresh.length).forEach(function (x) { ver[x.id] = x.updated_at; });
+      var got = ok(await sb.from(T).update({ col: col }).eq('col', col).in('id', keep).in('updated_at', keep.map(function (id) { return ver[id]; })).select('id,updated_at'));
+      var lock = got.filter(function (x) { return x.id === LOCK; })[0]; if (lock) mine = lock.updated_at;
+      if (got.length < keep.length) { if (lock) await sb.from(T).upsert(row([LOCK_END, {}])); throw clash(); }
+      ok(await sb.from(T).upsert(list.map(row).concat(row([LOCK_END, {}]))));
     }
-    return { collection: query, doc: doc, commit: commit };
+    return { collection: query, doc: doc, peek: peek, commit: commit };
   }
 
   function loginScreen(msg) {
@@ -1952,16 +1976,15 @@ function loadPayload(db) {
     this.applySnapshot(snap);
   };
   /** Veriler başka yerde sıfırlandıysa (meta.epoch değiştiyse) bu sekme eski verileri geri yazmamalı. */
-  WebBackend.prototype.checkEpoch = async function () {
-    var snap = await this.store.doc(COLL + '/meta').get();
-    var now = (snap.exists && snap.data().epoch) || null;
+  WebBackend.prototype.checkEpoch = function (meta) {
+    var now = (meta.exists && meta.data().epoch) || null;
     if (now !== this.epoch) { var e = new Error('stale'); e.stale = true; throw e; }
   };
   /** Başka yerden (başka cihaz, Claude) yazılan değişiklikleri al: değişiklik varsa true döner. */
   WebBackend.prototype.applySnapshot = function (snap) {
     var self = this, docs = {}, last = {}, changed = false;
     if (!snap.docs.length && Object.keys(self.last).length) return false;
-    snap.docs.forEach(function (d) { var b = d.data(); docs[d.id] = b; last[d.id] = canon(b); if (self.last[d.id] !== last[d.id]) changed = true; });
+    snap.docs.forEach(function (d) { if (/^kilit/.test(d.id)) return; var b = d.data(); docs[d.id] = b; last[d.id] = canon(b); if (self.last[d.id] !== last[d.id]) changed = true; });
     Object.keys(self.last).forEach(function (id) { if (!(id in last)) changed = true; });
     if (changed) { self.docs = JSON.parse(JSON.stringify(docs)); self.last = last; self.epoch = (docs.meta && docs.meta.epoch) || null; }
     return changed;
@@ -1997,7 +2020,8 @@ function loadPayload(db) {
     var self = this, ids = Object.keys(self.pending); if (!ids.length) return;
     var want = {}; ids.forEach(function (id) { want[id] = canon(self.pending[id]); });
     try {
-      var now = (await Promise.all([self.checkEpoch()].concat(ids.map(function (id) { return self.store.doc(COLL + '/' + id).get(); })))).slice(1);
+      var all = ['meta'].concat(ids), now = self.store.peek ? await self.store.peek(COLL, all) : await Promise.all(all.map(function (id) { return self.store.doc(COLL + '/' + id).get(); }));
+      self.checkEpoch(now.shift());
       ids.forEach(function (id, i) { if ((now[i].exists ? canon(now[i].data()) : undefined) !== self.last[id]) { var c = new Error('conflict'); c.conflict = true; throw c; } });
       if (self.store.commit) await self.store.commit(COLL, ids.map(function (id) { return [id, self.pending[id]]; }), now);
       else for (var i = 0; i < ids.length; i++) await self.store.doc(COLL + '/' + ids[i]).set(self.pending[ids[i]]);
@@ -2017,7 +2041,7 @@ function loadPayload(db) {
         : e.code === 'quota_exceeded' ? 'Depolama alanı doldu; eski kayıtları silin.'
         : e.code === 'invalid_argument' ? 'Bu hesapla kayıt yapılamıyor (yalnızca görüntüleme izni olabilir).'
         : 'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.');
-      err.conflict = clash; err.fresh = fresh; throw err;
+      err.conflict = clash; err.busy = clash && e.busy; err.fresh = fresh; throw err;
     }
   };
 
@@ -2212,14 +2236,18 @@ function loadPayload(db) {
     if (action === 'rates') { var rp = payload(); rp.message = 'Kurlar canlı piyasadan alınır (Varlık → Canlı piyasa)'; return rp; }
     if (action === 'testReminder') throw new Error('Bu sürümde hatırlatmalar Google Takvim üzerinden yapılır.');
     return locked(async function () {
-      for (var tries = 0; ; tries++) {
+      for (var tries = 0, until = Date.now() + 8000; ; tries++) {
         try {
           var res = handleAction(state.db, action, p);
           state.db.flush(); await state.backend.drain();
           return res !== undefined ? res : payload();
         } catch (e) {
           state.db = new DB(state.backend); // yarım kalan işlem yerelde iz bırakmasın
-          if (e.conflict && tries < 3) continue; // başka cihaz araya girmiş: işlem onun kayıtlarının üstüne yeniden uygulanır
+          if (e.conflict && (e.busy ? Date.now() < until : tries < 6)) { // başka cihaz araya girmiş: işlem onun kayıtlarının üstüne yeniden uygulanır
+            if (e.busy) tries--;
+            await new Promise(function (r) { setTimeout(r, 40 + Math.random() * 120); });
+            continue;
+          }
           if ((e.fresh || tries) && window.__update) window.__update(payload());
           throw e;
         }
