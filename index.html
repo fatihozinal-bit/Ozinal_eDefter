@@ -88,6 +88,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);paddi
 .step p{margin:2px 0 0;font-size:.86rem;color:var(--muted)}.arrow{margin-left:16px;height:14px;border-left:2px dashed var(--border)}
 .demo{background:var(--info-soft);color:var(--info);font-size:.82rem;padding:8px 12px;border-radius:10px;margin-bottom:12px}
 button.armed{background:var(--danger);color:var(--on-brand);border-color:transparent}
+.htl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:10px 14px;margin:0 0 12px}.htl .t{flex:1;min-width:0}.htl b,.htl small{display:block}.htl small{color:var(--muted);font-size:.8rem;font-weight:400}
 .phs{display:flex;flex-wrap:wrap;gap:8px}.pht{width:64px;height:64px;padding:0;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);font-size:.8rem}.pht img{width:100%;height:100%;object-fit:cover;display:block}.pht.add{border-style:dashed;background:transparent;width:auto;min-width:64px;padding:0 10px;align-content:center;gap:3px;color:var(--brand);font-size:.72rem;font-weight:600}.pht.add svg{width:22px;height:22px}
 .spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);border-top-color:var(--brand);animation:dn .8s linear infinite}@keyframes dn{to{transform:rotate(1turn)}}
 #fv{position:fixed;inset:0;z-index:90;background:#0b0d0e;color:#fff;display:flex;flex-direction:column}.fvh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}.fvh span{display:flex;justify-content:flex-end;gap:6px}#fv button{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;min-width:44px;min-height:44px;padding:0 12px;justify-self:start}#fv button.primary{background:var(--brand);color:var(--on-brand)}#fv button[disabled]{opacity:.35}#fv button{white-space:nowrap}#fv svg{width:22px;height:22px;display:block;margin:auto}#fv button.armed{background:var(--danger)}
@@ -2280,6 +2281,7 @@ var DV = (function () {
     wipe: async function (full) {
       saved = null;
       if (!full) await this.pix(function (ix) { var del = Object.keys(ix).filter(function (i) { return ix[i].s === 'var'; }); del.forEach(function (i) { delete ix[i]; }); return { del: del }; });
+      else try { localStorage.removeItem('edefter_hatirlat'); } catch (e) { /* yok say */ } // takvime eklenenlerin adları
       return run(['belge', 'kv', 'sira', 'foto'], 'readwrite', function (t) { t.objectStore('belge').clear(); if (full) ['kv', 'sira', 'foto'].forEach(function (n) { t.objectStore(n).clear(); }); else t.objectStore('kv').delete('kopya'); });
     }
   };
@@ -3177,7 +3179,7 @@ function render(){
   var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,trends:vTrends,report:vReport,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular,templates:vTemplates}[view]||vHome;
   window.__late=false;offBar();
   document.getElementById('app').innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
-  hsFix(document.getElementById('app'));numFit(document.getElementById('app'));
+  hsFix(document.getElementById('app'));numFit(document.getElementById('app'));htPush();
   clearTimeout(render.t);if(window.after){var a=window.after;window.after=null;render.t=setTimeout(a,0)} // art arda iki çizimde yalnız sonuncunun grafikleri kurulur
 }
 function chart(id,cfg){var el=document.getElementById(id);if(!el||!window.Chart)return;var cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--muted').trim();Chart.defaults.borderColor=cs.getPropertyValue('--border').trim();
@@ -3656,7 +3658,7 @@ var EVK={payable:'ödeme',regular:'düzenli',recurring:'düzenli (tahmin)',card:
 function vPayments(){
   var paidBy={};S.tx.forEach(function(t){if(t.ref&&t.ref.t==='payable'&&t.ref.amt){var a=accById(t.account_id);(paidBy[t.ref.id]=paidBy[t.ref.id]||[]).push(dt(t.at).slice(0,5)+(a?' '+a.name:''))}});
   var list=ui.payShow==='all'?S.payables.slice().sort(function(a,b){return a.due_date<b.due_date?1:-1}):dueList();
-  return'<div class="headrow"><h1>Yaklaşan işlemler</h1><button class="addbtn" onclick="paySheet()">＋ Ödeme</button></div><p class="muted" style="margin:0 0 10px">Tarihi belli ödemeleri buradan, her ay tekrar edenleri <a onclick="go(\'regular\')">Düzenli kayıtlar</a>\'dan ekleyin.</p>'+
+  return'<div class="headrow"><h1>Yaklaşan işlemler</h1><button class="addbtn" onclick="paySheet()">＋ Ödeme</button></div><p class="muted" style="margin:0 0 10px">Tarihi belli ödemeleri buradan, her ay tekrar edenleri <a onclick="go(\'regular\')">Düzenli kayıtlar</a>\'dan ekleyin.</p>'+htLine()+
   '<div class="card"><div class="row" style="align-items:center"><h2 style="margin:0">Ödenecekler</h2><div class="seg fit">'+(window.__WEB__&&gmailOn()?'<button class="sm" onclick="act(\'calendar\',{},false)">📅 Takvime ekle</button>':'')+'<button class="sm '+(ui.payShow==='open'?'on':'')+'" onclick="ui.payShow=\'open\';render()">Açık</button><button class="sm '+(ui.payShow==='all'?'on':'')+'" onclick="ui.payShow=\'all\';render()">Tümü</button></div></div>'+
   '<ul class="list">'+(list.map(function(p,ix){var open=p.status==='open'||p.status==='partial',late=open&&daysUntil(p.due_date)<0;
     var grp=ui.payShow==='all'?'':late?'Süresi geçenler':p.due_date.slice(0,7)===S.today.slice(0,7)?monthLabel(S.today.slice(0,7))+' (bu ay)':p.due_date.slice(0,7)===addMonth(S.today.slice(0,7),1)?monthLabel(p.due_date.slice(0,7))+' (gelecek ay)':'Daha sonra';
@@ -3675,6 +3677,70 @@ function vPayments(){
   '<button style="width:100%;margin-top:10px" onclick="debtSheet()">＋ Kredi / borç / alacak ekle</button><p style="margin:10px 0 0;font-size:.85rem"><a onclick="go(\'projects\')">🗂️ Dövizli borçlar, ev / araba / şirket dosyaları → Takip dosyaları</a></p></div>'+
   '<div class="card"><h2>📆 Önümüzdeki 90 gün beklenenler</h2><ul class="list">'+(S.forecast.events.slice(0,25).map(function(e){return'<li><div>'+h(e.title)+'<br><small>'+dt(e.day)+' · '+EVK[e.kind]+'</small></div><div class="num '+(e.amount>0?'in':'out')+'">'+m0(e.amount)+'</div></li>'}).join('')||'<li class="empty">Beklenen hareket yok</li>')+'</ul></div>';
 }
+
+// ---- Ödeme hatırlatması: telefonun takvimi (her telefonda) ve uygulama bildirimi (destekleyen cihazda) ----
+var HT_DAY=[[0,'Aynı gün'],[1,'1 gün önce'],[3,'3 gün önce'],[7,'1 hafta önce']],HT=htOpt();
+/** Bu cihazın seçimleri. days: en çok iki; pick: {k: seçildi mi}; sent: takvime eklenenlerin imzası; ntf: uygulama bildirimi açık. */
+function htOpt(){var o={};try{o=JSON.parse(localStorage.getItem('edefter_hatirlat'))||{}}catch(e){}return{days:Array.isArray(o.days)&&o.days.length?o.days:[1,0],hour:/^\d\d:\d\d$/.test(o.hour)?o.hour:'09:00',amt:o.amt!==false,pick:o.pick||{},sent:o.sent||{},ntf:!!o.ntf}}
+function htKeep(){try{localStorage.setItem('edefter_hatirlat',JSON.stringify(HT))}catch(e){}htPush()}
+/** Hatırlatılabilecekler. k: kalıcı kimlik, t: ad, a: tutar, c: birim, d: ilk gün, r: tekrar [birim, adım, gün, bitiş], def: baştan seçili. */
+function htList(){
+  var t=S.today,out=[],next=function(day){var d=dayIn(t,day);return d<t?dayIn(addMonths(monthStart(t),1),day):d},add=function(k,ad,a,c,d,r,def){if(d&&!(r&&r[3]&&d>r[3]))out.push({k:k,t:ad,a:a,c:c||'TRY',d:d,r:r||null,def:def!==false})};
+  S.payables.forEach(function(p){if((p.status==='open'||p.status==='partial')&&p.due_date>=t)add('o-'+p.id,p.title,p.remaining,p.currency,p.due_date)});
+  (S.regulars||[]).forEach(function(r){if(!regOn(r)||r.direction!=='out'||regOnCard(r))return;var d=r.next;while(d<t||regInPlan(S.payables,r,d))d=regStep(r,d);add('d-'+r.id,r.name,r.amount,r.currency,d,[r.unit||'m',r.step||1,r.day||+d.slice(8,10),r.end_date||''],!r.auto)});
+  S.accounts.forEach(function(v){var a=v.account,b=cardBills1(a.id),n=b[0]&&b[0].left>=1&&b[0].due>=t?b[0]:b[1];if(n&&!a.archived&&a.due_day)add('k-'+a.id,a.name+' son ödeme günü',null,a.currency,n.due,['m',1,a.due_day,''])});
+  S.debts.forEach(function(x){if(x.active&&x.direction==='owe'&&x.payment_day&&x.monthly_payment&&x.remaining>0)add('b-'+x.id,x.name+' taksidi',x.monthly_payment,x.currency,next(+x.payment_day),['m',1,+x.payment_day,x.end_date||''])});
+  (S.projects||[]).forEach(function(p){var o=p.debt&&pjCalc(p);if(!o||!o.mon||!o.sched.length)return;var d=o.sched[0].d;if(+d.slice(8,10)!==o.day)d=next(o.day);add('t-'+p.id,p.name+' ödemesi',o.mon,o.cur,d,['m',1,o.day,o.end])});
+  return out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.t.localeCompare(b.t,'tr')})}
+function htOn(x){return HT.pick[x.k]==null?x.def:!!HT.pick[x.k]}
+function htAmt(x){return x.a&&HT.amt?money(x.a,x.c,x.a%1?2:0).replace(/\u00a0/g,' '):''}
+/** Takvimdeki kaydı değiştirecek her şey; tekrar edende sıradaki gün ilerler, imza aynı kalır. */
+function htSig(x){return[x.t,htAmt(x),x.r?x.r.join('/'):x.d,HT.days.slice().sort().join(','),HT.hour].join('|')}
+function htNew(l){return l.filter(function(x){return htOn(x)&&HT.sent[x.k]!==htSig(x)})}
+function htEvery(x){var r=x.r;return!r?dayTxt(x.d):r[0]==='m'&&r[1]===1?'Her ayın '+gunEk(r[2]):regFreq({unit:r[0],step:r[1]})+' · sıradaki '+dayTxt(x.d)}
+/** Yinelenen kaydın takvim kuralı. Ayın 29-31'i kısa aylarda son güne çekilir (uygulamadaki gibi). */
+function icsRule(x){var r=x.r,s='FREQ='+{w:'WEEKLY',m:'MONTHLY',y:'YEARLY'}[r[0]]+(r[1]>1?';INTERVAL='+r[1]:''),end=function(n){var l=[];for(var i=28;i<=n;i++)l.push(i);return l.length>1?l.join(',')+';BYSETPOS=-1':String(n)};
+  if(r[0]==='m')s+=';BYMONTHDAY='+end(r[2]);if(r[0]==='y'&&x.d.slice(5,7)==='02'&&r[2]>28)s+=';BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1';return s+(r[3]?';UNTIL='+r[3].replace(/-/g,'')+'T235959':'')}
+/** Takvim dosyası (iCalendar). Saatler telefonun kendi saatidir; aynı ödemenin kimliği hep aynı olduğundan yeniden eklenince güncellenir. */
+function htIcs(list){
+  var e=function(s){return String(s).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,'\\n')},z=new Date().toISOString().replace(/[-:]|\.\d+/g,''),hh=+HT.hour.slice(0,2)*60+ +HT.hour.slice(3),tm=function(n){return pad2(Math.floor(n/60))+pad2(n%60)+'00'},enc=new TextEncoder();
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//eDefter//Odeme hatirlatma//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:eDefter ödemeleri'];
+  list.forEach(function(x){var d=x.d.replace(/-/g,''),ad='💳 '+x.t+(htAmt(x)?' · '+htAmt(x):'');
+    L.push('BEGIN:VEVENT','UID:edefter-'+x.k+'@edefter','DTSTAMP:'+z,'SEQUENCE:'+Math.floor(Date.now()/6e4),'DTSTART:'+d+'T'+tm(hh),'DTEND:'+d+'T'+tm(Math.min(1439,hh+15)));if(x.r)L.push('RRULE:'+icsRule(x));
+    L.push('SUMMARY:'+e(ad),'DESCRIPTION:'+e('eDefter ödeme hatırlatması. '+(x.r?htEvery(x).split(' · ')[0]:'Son ödeme '+dt(x.d))+'.\nÖdeyince eDefter\'de "Ödendi" demeyi unutmayın.'),'TRANSP:TRANSPARENT');
+    HT.days.forEach(function(n){L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(ad),'TRIGGER:'+(n?'-P'+n+'D':'PT0S'),'END:VALARM')});L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');
+  return L.map(function(l){var out='',n=0;Array.from(l).forEach(function(c){var b=enc.encode(c).length;if(n+b>74){out+='\r\n ';n=1}out+=c;n+=b});return out}).join('\r\n')+'\r\n'}
+/** Ödemeler sayfasındaki satır: hatırlatmanın durumu. */
+function htLine(){var l=htList(),n=htNew(l).length,used=Object.keys(HT.sent).length;if(!l.length)return'';
+  return'<button type="button" class="htl" onclick="htSheet()">'+icon('🔔',45)+'<span class="t"><b>Ödeme hatırlatması</b><small>'+(HT.ntf?'Bildirim açık':used?n?n+' yeni ya da değişen ödeme takvimde değil':'Seçtikleriniz takvimde':'Telefonunuz günü gelmeden haber versin')+'</small></span><span class="muted" aria-hidden="true">›</span></button>'}
+function htIos(){return/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)}
+function htCan(){return'serviceWorker'in navigator&&'Notification'in window&&!!window.ServiceWorkerRegistration&&'periodicSync'in ServiceWorkerRegistration.prototype&&!!(S.web&&S.web.copy)}
+function htSheet(){
+  var l=htList(),n=htNew(l).length,on=l.filter(htOn).length;
+  var row=function(x){var s=HT.sent[x.k],ok=s===htSig(x);return'<label class="pfrow"><input type="checkbox"'+(htOn(x)?' checked':'')+' onchange="HT.pick[\''+x.k+'\']=this.checked;htKeep();htSheet()"><span class="t"><b>'+h(x.t)+'</b><small>'+(x.a?hv(money(x.a,x.c,x.a%1?2:0))+' · ':'')+h(htEvery(x))+'</small></span>'+(s?'<span class="badge '+(ok?'success':'warning')+'">'+(ok?'takvimde':'değişti')+'</span>':'')+'</label>'};
+  sheet('Ödeme hatırlatması','<p style="margin:0;font-size:.92rem">Seçtiğiniz ödemeler telefonunuzun takvimine yazılır. Haberi takvim verir; eDefter\'in açık olması gerekmez.</p>'+
+    '<div><p class="flabel">Ne zaman (en çok iki)</p><div class="hs">'+HT_DAY.map(function(x){return'<button type="button" class="pill'+(HT.days.indexOf(x[0])>=0?' on':'')+'" aria-pressed="'+(HT.days.indexOf(x[0])>=0)+'" onclick="htDay('+x[0]+')">'+x[1]+'</button>'}).join('')+'</div></div>'+
+    '<div class="fgrp"><label><span>Saat</span><input type="time" value="'+HT.hour+'" onchange="if(this.value){HT.hour=this.value.slice(0,5);htKeep();htSheet()}" style="text-align:right"></label><label class="pfrow"><input type="checkbox"'+(HT.amt?' checked':'')+' onchange="HT.amt=this.checked;htKeep();htSheet()"><span class="t"><b>Tutarı da yaz</b></span></label></div>'+
+    (l.length?'<div><p class="flabel">Hangileri</p><div class="fgrp">'+l.map(row).join('')+'</div></div>':'<div class="empty">Tarihi belli ödeme yok. Ödeme, düzenli gider ya da kartın kesim gününü girince burada görünür.</div>')+
+    (htCan()?'<div class="fgrp"><label class="pfrow"><input type="checkbox"'+(HT.ntf?' checked':'')+' onchange="htNtf(this)"><span class="t"><b>Uygulama bildirimi de gelsin</b></span></label></div><p class="hint">Takvime gerek kalmadan, seçtiğiniz günlerde bildirim gelir. Android günde yaklaşık bir kez bakar; saatini telefon belirler.</p>':'')+
+    '<p class="hint">'+(htIos()?'Açılan pencerede <b>Takvim</b>\'i seçip "Tümünü Ekle" deyin. Takvim görünmüyorsa "Dosyalar\'a Kaydet" deyin, sonra Dosyalar\'da bu dosyaya dokunun.':matchMedia('(pointer:coarse)').matches?'İnen dosyaya dokunup takviminizi seçin ve eklemeyi onaylayın.':'İnen dosyayı takvim programınızda açın. Google Takvim\'de: Ayarlar › İçe aktar.')+' Yeni ödeme girince ya da tarih değişince buradan yeniden ekleyin.</p>'+
+      (n<on?'<p class="src"><button type="button" class="dangerlink" style="color:var(--brand)" onclick="htAdd(1)">Seçili '+on+' ödemenin hepsini yeniden ekle</button></p>':''),
+    '<div class="btns one"><button type="button" class="primary"'+(n?'':' disabled')+' onclick="htAdd()">'+(n?'📅 '+n+' ödemeyi takvime ekle':on?'Seçtikleriniz takvimde ✓':'Ödeme seçin')+'</button></div>',{keepScroll:true})}
+function htDay(n){var i=HT.days.indexOf(n);if(i>=0){if(HT.days.length===1)return;HT.days.splice(i,1)}else{HT.days.push(n);if(HT.days.length>2)HT.days.shift()}htKeep();htSheet()}
+function htAdd(all){var l=all?htList().filter(htOn):htNew(htList());if(!l.length)return;
+  giveFile('edefter-odeme-hatirlatma.ics',new Blob([htIcs(l)],{type:'text/calendar'})).then(function(ok){if(ok===false)return;l.forEach(function(x){HT.sent[x.k]=htSig(x)});htKeep();render();if(document.querySelector('.sheet'))htSheet()}).catch(function(e){toast(e.message||e,true)})}
+/** Uygulama bildirimi: günü yaklaşanların listesi cihaza yazılır, sw.js uygulama kapalıyken ona bakar. İnternete bir şey gitmez. */
+function htPush(){clearTimeout(htPush.t);if(!HT||!HT.ntf||!S)return;htPush.t=setTimeout(function(){
+  var end=addDays(S.today,60),L=[];htList().filter(htOn).forEach(function(x){var d=x.d,r=x.r&&{unit:x.r[0],step:x.r[1],day:x.r[2]};while(d<=end&&!(r&&x.r[3]&&d>x.r[3])){L.push([d,x.t,htAmt(x),x.k]);if(!r)break;d=regStep(r,d)}});
+  DV.get('hatirlat').then(function(o){return DV.set('hatirlat',{days:HT.days,list:L,done:(o&&o.done)||{}})}).catch(function(e){console.warn(e)})},1200)}
+async function htNtf(box){
+  try{var reg=await Promise.race([navigator.serviceWorker.ready,sleep(4000)]);if(!reg)throw new Error('Uygulama henüz hazır değil; sayfayı yenileyip yeniden deneyin.');
+    if(!box.checked){HT.ntf=false;htKeep();await reg.periodicSync.unregister('odemeler');await DV.set('hatirlat',null);toast('Bildirim kapatıldı');return render()}
+    if(await Notification.requestPermission()!=='granted')throw new Error('Bildirime izin verilmedi. Telefonun ayarlarından eDefter bildirimlerini açın.');
+    await reg.periodicSync.register('odemeler',{minInterval:432e5});HT.ntf=true;htKeep();render();
+    reg.showNotification('eDefter bildirimleri açık',{body:'Yaklaşan ödemeler böyle görünecek.',icon:'simge/simge-192.png',tag:'odemeler'})
+  }catch(e){box.checked=HT.ntf;toast(e instanceof DOMException?(e.name==='NotAllowedError'?'Bunun için uygulamayı ana ekrana ekleyip oradan açın.':'Bu cihazda uygulama bildirimi açılamadı. Takvim seçeneği her telefonda çalışır.'):(e&&e.message)||String(e),true)}}
 
 // ---- Kart ekstresi (kesim günü girilmiş kartlarda hareketlerden) ve taksitler ---------------
 /** Kartın kendiliğinden hesaplanan ekstreleri: [son kesilen ya da null, dönem içi (tahmin), sonrakiler…] */
@@ -4891,9 +4957,9 @@ function photoDraw(){var l=QA.photos||[],x=PV&&l[PV.i];if(!x)return photoClose()
     function(er){var b=document.getElementById('fvB');if(b&&PV&&l[PV.i]===x)b.innerHTML='<p>'+h(er.message||er)+'</p><button type="button" onclick="photoDraw()">Yeniden dene</button>'})}
 function photoZoom(im,e){var r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,b=im.parentNode;im.classList.toggle('z');b.scrollLeft=im.offsetWidth*x-b.clientWidth/2;b.scrollTop=im.offsetHeight*y-b.clientHeight/2}
 function dataBlob(d){var i=d.indexOf(','),s=atob(d.slice(i+1)),a=new Uint8Array(s.length);for(var k=0;k<s.length;k++)a[k]=s.charCodeAt(k);return new Blob([a],{type:d.slice(5,d.indexOf(';'))})}
-/** Telefonda paylaşım penceresi (kaydet, gönder), bilgisayarda indirme. */
+/** Telefonda paylaşım penceresi (kaydet, gönder), bilgisayarda indirme. Vazgeçilirse false döner. */
 function giveFile(name,blob){var f=null;try{f=new File([blob],name,{type:blob.type})}catch(e){}
-  if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=='AbortError')return saveFile(name,blob)});return saveFile(name,blob)}
+  if(f&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(function(e){return e&&e.name==='AbortError'?false:saveFile(name,blob)});return saveFile(name,blob)}
 function photoSave(){var x=QA.photos[PV.i];(x.d?Promise.resolve(x.d):webPhoto.get(x.id)).then(function(d){return giveFile('fis-'+QA.date+(QA.photos.length>1?'-'+(PV.i+1):'')+(x.id[0]==='p'?'.pdf':'.jpg'),dataBlob(d))}).catch(function(e){toast(e.message||e,true)})}
 function photoDel(){QA.photos.splice(PV.i,1);photoClose();photoRe();if(QA.id)toast('Kaldırıldı. Kalıcı olması için değişikliği kaydedin')}
 
@@ -5224,9 +5290,9 @@ function vHow(){
 }
 
 busy(true);
-call('load',{}).then(function(r){S=r;render();mkStart();regAuto();var yn=/[?&]yeni=(out|in|transfer)/.exec(location.search);if(yn){history.replaceState(null,'',location.pathname);quickAdd(yn[1]==='in'?'in':'out');if(yn[1]==='transfer')qaDir('transfer')}}).catch(function(e){var net=netErr(e);document.getElementById('app').innerHTML='<div class="card" style="max-width:420px;margin:8vh auto 0;text-align:center"><h2>'+(net?'İnternet bağlantısı yok':'Açılamadı')+'</h2><p>'+(net?'Bu cihazda henüz bir kopya olmadığı için defter ilk seferde internetle açılır.':h((e&&e.message)||e))+'</p><button class="primary" onclick="location.reload()">Yeniden dene</button></div>';
+call('load',{}).then(function(r){S=r;render();mkStart();regAuto();var yn=/[?&]yeni=(out|in|transfer)/.exec(location.search);if(yn){history.replaceState(null,'',location.pathname);quickAdd(yn[1]==='in'?'in':'out');if(yn[1]==='transfer')qaDir('transfer')}if(/[?&]ac=payments/.test(location.search)){history.replaceState(null,'',location.pathname);go('payments')}}).catch(function(e){var net=netErr(e);document.getElementById('app').innerHTML='<div class="card" style="max-width:420px;margin:8vh auto 0;text-align:center"><h2>'+(net?'İnternet bağlantısı yok':'Açılamadı')+'</h2><p>'+(net?'Bu cihazda henüz bir kopya olmadığı için defter ilk seferde internetle açılır.':h((e&&e.message)||e))+'</p><button class="primary" onclick="location.reload()">Yeniden dene</button></div>';
   if(net)window.addEventListener('online',function(){location.reload()})}).finally(function(){busy(false)});
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.ac==='payments'&&window.S){closeMenu();go('payments')}});</script>
 </body>
 </html>
