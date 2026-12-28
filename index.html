@@ -29,7 +29,7 @@ h1,h2,.brand,.stat .v{font-family:var(--font-display)}h1,h2{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 a{color:var(--brand);text-decoration:none;cursor:pointer}
 h1{font-size:1.25rem;margin:0 0 2px}h2{font-size:1rem;margin:0 0 10px}h3{font-size:.95rem;margin:0 0 6px}
-.muted,small{color:var(--muted)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.in{color:var(--in)}.out{color:var(--out)}
+.muted,small{color:var(--muted)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.num.ws{white-space:normal;text-align:right}.in{color:var(--in)}.out{color:var(--out)}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;justify-content:space-between;align-items:center;background:var(--surface);border-bottom:1px solid var(--border);padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;gap:8px;align-items:center;font-weight:700;font-size:1.05rem;color:var(--text)}
 .brand span{background:var(--brand);color:var(--on-brand,#fff);border-radius:9px;width:30px;height:30px;display:grid;place-items:center}
@@ -128,7 +128,7 @@ input.pill{padding:6px 10px;font-size:.84rem;min-height:0}
 .fgrp>label+label,.fgrp>div+label,.fgrp>label+div{border-top:1px solid var(--border)}
 .fgrp>label>span{flex:0 0 auto;color:var(--muted)}
 .fgrp input,.fgrp select,.fgrp textarea{border:0;text-align:right;padding:8px 0;background:transparent;flex:1;min-width:0;border-radius:0}
-.fgrp textarea{text-align:left;padding:10px 12px;resize:vertical;min-height:64px}
+.fgrp select{text-overflow:ellipsis}.fgrp textarea{text-align:left;padding:10px 12px;resize:vertical;min-height:64px}
 .fgrp input:focus,.fgrp textarea:focus{outline:none}
 .fgrp label.check{min-height:46px}
 .trow{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -143,7 +143,7 @@ input.pill{padding:6px 10px;font-size:.84rem;min-height:0}
 .mnav button{width:40px;height:40px;padding:0;border-radius:12px;font-size:1.1rem}
 .sumrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .sumrow small{display:block;font-size:.74rem;color:var(--muted)}
-.sumrow b{font-family:var(--font-display);font-size:1.02rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumrow b{font-family:var(--font-display);font-size:clamp(.78rem,4.1vw,1.02rem);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sbar{display:flex;gap:8px;margin-bottom:8px}.sbar .search{flex:1;min-width:0}.sbar>button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:10px;font-weight:600;font-size:.88rem}.sbar>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.sbar>button.on{background:var(--brand-soft);color:var(--brand);border-color:var(--brand)}
 .search{position:relative}.search input{padding-left:34px}.search::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);font-size:1.2rem;color:var(--muted)}
 .cbar{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:6px 0;cursor:pointer}
@@ -161,7 +161,8 @@ input.pill{padding:6px 10px;font-size:.84rem;min-height:0}
 .pv{border-collapse:collapse;width:100%;font-size:.82rem}.pv th,.pv td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;white-space:nowrap}
 .pv td small{display:block;color:var(--muted);font-size:.72rem}.pv th{background:var(--surface-2);font-weight:600;font-size:.74rem;color:var(--muted)}.pv .r{text-align:right}
 .pv tr.bad td{background:var(--danger-soft)}.pv tr.warn td{background:var(--warning-soft)}.pv tr.sub td{background:var(--surface-2)}.st td:nth-child(2){white-space:normal;min-width:130px}.st tr[onclick]{cursor:pointer}
-@media(max-width:560px){.st .io{display:none}}@media(min-width:561px){.st .mo{display:none}}.st td,.st th{padding-inline:6px}
+.stsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stsum small{display:block;font-size:.74rem;color:var(--muted)}.stsum b{font-size:clamp(.84rem,4.1vw,1rem);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:560px){.stsum{grid-template-columns:1fr 1fr}.st .io{display:none}.st{font-size:.78rem;letter-spacing:-.01em}.st td:nth-child(2){min-width:90px;overflow-wrap:anywhere}}@media(min-width:561px){.st .mo{display:none}}.st td,.st th{padding-inline:6px}.st td:first-child,.st th:first-child{padding-left:12px}.st td:last-child,.st th:last-child{padding-right:12px}@media(max-width:380px){.st{font-size:.74rem}.st td:nth-child(n+2):nth-child(-n+5),.st th:nth-child(n+2):nth-child(-n+5){padding-inline:4px}}
 button[disabled]{opacity:.45;cursor:not-allowed}.mgrp{font-size:.7rem;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:10px 10px 2px}
 /* ---- Defter düzeni (Account Book tarzı): renkli üst özet, kısayollar, takvim, ortada ＋ olan alt menü ---- */
 :root{--gold:#a16207;--gold-soft:#fef3c7;--hero1:#0f766e;--hero2:#14b8a6;--hero-ink:#fff;--gold1:#8a4b08;--gold2:#d48a0f}
@@ -335,7 +336,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-12-28 13:08";
+window.__WEB__ = true; window.__SITE__ = "2026-12-28 14:22";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1077,6 +1078,8 @@ function regDates(r, end) {
   while (d && d <= end && (!r.end_date || d <= r.end_date) && out.length < 400) { out.push(d); d = regStep(r, d); }
   return out;
 }
+/** Ayın gününe belirtme eki: 1'i, 2'si, 20'si, 30'u. */
+function gunEk(n) { return n + "'" + (n % 10 === 0 ? { 10: 'u', 20: 'si', 30: 'u' }[n] : { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u' }[n % 10]); }
 function regKey(direction, name) { return (direction === 'in' ? 'in:' : 'out:') + normalizeName(name); }
 /** Düzenli kaydı açılmış yön + adlar: kendiliğinden bulunan tekrarlarla ve günlük harcama ortalamasıyla iki kez sayılmasın. */
 function regKeys(db) { var o = {}; db.all('regulars').forEach(function (r) { [r.name, r.match].forEach(function (n) { if (n) o[regKey(r.direction, n)] = 1; }); }); return o; }
@@ -1223,9 +1226,11 @@ function balanceAnchor(db, acc) {
   }
   return { at: anchorAt, base: base };
 }
+/** Hesabın hareketleri. Ekran verisi hazırlanırken kayıt değişmez: hareketler bir kez hesaplara ayrılır, her hesap için baştan taranmaz. */
+function accTx(db, id) { return db.byAcc ? db.byAcc[id] || [] : db.filter('tx', function (t) { return t.account_id === id; }); }
 function accountBalance(db, acc) {
   var an = balanceAnchor(db, acc), anchorAt = an.at, base = an.base;
-  var t = sum(db.filter('tx', function (x) { return x.account_id === acc.id && (!anchorAt || x.at >= anchorAt); }), function (x) { return x.amount; });
+  var t = sum(accTx(db, acc.id).filter(function (x) { return !anchorAt || x.at >= anchorAt; }), function (x) { return x.amount; });
   return round2(base + t);
 }
 /** Ayın istenen günü; kısa aylarda ayın son günü. */
@@ -1237,7 +1242,7 @@ function dayIn(month, day) { return month.slice(0, 7) + '-' + pad2(Math.min(day,
  */
 function cardBills(db, a, end) {
   if (!a || a.kind !== 'credit_card' || !a.cut_day || !a.due_day) return [];
-  var t0 = today(), an = balanceAnchor(db, a), rows = db.filter('tx', function (t) { return t.account_id === a.id && (!an.at || t.at >= an.at); }), mine = regKeys(db);
+  var t0 = today(), an = balanceAnchor(db, a), rows = accTx(db, a.id).filter(function (t) { return !an.at || t.at >= an.at; }), mine = regKeys(db);
   var debt = function (day) { return round2(-an.base - sum(rows, function (t) { return t.at.slice(0, 10) <= day ? t.amount : 0; })); };
   var cutIn = function (k) { return dayIn(addMonths(monthStart(t0), k), a.cut_day); }, dueOf = function (cut) { return dayIn(a.due_day > a.cut_day ? cut : addMonths(monthStart(cut), 1), a.due_day); };
   var k = cutIn(0) < t0 ? 0 : -1, cut = cutIn(k), next = cutIn(k + 1), out = [], left;
@@ -1269,7 +1274,7 @@ function accountCost(db, acc) {
   var cur = acc.currency || 'TRY'; if (cur === 'TRY' || acc.kind === 'credit_card' || acc.kind === 'loan') return null;
   var anchorAt = acc.balance_anchor_at, qty = acc.balance_anchor || 0, est = acc.cost_anchor == null;
   var cost = !est ? +acc.cost_anchor : qty > 0 ? qty * (rateFor(db, cur, anchorAt ? anchorAt.slice(0, 10) : today()) || 0) : 0;
-  db.filter('tx', function (t) { return t.account_id === acc.id && (!anchorAt || t.at >= anchorAt); })
+  accTx(db, acc.id).filter(function (t) { return !anchorAt || t.at >= anchorAt; })
     .sort(function (x, y) { return x.at < y.at ? -1 : x.at > y.at ? 1 : 0; }).forEach(function (t) {
       if (t.amount > 0) { cost += t.cost_try != null ? +t.cost_try : Math.abs(t.amount_try || 0) || t.amount * (rateFor(db, cur, t.at.slice(0, 10)) || 0); qty += t.amount; }
       else if (t.amount < 0) { if (qty > 0) cost -= cost * Math.min(1, -t.amount / qty); qty += t.amount; if (qty <= 0) cost = 0; }
@@ -1439,8 +1444,8 @@ function cashForecast(db, days) {
   });
   // Hesaptan yapılan, düzenli olmayan harcamaların günlük ortalaması
   var since = addDays(t0, -90) + 'T00:00', varTx = db.filter('tx', function (t) {
-    var k = regKey('out', t.counterparty || '');
-    if (t.at < since || t.at.slice(0, 10) > t0 || t.kind !== 'expense' || t.ref || t.reg || recKeys[k] || mine[k]) return false;
+    if (t.at < since || t.at.slice(0, 10) > t0 || t.kind !== 'expense' || t.ref || t.reg) return false;
+    var k = regKey('out', t.counterparty || ''); if (recKeys[k] || mine[k]) return false;
     var acc = t.account_id && db.get('accounts', t.account_id); return !(acc && acc.kind === 'credit_card');
   });
   var first = varTx.map(function (t) { return t.at.slice(0, 10); }).sort()[0];
@@ -1514,7 +1519,7 @@ function buildInsights(db, fc) {
     var late = r.auto ? [] : regDates(r, addDays(t0, -1));
     if (late.length) add('warning', r.name + ': ' + trDate(late[0]) + ' kaydı onay bekliyor', (late.length > 1 ? late.length + ' tarih birikti. ' : '') + (r.direction === 'in' ? 'Geldiyse "Geldi", ' : 'Ödediyseniz "Ödendi", ') + 'bu kez olmadıysa "Atla" deyin.', '🔁', 'regular');
   });
-  if (fc.recurring.length) add('info', fc.recurring.length + ' düzenli görünen kayıt bulundu', fc.recurring.slice(0, 3).map(function (r) { return r.name + ' (~' + fmtTL(r.amount) + ', ayın ' + r.day + "'i)"; }).join(', ') + '. Düzenli kayda çevirirseniz günü gelince hatırlatılır, nakit tahmini de kesinleşir.', '🔁', 'regular');
+  if (fc.recurring.length) add('info', fc.recurring.length + ' düzenli görünen kayıt bulundu', fc.recurring.slice(0, 3).map(function (r) { return r.name + ' (~' + fmtTL(r.amount) + ', ayın ' + gunEk(r.day) + ')'; }).join(', ') + '. Düzenli kayda çevirirseniz günü gelince hatırlatılır, nakit tahmini de kesinleşir.', '🔁', 'regular');
   var order = { danger: 0, warning: 1, success: 2, info: 3 };
   return out.sort(function (a, b) { return order[a.level] - order[b.level]; });
 }
@@ -2083,6 +2088,10 @@ function handleAction(db, action, p) {
 
 function loadPayload(db) {
   autoCloseBills(db);
+  var by = {}; db.all('tx').forEach(function (t) { (by[t.account_id] = by[t.account_id] || []).push(t); });
+  db.byAcc = by; try { return pagePayload(db); } finally { db.byAcc = null; }
+}
+function pagePayload(db) {
   var t0 = today(), ms = monthStart(t0), fc = cashForecast(db, 90), views = accountViews(db, true);
   var payables = db.all('payables').slice().sort(function (a, b) { return a.due_date < b.due_date ? 1 : -1; }).filter(function (p, i) { return i < 300 || p.status === 'open' || p.status === 'partial'; })
     .map(function (p) { var o = JSON.parse(JSON.stringify(p)); o.remaining = remaining(p); return o; });
@@ -3233,7 +3242,7 @@ function vPayments(){
     '<button class="sm danger fit" onclick="sure(this,function(){act(\'deletePayable\',{id:\''+p.id+'\'},\'Silindi\')})">Sil</button></div></li>'}).join('')||'<li class="empty">Açık ödeme yok 🎉</li>')+'</ul>'+
   '<button style="width:100%;margin-top:10px" onclick="paySheet()">＋ Ödeme ekle (kira, aidat, okul…)</button>'+cardAsk()+'</div>'+instCard()+
   '<div class="card"><h2>Krediler, borçlar, alacaklar</h2><ul class="list">'+(S.debts.map(function(d){
-    return'<li style="display:block;'+(d.active?'':'opacity:.55')+'"><div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="debtSheet(\''+d.id+'\')"><div><b>'+h(d.name)+' <small class="muted">✎</small></b> <span class="badge '+(d.direction==='owe'?'danger':'success')+'">'+(d.direction==='owe'?'borcum':'alacağım')+'</span><br><small>'+h(d.counterparty||'')+(d.payment_day?' · her ayın '+d.payment_day+"'i":'')+(d.monthly_payment?' · aylık '+m0(d.monthly_payment,d.currency):'')+'</small></div>'+
+    return'<li style="display:block;'+(d.active?'':'opacity:.55')+'"><div style="display:flex;justify-content:space-between;gap:10px;cursor:pointer" onclick="debtSheet(\''+d.id+'\')"><div><b>'+h(d.name)+' <small class="muted">✎</small></b> <span class="badge '+(d.direction==='owe'?'danger':'success')+'">'+(d.direction==='owe'?'borcum':'alacağım')+'</span><br><small>'+h(d.counterparty||'')+(d.payment_day?' · her ayın '+gunEk(+d.payment_day):'')+(d.monthly_payment?' · aylık '+m0(d.monthly_payment,d.currency):'')+'</small></div>'+
     '<div style="text-align:right"><b class="num">'+money(d.remaining,d.currency)+'</b>'+(d.principal?'<br><small>/ '+m0(d.principal,d.currency)+'</small>':'')+'</div></div>'+(d.principal?'<div class="progress"><div style="width:'+Math.round((1-d.remaining/d.principal)*100)+'%"></div></div>':'')+
     (d.active?'<div class="row" style="margin-top:6px"><button class="sm fit primary" onclick="settleSheet(\'debt\',\''+d.id+'\')">'+(d.direction==='owe'?'✓ Ödeme yaptım':'✓ Tahsil ettim')+'</button></div>':'')+'</li>'}).join('')||'<li class="empty">Kayıtlı kredi/borç yok</li>')+'</ul>'+
   '<button style="width:100%;margin-top:10px" onclick="debtSheet()">＋ Kredi / borç / alacak ekle</button><p style="margin:10px 0 0;font-size:.85rem"><a onclick="go(\'projects\')">🗂️ Dövizli borçlar, ev / araba / şirket dosyaları → Takip dosyaları</a></p></div>'+
@@ -3271,11 +3280,10 @@ function instCard(){var l=instPlans();if(!l.length)return'';var mon={},tot=0;l.f
   return'<div class="card"><div class="gtitle"><h2>💳 Taksitler</h2><b class="num out">'+m0(tot)+'</b></div>'+
     (show.length>1?'<div class="mload" role="img" aria-label="Aylara göre taksit yükü: '+show.map(function(m){return monthLabel(m)+' '+m0(mon[m]||0)}).join(', ')+'">'+show.map(function(m){return'<div><b>'+cmp(mon[m]||0)+'</b><i style="height:'+Math.round((mon[m]||0)/top*62)+'%"></i><small>'+AYLAR[+m.slice(5,7)-1].slice(0,3)+'</small></div>'}).join('')+'</div>':'')+
     (last>show[show.length-1]?'<p class="hint" style="margin:0 0 4px">Son taksit '+monthLabel(last)+'.</p>':'')+
-    l.map(function(x){var t=x.t;return'<div class="trow" onclick="openTx(\''+t.id+'\')">'+catIc(t.category)+'<div class="t"><b>'+h(t.counterparty||t.category)+'</b><small>'+(x.n-x.left.length)+'/'+x.n+' · ayda '+m0(-x.end.amount,t.currency)+' · son '+AYLAR[+x.end.at.slice(5,7)-1].slice(0,3)+' '+x.end.at.slice(0,4)+'</small></div><div class="a num">'+m0(x.rem)+'<small class="muted">kalan</small></div></div>'}).join('')+'</div>'}
+    l.map(function(x){var t=x.t;return'<div class="trow" onclick="openTx(\''+t.id+'\')">'+catIc(t.category)+'<div class="t"><b>'+h(t.counterparty||t.category)+'</b><small style="white-space:normal">'+(x.n-x.left.length)+'/'+x.n+' · ayda '+m0(-x.end.amount,t.currency)+' · son '+AYLAR[+x.end.at.slice(5,7)-1].slice(0,3)+' '+x.end.at.slice(0,4)+'</small></div><div class="a num">'+m0(x.rem)+'<small class="muted">kalan</small></div></div>'}).join('')+'</div>'}
 
 // ---- Düzenli gelir ve giderler: maaş, kira, abonelik, birikim transferi -------------------
 var FREQ=[['w1','Her hafta'],['w2','2 haftada bir'],['m1','Her ay'],['m2','2 ayda bir'],['m3','3 ayda bir'],['m6','6 ayda bir'],['y1','Her yıl']];
-function gunEk(n){return n+"'"+(n%10===0?{10:'u',20:'si',30:'u'}[n]:{1:'i',2:'si',3:'ü',4:'ü',5:'i',6:'sı',7:'si',8:'i',9:'u'}[n%10])}
 function regFreq(r){var k=(r.unit||'m')+(r.step||1),f=FREQ.filter(function(x){return x[0]===k})[0];return f?f[1]:r.step+' '+({w:'haftada',y:'yılda'}[r.unit]||'ayda')+' bir'}
 function dayTxt(s){return(+s.slice(8,10))+' '+AYLAR[+s.slice(5,7)-1]+(Math.abs(daysUntil(s))>300?' '+s.slice(0,4):'')}
 function dayKisa(s){return(+s.slice(8,10))+' '+AYLAR[+s.slice(5,7)-1].slice(0,3)}
@@ -3398,10 +3406,10 @@ function vInsights(){
   return'<h1>🧭 Ön Sezi</h1><div class="seg" style="margin:6px 0 12px">'+[30,60,90].map(function(d){return'<button class="sm '+(ui.fcDays===d?'on':'')+'" onclick="ui.fcDays='+d+';render()">'+d+' gün</button>'}).join('')+'</div>'+
   '<div class="card"><h2>Nakit akışı tahmini</h2><div class="chart"><canvas id="cFc2"></canvas></div><ul class="list" style="margin-top:8px">'+
     '<li><span>Bugün (vadesiz TL + nakit)</span><b class="num">'+m0(fc.start_balance)+'</b></li><li><span>En düşük nokta</span><b class="num '+(minP[1]<0?'out':'')+'">'+m0(minP[1])+' <small>'+dt(minP[0])+'</small></b></li>'+
-    '<li><span>Dönem sonu</span><b class="num">'+m0(last[1])+'</b></li><li><span>Beklenen giriş / çıkış</span><b class="num"><span class="in">'+m0(inSum)+'</span> / <span class="out">'+m0(outSum)+'</span></b></li>'+
+    '<li><span>Dönem sonu</span><b class="num">'+m0(last[1])+'</b></li><li><span>Beklenen giriş / çıkış</span><b class="num ws"><span class="in">'+m0(inSum)+'</span> / <span class="out">'+m0(outSum)+'</span></b></li>'+
     '<li><span>Günlük değişken harcama</span><b class="num">'+m0(fc.daily_spend)+'</b></li></ul></div>'+
   '<div class="card"><h2>Uyarılar ve öneriler</h2>'+tips(S.insights)+'</div>'+
-  '<div class="card"><h2>Son 12 ay</h2><div class="chart"><canvas id="cY"></canvas></div><ul class="list" style="margin-top:8px">'+S.series.slice().reverse().filter(function(s){return s.count}).map(function(s){return'<li><span>'+s.start.slice(5,7)+'.'+s.start.slice(0,4)+'</span><span class="num"><span class="in">'+m0(s.income)+'</span> · <span class="out">'+m0(s.expense)+'</span> · <b class="'+(s.net<0?'out':'in')+'">'+m0(s.net)+'</b></span></li>'}).join('')+'</ul></div>'+
+  '<div class="card"><h2>Son 12 ay</h2><div class="chart"><canvas id="cY"></canvas></div><ul class="list" style="margin-top:8px">'+S.series.slice().reverse().filter(function(s){return s.count}).map(function(s){return'<li><span>'+s.start.slice(5,7)+'.'+s.start.slice(0,4)+'</span><span class="num ws"><span class="in">'+m0(s.income)+'</span> · <span class="out">'+m0(s.expense)+'</span> · <b class="'+(s.net<0?'out':'in')+'">'+m0(s.net)+'</b></span></li>'}).join('')+'</ul></div>'+
   regSummary('<div class="gtitle"><h2>🔁 Düzenli gelir ve giderler</h2><a onclick="go(\'regular\')">Tümü →</a></div>')+regFound();
 }
 
@@ -3463,8 +3471,8 @@ function vGoals(){
     '<div class="stat"><div class="v num">'+m0(p.current,x.currency)+' <small class="muted">/ '+m0(x.target,x.currency)+'</small></div></div>'+
     '<div class="progress" style="height:10px"><div style="width:'+pct.toFixed(1)+'%"></div></div>'+
     '<p style="margin:8px 0 0"><b>%'+(p.pct!=null?p.pct.toFixed(1):'—')+'</b> tamamlandı · kalan '+m0(p.remaining,x.currency)+(p.months!=null?' · başlangıçtan bu yana '+p.months+' ay':'')+'</p>'+
-    '<ul class="list" style="margin-top:8px"><li><span>Toplam varlık (Excel yöntemi: BES hariç, borç düşülmeden)</span><b class="num">'+m0(p.gross_try)+' · '+m0(p.gross_cur,x.currency)+'</b></li>'+
-    '<li><span>Net varlık (borçlar düşülmüş, BES dahil)</span><b class="num">'+m0(p.net_try)+' · '+m0(p.net_cur,x.currency)+'</b></li>'+
+    '<ul class="list" style="margin-top:8px"><li><span>Toplam varlık (Excel yöntemi: BES hariç, borç düşülmeden)</span><b class="num ws">'+m0(p.gross_try)+' · '+m0(p.gross_cur,x.currency)+'</b></li>'+
+    '<li><span>Net varlık (borçlar düşülmüş, BES dahil)</span><b class="num ws">'+m0(p.net_try)+' · '+m0(p.net_cur,x.currency)+'</b></li>'+
     '<li><span>Kullanılan kur</span><b class="num">1 '+h(x.currency)+' = '+money(p.rate)+'</b></li></ul>'+
     (x.note?'<p class="muted" style="font-size:.84rem">'+h(x.note)+'</p>':'')+'</div>'}).join(''):'<div class="card empty">Henüz hedef yok</div>')+
   (S.plans||[]).map(function(pl){
@@ -3600,7 +3608,7 @@ function vProject(){
       (D.method?li('Ödeme şekli',h(D.method)):'')+'</ul></div>';
     // Ne zaman biter?
     out+='<div class="card"><h2>⏳ Ne zaman biter?</h2>'+(o.rem<=0?'<div class="tip success"><div>🎉</div><div><b>Borç bitti</b></div></div>':
-      '<ul class="list">'+(o.mon?li('Plana göre (ayda '+m0(o.mon,cur)+', her ayın '+o.day+'\'i)','<span class="out">'+monthLabel(o.end.slice(0,7))+'</span>','',o.sched.length+' ödeme kaldı'):'')+
+      '<ul class="list">'+(o.mon?li('Plana göre (ayda '+m0(o.mon,cur)+', her ayın '+gunEk(+o.day)+')','<span class="out">'+monthLabel(o.end.slice(0,7))+'</span>','',o.sched.length+' ödeme kaldı'):'')+
       (o.pace?li('Son 3 ayın hızıyla (ayda ~'+pjAmt(Math.round(o.pace*100)/100,cur)+')',monthLabel(o.paceEnd),'',Math.ceil(o.rem/o.pace-1e-9)+' ay'):li('Son 3 ayda ödeme yok','—'))+
       (fx&&o.mon&&o.now?li('Kalan alımlar (tahmini)',hv(m0(o.projTL)),'','aylık %'+fmtPct(o.g*100)+' kur artışı varsayımıyla'):'')+
       (fx&&o.mon&&o.now&&o.base?li('Tahmini toplam kur farkı',hv(m0(o.loss+o.projLoss)),'out','bugüne kadar '+m0(o.loss)+' + kalan '+m0(o.projLoss)):'')+
@@ -3728,7 +3736,7 @@ function pjEvSheet(pid,eid,type,pre){var p=pjFind(pid);if(!p)return;var o=pjCalc
     '<label id="pjEa"><span id="pjEaL">Tutar</span><input name="a" inputmode="decimal" autocomplete="off" value="'+h(fmtIn(e.a))+'" oninput="pjEvPrev()"></label>'+
     '<label class="check" id="pjEdir"><input type="checkbox" name="direct" '+(e.t==='pay'&&e.r?'checked':'')+' onchange="pjEvT(1)"> TL ile o gün alıp ödedim (kasadan değil)</label>'+
     '<label id="pjEr"><span>Kur (1 '+h(sy)+' = ? ₺)</span><input name="r" inputmode="decimal" autocomplete="off" value="'+h(fmtIn(e.r))+'" oninput="pjEvPrev()"></label>'+
-    '<label id="pjEacc"><span>Hangi hesaptan</span><select name="acc" onchange="pjEvAcc()"></select></label><label id="pjEto"><span>Hangi hesaba</span><select name="to" onchange="pjEvAcc()"></select></label>'+
+    '<label id="pjEacc"><span>Nereden</span><select name="acc" onchange="pjEvAcc()"></select></label><label id="pjEto"><span>Nereye</span><select name="to" onchange="pjEvAcc()"></select></label>'+
     '<label id="pjEcat"><span>Gider kategorisi</span><select name="category" onchange="_pjE.cat=this.value"></select></label>'+
     '<label><span id="pjEnL">Not</span><input name="n" value="'+h(e.n||'')+'"></label></div><div id="pjEtw"></div><div id="pjEp" class="muted" style="font-size:.86rem"></div>'+
     (ext.length?'<p class="hint" id="pjEx">🔗 '+pjTxTxt(ext[0])+' hareketine bağlı. <button type="button" class="dangerlink" style="color:var(--brand)" onclick="_pjE.ext=[];this.parentNode.remove();pjEvT()">Bağı kaldır</button></p>':'')+
@@ -4194,10 +4202,10 @@ function vStatement(){
 }
 var ST=null;
 function loadStatement(){var r=stRange(ui.stP);call('statement',{id:ui.stAcc,from:r[0],to:r[1]}).then(function(x){ST=x.statement;var box=document.getElementById('stBox');if(!box)return;var s=ST,a=s.account,cur=a.currency,fut=s.to>=S.today?S.tx.reduce(function(n,t){return t.inst&&t.account_id===a.id&&t.at.slice(0,10)>s.to?n-t.amount:n},0):0;
-  box.innerHTML='<div class="card"><div class="sumrow"><div><small>Devreden</small><b>'+money(s.start,cur)+'</b></div><div><small>Giriş / çıkış</small><b><span class="in">'+m0(s.inflow,cur)+'</span><br><span class="out">'+m0(s.outflow,cur)+'</span></b></div><div><small>Bakiye</small><b class="'+(s.end<0?'out':'')+'">'+money(s.end,cur)+'</b></div></div>'+
+  box.innerHTML='<div class="card"><div class="stsum"><div><small>Devreden</small><b>'+money(s.start,cur)+'</b></div><div><small>Giriş</small><b class="in">'+money(s.inflow,cur)+'</b></div><div><small>Çıkış</small><b class="out">'+money(s.outflow,cur)+'</b></div><div><small>Bakiye</small><b class="'+(s.end<0?'out':'')+'">'+money(s.end,cur)+'</b></div></div>'+
     '<p class="muted" style="margin:10px 0 0;font-size:.8rem">Açılış: '+money(s.opening_balance,cur)+' · '+(s.opening_at?dt(s.opening_at):'tarih yok')+' — <a onclick="accSheet(\''+a.id+'\')">açılışı düzenle</a>'+(fut>=1?'<br>Gelecek taksitler ('+money(fut,cur)+') bu bakiyede yok; hesap listesindeki borca dahildir.':'')+'</p></div>'+
     '<div class="card" style="padding:0;overflow-x:auto"><table class="pv st"><tr><th>Tarih</th><th>Açıklama</th><th class="r io">Giriş</th><th class="r io">Çıkış</th><th class="r mo">Tutar</th><th class="r">Bakiye</th></tr>'+
-    '<tr class="sub"><td>'+(s.from?dt(s.from):'')+'</td><td>Devreden bakiye</td><td class="io"></td><td class="io"></td><td class="mo"></td><td class="r num">'+fmtIn(s.start)+'</td></tr>'+
+    '<tr class="sub"><td class="num">'+(s.from?dt(s.from).slice(0,5)+(s.from.slice(0,4)!==S.today.slice(0,4)?'.'+s.from.slice(2,4):''):'')+'</td><td>Devreden bakiye</td><td class="io"></td><td class="io"></td><td class="mo"></td><td class="r num">'+fmtIn(s.start)+'</td></tr>'+
     s.rows.map(function(t){return'<tr onclick="openTx(\''+t.id+'\')"><td class="num">'+dt(t.at).slice(0,5)+(s.from.slice(0,4)!==t.at.slice(0,4)||!s.from?'.'+t.at.slice(2,4):'')+'</td><td>'+h(t.counterparty||t.description||t.category||'')+'<small>'+h(S.consts.tx_kinds[t.kind]||t.kind)+(t.category&&t.kind!=='transfer_internal'?' · '+h(t.category):'')+'</small></td><td class="r num in io">'+(t.amount>0?fmtIn(t.amount):'')+'</td><td class="r num out io">'+(t.amount<0?fmtIn(-t.amount):'')+'</td><td class="r num mo '+(t.amount<0?'out':'in')+'">'+(t.amount>0?'+':'')+fmtIn(t.amount)+'</td><td class="r num">'+fmtIn(t.balance)+'</td></tr>'}).join('')+
     (s.rows.length?'':'<tr><td colspan="6" class="empty">Bu dönemde hareket yok</td></tr>')+
     '<tr class="sub"><td></td><td><b>Dönem sonu</b></td><td class="r num in io">'+fmtIn(s.inflow)+'</td><td class="r num out io">'+fmtIn(-s.outflow)+'</td><td class="mo"></td><td class="r num"><b>'+fmtIn(s.end)+'</b></td></tr></table></div>'}).catch(function(e){var b=document.getElementById('stBox');if(b)b.innerHTML='<div class="card empty">'+h(e.message||e)+'</div>'})}
