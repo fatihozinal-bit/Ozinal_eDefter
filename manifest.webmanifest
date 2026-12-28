@@ -26,5 +26,40 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "shortcuts": [
+  {
+   "name": "Gider ekle",
+   "url": "./?yeni=out",
+   "icons": [
+    {
+     "src": "simge/simge-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Gelir ekle",
+   "url": "./?yeni=in",
+   "icons": [
+    {
+     "src": "simge/simge-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Transfer",
+   "url": "./?yeni=transfer",
+   "icons": [
+    {
+     "src": "simge/simge-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }
