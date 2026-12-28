@@ -327,7 +327,7 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 <div id="overlay"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-12-28 13:05";
+window.__WEB__ = true; window.__SITE__ = "2026-12-28 13:08";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1854,15 +1854,21 @@ function loadPayload(db) {
       };
     }
     /**
-     * Belgeleri tek istekte yazar: ya hepsi kaydolur ya hiçbiri. seen: az önce okunan hâlleri.
-     * Tek belgede yazma koşulludur: okunduktan sonra başka cihaz değiştirdiyse veritabanı reddeder (conflict).
+     * Belgeleri yazar: ya hepsi kaydolur ya hiçbiri. seen: az önce okunan hâlleri. Okunduktan sonra başka cihaz
+     * değiştirdiyse veritabanı reddeder (conflict). Birden çok belgede önce her biri koşullu olarak tutulur (içerik
+     * aynı kalır, zaman damgası yenilenir; eskisini okumuş olan cihaz artık yazamaz), sonra hepsi tek istekte yazılır.
      */
     async function commit(col, list, seen) {
-      var one = list.length === 1 ? seen[0] : null, q = sb.from(T), row = function (x) { return { col: col, id: x[0], data: x[1] }; };
-      var r = await (one && one.ver ? q.update({ data: list[0][1] }).eq('col', col).eq('id', list[0][0]).eq('updated_at', one.ver).select('id')
-        : one && !one.exists ? q.insert(row(list[0])) : q.upsert(list.map(row)));
-      if (r.error ? r.error.code === '23505' : r.data && !r.data.length) { var c = new Error('conflict'); c.conflict = true; throw c; }
-      if (r.error) throw fail(r.error);
+      var check = function (r) {
+        if (r.error ? r.error.code === '23505' : r.data && !r.data.length) { var c = new Error('conflict'); c.conflict = true; throw c; }
+        if (r.error) throw fail(r.error);
+      };
+      var ifSame = function (i, body) { return sb.from(T).update(body).eq('col', col).eq('id', list[i][0]).eq('updated_at', seen[i].ver).select('id'); };
+      var row = function (x) { return { col: col, id: x[0], data: x[1] }; };
+      if (list.length === 1 && seen[0].ver) return check(await ifSame(0, { data: list[0][1] }));
+      if (list.length === 1 && !seen[0].exists) return check(await sb.from(T).insert(row(list[0])));
+      (await Promise.all(list.map(function (x, i) { return seen[i].ver ? ifSame(i, { col: col }) : {}; }))).forEach(check);
+      check(await sb.from(T).upsert(list.map(row)));
     }
     return { collection: query, doc: doc, commit: commit };
   }
