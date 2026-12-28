@@ -340,6 +340,8 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 .yrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;padding:10px 0;align-items:end}.yrow+.yrow{border-top:1px solid var(--border)}.yrow .y{font-family:var(--font-display);font-size:1.06rem}.yrow .y small{font-weight:500;font-size:.74rem;color:var(--muted)}
 .yrow span{display:grid;gap:1px;min-width:0}.yrow span small{font-size:.73rem;color:var(--muted)}.yrow span b{font-size:clamp(.74rem,3.5vw,.92rem);font-weight:600;white-space:nowrap}.yrow .v{grid-area:1/2/2/4;text-align:right}
 @media(min-width:700px){.yrow{grid-template-columns:90px repeat(4,minmax(0,1fr))}.yrow .v{grid-area:auto;text-align:left}}
+.rpp{max-width:760px;margin:0 auto}.rpo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.rpa{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-bottom:10px}.rpa.one{grid-template-columns:1fr}.rpa button{height:46px;font-weight:600;border-radius:12px}.rph{text-align:center;margin:0 0 8px}
+.rpg{background:#fff;border:1px solid var(--border);border-radius:10px;margin:0 0 12px;box-shadow:0 1px 4px rgba(0,0,0,.08);overflow-x:auto;cursor:zoom-in}.rpg svg{display:block;width:100%;height:auto;font-family:eDefterRapor,Inter,sans-serif}.rpg.big{cursor:zoom-out}.rpg.big svg{width:225%}@media(min-width:700px){.rph{display:none}.rpg,.rpg.big{cursor:default}.rpg.big svg{width:100%}}
 .trd{display:grid;grid-template-columns:34px minmax(0,1fr) 84px;gap:10px;align-items:center;padding:9px 0;cursor:pointer;color:var(--text)}.trd+.trd{border-top:1px solid var(--border)}.trd .t b,.trd .t small{display:block}.trd .t b{font-weight:600;font-size:.93rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtitle.wrp{flex-wrap:wrap;gap:6px 10px;margin-bottom:6px}.gtitle.wrp .seg{flex-wrap:nowrap}.trd .t small{font-size:.78rem;color:var(--muted);white-space:normal}.trd .r{display:grid;justify-items:end;gap:3px;line-height:1.1}.spk{display:block}
 .dot{display:inline-block;flex:0 0 auto;width:10px;height:10px;border-radius:3px}.thead{display:flex;align-items:center;gap:10px;margin:8px 0 10px}.thead span{min-width:0;overflow-wrap:anywhere}.thead small{font-size:.86rem;font-weight:500}.trow.pr{align-items:flex-start}.trow.pr .wr{white-space:normal}.trow.pr .dot{margin-top:6px}
 .pbar{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0}.pbar .dot{margin-top:5px}.pbar .l{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}.pbar .l b{font-weight:600}.pbar small{color:var(--muted)}
@@ -2662,7 +2664,7 @@ var NI={
   assets:'<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7M3.5 11v4c0 1.4 2.5 2.5 5.5 2.5"/><ellipse cx="15.5" cy="15" rx="5" ry="2.3"/><path d="M10.5 15v3.5c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V15"/>',
   reports:'<path d="M5 20V11M10 20V5M15 20v-8M20 20V8M3 20.5h18"/>'};
 var TABS = [['home','Defter'],['tx','İşlemler'],['add',''],['assets','Varlık'],['reports','Raporlar']];
-var TAB_OF = {home:'home',accounts:'home',tx:'tx',assets:'assets',market:'assets',reports:'reports',analysis:'reports',insights:'reports',statement:'reports',months:'reports',years:'reports',trends:'reports',value:'reports',goals:'reports',payments:'reports',budget:'reports',regular:'reports',projects:'assets',project:'assets'};
+var TAB_OF = {home:'home',accounts:'home',tx:'tx',assets:'assets',market:'assets',reports:'reports',analysis:'reports',insights:'reports',statement:'reports',months:'reports',years:'reports',trends:'reports',report:'reports',value:'reports',goals:'reports',payments:'reports',budget:'reports',regular:'reports',projects:'assets',project:'assets'};
 
 // ---- Birimler: döviz, altın, gümüş ----------------------------------------------
 // s: sembol, t: kısa ad, u: miktar birimi, g: grup, k: simge türü (coin/ring/bar), f: içindeki saf altın gramı
@@ -2813,7 +2815,7 @@ function render(){
   document.getElementById('nav').innerHTML=TABS.map(function(t){
     if(t[0]==='add')return'<div class="addb"><button type="button" aria-label="Yeni kayıt" onclick="quickAdd()">＋</button></div>';
     return'<a class="'+(tabOn===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(tabOn===t[0]?2:1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NI[t[0]]+'</svg>'+t[1]+'</a>'}).join('');
-  var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,trends:vTrends,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular}[view]||vHome;
+  var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,trends:vTrends,report:vReport,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular}[view]||vHome;
   document.getElementById('app').innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
   hsFix(document.getElementById('app'));
   clearTimeout(render.t);if(window.after){var a=window.after;window.after=null;render.t=setTimeout(a,0)} // art arda iki çizimde yalnız sonuncunun grafikleri kurulur
@@ -2944,7 +2946,7 @@ function vAnalysis(){
     '<div class="row" style="align-items:center;margin-bottom:10px"><div class="seg fit"><button class="sm '+(per==='m'?'on':'')+'" onclick="ui.anP=\'m\';render()">Ay</button><button class="sm '+(per==='y'?'on':'')+'" onclick="ui.anP=\'y\';render()">Son 12 ay</button></div>'+
       (per==='m'?'<div class="mnav" style="margin:0;flex:1 1 200px"><button aria-label="Önceki ay" onclick="anMonth(-1)">‹</button><b>'+monthLabel(m)+'</b><button aria-label="Sonraki ay" onclick="anMonth(1)">›</button></div>':'')+'</div>'+
     '<div class="card"><div class="sumrow"><div><small>Toplam '+(out?'gider':'gelir')+'</small><b class="'+dir+'">'+m0(total)+'</b></div><div><small>'+(per==='m'?'Günlük ort.':'Aylık ort.')+'</small><b>'+m0(total/Math.max(span,1))+'</b></div><div><small>'+(per==='m'?'Kayıt':'Hareket')+'</small><b>'+cnt+'</b></div></div>'+
-      '<div class="chart" style="margin-top:10px"><canvas id="cAn"></canvas></div>'+(xlm?'<p class="src">Aylık takip özetleri dahil. Bir ayın hem hareketleri hem özeti varsa büyük olan sayılır.</p>':'')+'</div>'+
+      '<div class="chart" style="margin-top:10px"><canvas id="cAn"></canvas></div>'+(xlm?'<p class="src">Aylık takip özetleri dahil. Bir ayın hem hareketleri hem özeti varsa büyük olan sayılır.</p>':'')+(per==='m'&&m<=S.today.slice(0,7)&&m>=rpFirst()?'<p style="margin:10px 0 0;font-size:.86rem"><a onclick="rpGo(\''+m+'\')">🧾 '+monthLabel(m)+' raporu (PDF) →</a></p>':'')+'</div>'+
     budCard+
     '<div class="card"><div class="gtitle"><h2>'+(out?'Harcamaların dağılımı':'Gelir kaynakları')+'</h2><a onclick="trendGo(\''+dir+'\')">Eğilim →</a></div>'+(ck.length?
       '<div class="chart" style="height:190px"><canvas id="cAnD"></canvas><div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center"><div><small class="muted">'+(out?'Gider':'Gelir')+'</small><br><b class="num" style="font-family:var(--font-display);font-size:1.05rem">'+m0(ctot)+'</b></div></div></div>'+
@@ -3000,8 +3002,9 @@ function budgetSave(f){act('saveSettings',{monthly_budget:parseTr(f.monthly_budg
 // ---- Ben: hane, tüm bölümler, ayarlar ------------------------------------------------
 function vMe(){
   var ms=S.members||[],open=S.payables.filter(function(p){return p.status==='open'||p.status==='partial'}).length,nacc=S.accounts.filter(function(v){return!v.account.archived}).length;
-  var G=[['Takip',[['projects','🗂️',25,'Takip dosyaları','Ev, araba, şirket: borç, kur, ödemeler, kur farkı'],['payments','📅',30,'Ödemeler & borçlar',open?open+' açık ödeme':'Açık ödeme yok'],['regular','🔁',200,'Düzenli gelir ve giderler',regLine()],['budget','🧮',120,'Bütçe','Kategori limitleri, kalan, aşımlar'],['insights','🧭',270,'Ön sezi','Nakit tahmini ve uyarılar'],['months','📊',160,'Aylık takip','Excel\'deki Mali Takip gibi aylık özet'],['goals','🎯',0,'Hedefler & planlar','']]],
-    ['Varlık & raporlar',[['market','🪙',45,'Canlı piyasa','Döviz, altın, gümüş alış / satış'],['accounts','🏦',210,'Hesap kartları',nacc+' hesap · Defter ana ekranı'],['statement','📄',200,'Hesap ekstresi','Devreden + hareketler + yürüyen bakiye'],['value','💎',190,'Paranın değeri','Enflasyon; $, € ve altın bazında seyir']]],
+  var G=[['Takip',[['payments','📅',30,'Ödemeler & borçlar',open?open+' açık ödeme':'Açık ödeme yok'],['regular','🔁',200,'Düzenli gelir ve giderler',regLine()],['budget','🧮',120,'Bütçe','Kategori limitleri, kalan, aşımlar'],['goals','🎯',0,'Hedefler & planlar','Ne kadar birikti, bu tempoyla ne zaman tamam'],['projects','🗂️',25,'Takip dosyaları','Ev, araba, şirket: borç, kur, ödemeler, kur farkı'],['insights','🧭',270,'Ön sezi','Nakit tahmini ve uyarılar']]],
+    ['Raporlar',[['report','🧾',175,'Aylık rapor','Ayın özeti PDF olarak: indirin ya da paylaşın'],['years','📆',190,'Yıl karşılaştırması','Yılları ay ay ve kategoriye göre yan yana koyar'],['trends','📈',150,'Eğilim','Kategori ve kişilerin aylara göre seyri'],['months','📊',160,'Aylık takip','Excel\'deki Mali Takip gibi aylık özet'],['statement','📄',200,'Hesap ekstresi','Devreden + hareketler + yürüyen bakiye'],['value','💎',190,'Paranın değeri','Enflasyon; $, € ve altın bazında seyir']]],
+    ['Varlık',[['market','🪙',45,'Canlı piyasa','Döviz, altın, gümüş alış / satış'],['accounts','🏦',210,'Hesap kartları',nacc+' hesap · Defter ana ekranı']]],
     ['Ayarlar & veri',[['settings','👥',140,'Kişiler & ayarlar','Hane, bütçe, kurlar'],['data','🗄️',220,'Veri, yedek & içe aktarma','Yedek indir, Excel\'den yükle'],['archive','📁',35,'Excel arşivi','']].concat(gmailOn()?[['emails','✉️',350,'Banka mailleri','']]:[]).concat([['how','💡',50,'Nasıl çalışır?','']])]];
   var people=ms.length?ms:[{name:'eDefter',color:'#0f766e'}];
   return'<div class="hero"><div class="profile"><div class="avatars">'+people.slice(0,3).map(function(m){return'<div class="avatar" style="background:'+h(m.color||'#0f766e')+'">'+h(String(m.name||'?').charAt(0).toLocaleUpperCase('tr'))+'</div>'}).join('')+'</div>'+
@@ -3111,8 +3114,9 @@ function vHome(){
 // ---- Raporlar: rapor kutuları + analiz ----
 function vReports(){
   var dc=dueCounts();
-  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['regular','🔁',200,'Düzenli kayıtlar',regPending().length?regPending().length+' bekliyor':''],['budget','🧮',120,'Bütçe',''],['insights','🧭',270,'Ön sezi',''],['statement','📄',210,'Hesap ekstresi',''],['years','📆',190,'Yıl karşılaştırması',''],['trends','📈',150,'Eğilim',''],['months','📊',160,'Aylık takip',''],
-    ['value','💎',190,'Paranın değeri',''],['market','🪙',45,'Canlı piyasa',''],['projects','🗂️',25,'Takip dosyaları',''],['goals','🎯',0,'Hedefler',''],['data','⇩',220,'Excel / yedek','']];
+  var T=[['payments','📅',30,'Yaklaşan işlemler',dc.o?dc.o+' gecikmiş':dc.u?dc.u+' yakında':''],['regular','🔁',200,'Düzenli kayıtlar',regPending().length?regPending().length+' bekliyor':''],['budget','🧮',120,'Bütçe',''],['goals','🎯',0,'Hedefler',''],
+    ['report','🧾',175,'Aylık rapor',''],['years','📆',190,'Yıl karşılaş&shy;tırması',''],['trends','📈',150,'Eğilim',''],['insights','🧭',270,'Ön sezi',''],
+    ['statement','📄',210,'Hesap ekstresi',''],['months','📊',160,'Aylık takip',''],['value','💎',190,'Paranın değeri',''],['market','🪙',45,'Canlı piyasa',''],['projects','🗂️',25,'Takip dosyaları',''],['data','⇩',220,'Excel / yedek','']];
   return'<h1>Raporlar</h1><div class="tiles">'+T.map(function(x){return'<a onclick="go(\''+x[0]+'\')">'+icon(x[1],x[2])+'<span>'+x[3]+'</span>'+(x[4]?'<small class="out">'+x[4]+'</small>':'')+'</a>'}).join('')+'</div>'+vAnalysis().replace('<h1>Analiz</h1>','<h2 style="margin:6px 0 0">Gelir & gider analizi</h2>')}
 
 // ---- Varlık (SpectAll düzeni): değer / kâr-zarar halkası, portföy seçici, para birimi, gizleme ----
@@ -3286,6 +3290,7 @@ function stat(l,v,s){return'<div class="card stat"><div class="l">'+l+'</div><di
 
 // ---- Hareketler ----------------------------------------------------------------
 // ---- Ödemeler & borçlar ------------------------------------------------------------
+var EVK={payable:'ödeme',regular:'düzenli',recurring:'düzenli (tahmin)',card:'kart ekstresi',inst:'taksit',debt:'kredi/borç',estimate:'tahmin',plan:'Excel planı'};
 function vPayments(){
   var paidBy={};S.tx.forEach(function(t){if(t.ref&&t.ref.t==='payable'&&t.ref.amt){var a=accById(t.account_id);(paidBy[t.ref.id]=paidBy[t.ref.id]||[]).push(dt(t.at).slice(0,5)+(a?' '+a.name:''))}});
   var list=ui.payShow==='all'?S.payables.slice().sort(function(a,b){return a.due_date<b.due_date?1:-1}):dueList();
@@ -3306,7 +3311,7 @@ function vPayments(){
     '<div style="text-align:right"><b class="num">'+money(d.remaining,d.currency)+'</b>'+(d.principal?'<br><small>/ '+m0(d.principal,d.currency)+'</small>':'')+'</div></div>'+(d.principal?'<div class="progress"><div style="width:'+Math.round((1-d.remaining/d.principal)*100)+'%"></div></div>':'')+
     (d.active?'<div class="row" style="margin-top:6px"><button class="sm fit primary" onclick="settleSheet(\'debt\',\''+d.id+'\')">'+(d.direction==='owe'?'✓ Ödeme yaptım':'✓ Tahsil ettim')+'</button></div>':'')+'</li>'}).join('')||'<li class="empty">Kayıtlı kredi/borç yok</li>')+'</ul>'+
   '<button style="width:100%;margin-top:10px" onclick="debtSheet()">＋ Kredi / borç / alacak ekle</button><p style="margin:10px 0 0;font-size:.85rem"><a onclick="go(\'projects\')">🗂️ Dövizli borçlar, ev / araba / şirket dosyaları → Takip dosyaları</a></p></div>'+
-  '<div class="card"><h2>📆 Önümüzdeki 90 gün beklenenler</h2><ul class="list">'+(S.forecast.events.slice(0,25).map(function(e){return'<li><div>'+h(e.title)+'<br><small>'+dt(e.day)+' · '+({payable:'ödeme',regular:'düzenli',recurring:'düzenli (tahmin)',card:'kart ekstresi',inst:'taksit',debt:'kredi/borç',estimate:'tahmin',plan:'Excel planı'}[e.kind])+'</small></div><div class="num '+(e.amount>0?'in':'out')+'">'+m0(e.amount)+'</div></li>'}).join('')||'<li class="empty">Beklenen hareket yok</li>')+'</ul></div>';
+  '<div class="card"><h2>📆 Önümüzdeki 90 gün beklenenler</h2><ul class="list">'+(S.forecast.events.slice(0,25).map(function(e){return'<li><div>'+h(e.title)+'<br><small>'+dt(e.day)+' · '+EVK[e.kind]+'</small></div><div class="num '+(e.amount>0?'in':'out')+'">'+m0(e.amount)+'</div></li>'}).join('')||'<li class="empty">Beklenen hareket yok</li>')+'</ul></div>';
 }
 
 // ---- Kart ekstresi (kesim günü girilmiş kartlarda hareketlerden) ve taksitler ---------------
@@ -3552,8 +3557,8 @@ function monAll(){
   return MT={s:S,o:o,first:first}}
 /** Ayın belli bir güne kadarki toplamı (yalnız hareketlerden). */
 function monTo(k,day){var x=monNew('tx'),z=k+'-'+pad2(day);S.tx.forEach(function(t){if(t.at.slice(0,7)!==k||t.at.slice(0,10)>z)return;var ty=txType(t);if(ty!=='tr')monAdd(x,t,ty)});return x}
-/** Bu ay dahil son n ay, eskiden yeniye: {k:'2026-11', inc, exp, …}; kaydı olmayan ayda none:true. */
-function monLast(n){var o=monAll().o,l=[],k=addMonth(S.today.slice(0,7),1-n);for(var i=0;i<n;i++,k=addMonth(k,1))l.push(Object.assign({k:k},o[k]||Object.assign(monNew('tx'),{n:0,none:true})));return l}
+/** end ayı (verilmezse bu ay) dahil son n ay, eskiden yeniye: {k:'2026-11', inc, exp, …}; kaydı olmayan ayda none:true. */
+function monLast(n,end){var o=monAll().o,l=[],k=addMonth(end||S.today.slice(0,7),1-n);for(var i=0;i<n;i++,k=addMonth(k,1))l.push(Object.assign({k:k},o[k]||Object.assign(monNew('tx'),{n:0,none:true})));return l}
 
 // ---- Yıl karşılaştırması ----
 /**
@@ -3578,9 +3583,10 @@ function yearCmp(A,B,mode,unit){
 function yearList(){var y={};Object.keys(monAll().o).forEach(function(k){y[k.slice(0,4)]=1});return Object.keys(y).sort().reverse()}
 /** Ay numaraları kısa yazıyla: Oca–Haz, Eyl */
 function monSpan(l){var o=[],s=l[0],p=l[0],nm=function(i){return AYLAR[i-1].slice(0,3)},add=function(){o.push(s===p?nm(s):p===s+1?nm(s)+', '+nm(p):nm(s)+'–'+nm(p))};if(!l.length)return'';l.slice(1).forEach(function(x){if(x===p+1){p=x;return}add();s=p=x});add();return o.join(', ')}
-/** Değişim: yön oku ve yüzde. Giderde artış, gelirde azalış uyarı rengiyle; renk tek başına anlam taşımaz. */
-function chgTxt(a,b,bad){if(!(b>0))return a>0?'<span class="cg">yeni</span>':'';var p=a/b-1,up=p>0,n=Math.abs(p*100);if(n<.5)return'<span class="cg">≈ aynı</span>';
-  return'<span class="cg '+(bad==null?'':up===(bad==='up')?'bad':'good')+'">'+(up?'▲':'▼')+' '+(p>=9?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(a/b)+' katı':'%'+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:n<10?1:0}).format(n))+'</span>'}
+/** Değişim: yön oku ve yüzde, yanında 'good' / 'bad' / ''. bad: hangi yön olumsuz ('up' gider, 'down' gelir). Renk tek başına anlam taşımaz. */
+function chgVal(a,b,bad){if(!(b>0))return a>0?['yeni','']:null;var p=a/b-1,up=p>0,n=Math.abs(p*100);if(n<.5)return['≈ aynı',''];
+  return[(up?'▲':'▼')+' '+(p>=9?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(a/b)+' katı':'%'+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:n<10?1:0}).format(n)),bad==null?'':up===(bad==='up')?'bad':'good']}
+function chgTxt(a,b,bad){var c=chgVal(a,b,bad);return c?'<span class="cg'+(c[1]?' '+c[1]:'')+'">'+c[0]+'</span>':''}
 var YK={exp:['Gider','--out','up'],inc:['Gelir','--in','down'],net:['Kalan','--brand','down']};
 function yVal(x,k){return x?k==='net'?x.inc-x.exp:x[k]:null}
 var YR=null;
@@ -3724,6 +3730,189 @@ function trendWho(P,n,dir){
     rows.map(function(x){var a=x.T.a,cs=Object.keys(x.T.cats).map(function(c){return[c,x.T.cats[c].v.reduce(function(s,v){return s+(v||0)},0)]}).sort(function(p,q){return q[1]-p[1]}).slice(0,3).filter(function(c){return c[1]>=.5});
       return'<div class="trow pr" role="button" tabindex="0" data-v="'+h(x.p.id)+'" onclick="ui.tP=this.dataset.v;ui.tM=\'cat\';ui.tC=\'\';render();window.scrollTo(0,0)"><i class="dot" style="background:var('+x.p.col+')"></i><div class="t"><b>'+h(x.p.name)+'</b><small class="num">'+(a.l.length?'ayda '+m0(a.avg)+' ':'')+(a.prev==null?'':chgTxt(a.avg,a.prev,bad))+'</small><small class="wr">En çok: '+cs.map(function(c){return h(c[0])}).join(', ')+'</small></div><div class="a num">'+m0(x.sum)+'<small class="muted">%'+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(x.sum/tot*100)+'</small></div></div>'}).join('')+
     (rows.some(function(x){return x.p.id==='_'})?'<p class="src" style="margin:8px 0 0">Ortak: kişi seçilmeden girilen ve ortak hesaplardan yapılan kayıtlar.</p>':'')+'</div>'}
+
+// ---- Aylık rapor (PDF) ----
+/**
+ * Hesapların ay başı, giren, çıkan ve ay sonu tutarları, hesabın kendi biriminde. Sonradan açılan hesap listede yoktur.
+ * Kesim günü bilinen ekstresi olan kartta bakiye, hesap listesindeki gibi ekstre tutarından başlar; kayıtlarla arasında fark varsa gap olur.
+ */
+function repAccounts(from,to){
+  var by={},st={},prev=addDays(from,-1),run=to===S.today;S.tx.forEach(function(t){(by[t.account_id]=by[t.account_id]||[]).push(t)});
+  S.payables.forEach(function(p){if(p.kind==='card_statement'&&p.account_id)(st[p.account_id]=st[p.account_id]||[]).push(p)});
+  return S.accounts.map(function(v){return v.account}).sort(function(a,b){return AK_ORDER.indexOf(a.kind)-AK_ORDER.indexOf(b.kind)}).map(function(a){
+    var oa=a.balance_anchor_at||'',l=by[a.id]||[],sl=a.kind==='credit_card'?(st[a.id]||[]).sort(function(x,y){return(x.issued_on||x.due_date)<(y.issued_on||y.due_date)?1:-1}):[],r={id:a.id,name:a.name,cur:a.currency||'TRY',inn:0,out:0,fresh:oa.slice(0,10)>from};if(oa.slice(0,10)>to)return null;
+    var at=function(day,all){var s=sl.filter(function(p){return all||(p.issued_on||p.due_date)<=day})[0],b=a.balance_anchor||0,o=oa;if(s&&s.issued_on&&(!o||s.issued_on+'T00:00'>o)){o=s.issued_on+'T00:00';b=-s.amount}return l.reduce(function(q,t){return t.at>=o&&t.at.slice(0,10)<=day?q+t.amount:q},b)};
+    r.start=r.fresh?a.balance_anchor||0:at(prev);r.end=at(to,run);l.forEach(function(t){var d=t.at.slice(0,10);if(t.at<oa||d<from||d>to)return;r.n=1;if(t.amount>0)r.inn+=t.amount;else r.out-=t.amount});
+    r.gap=Math.abs(r.start+r.inn-r.out-r.end)>=1;return r.n||(!a.archived&&(Math.abs(r.start)>=.005||Math.abs(r.end)>=.005))?r:null}).filter(Boolean)}
+/** Raporun bütün sayıları; çizimden bağımsız. Süren ayda ay da önceki ay da bugünkü güne kadar alınır. */
+function repData(m){
+  var o=monAll().o,cur=S.today.slice(0,7),run=m===cur,day=+S.today.slice(8,10),nd=daysInMonth(+m.slice(0,4),+m.slice(5,7)),pm=addMonth(m,-1),from=m+'-01',to=run?S.today:m+'-'+pad2(nd),x=o[m]||monNew('tx'),y=o[pm]||null,near2=m>=addMonth(cur,-1);
+  if(run&&x.so==='tx'&&x.si==='tx'){x=monTo(m,day);y=y&&y.so==='tx'&&y.si==='tx'?monTo(pm,day):null}
+  if(y&&y.part)y=null;
+  var R={m:m,run:run,from:from,to:to,nd:nd,x:x,y:y,xl:x.so==='xl'||x.si==='xl',prev:(run?'1–'+Math.min(day,daysInMonth(+pm.slice(0,4),+pm.slice(5,7)))+' ':'')+AYLAR[+pm.slice(5,7)-1],
+    prevD:AYLAR[+pm.slice(5,7)-1]+(run?' ayının ilk '+(day>1?day+' ':'')+'gününe':' ayına')};
+  var list=function(k,q){var a=x[k],b=y&&y[q]===x[q]?y[k]:null;return Object.keys(a).filter(function(c){return a[c]>=.5}).sort(function(i,j){return a[j]-a[i]}).map(function(c){return{c:c,v:a[c],p:b?b[c]||0:null}})};
+  R.cats=list('co','so');R.incs=list('ci','si');R.lim=near2?S.settings.category_budgets||{}:{};R.bud=near2?budgetNow(m):null;if(R.bud&&R.bud.part)R.bud=null;
+  R.gone=y&&y.so===x.so?Object.keys(y.co).filter(function(c){return y.co[c]>=.5&&!(x.co[c]>=.5)}).map(function(c){return{c:c,v:0,p:y.co[c]}}):[];
+  R.y12=monLast(12,m).map(function(k){return k.k===m?Object.assign({},k,{inc:x.inc,exp:x.exp}):k});
+  // hareketler: yalnız gelir ve gider; transferlerin sayısı ayrıca verilir
+  var all=S.tx.filter(function(t){var d=t.at.slice(0,10);return d>=from&&d<=to});R.rows=all.filter(function(t){return txType(t)!=='tr'}).sort(function(a,b){return a.at<b.at?-1:a.at>b.at?1:0});R.tr=all.length-R.rows.length;
+  var pl={},tg={},pp={};R.daily=[];for(var i=0;i<nd;i++)R.daily.push(0);
+  R.rows.forEach(function(t){var w=memKey(t),v=Math.abs(t.amount_try||0),q=pp[w]||(pp[w]={inc:0,exp:0});if(txType(t)==='in'){q.inc+=v;return}q.exp+=v;R.daily[+t.at.slice(8,10)-1]+=v;
+    var n=String(t.counterparty||t.description||'').trim(),k=n.toLocaleLowerCase('tr');if(n){var e=pl[k]||(pl[k]={n:n,v:0,c:0});e.v+=v;e.c++}(t.tags||[]).forEach(function(g){var e=tg[g]||(tg[g]={n:'#'+g,v:0,c:0});e.v+=v;e.c++})});
+  var top=function(o){return Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){return b.v-a.v})};R.places=top(pl);R.tags=top(tg);R.people=people().filter(function(q){return pp[q.id]}).map(function(q){return{n:q.name,col:q.col,inc:pp[q.id].inc,exp:pp[q.id].exp}});
+  R.big=R.rows.filter(function(t){return txType(t)==='out'}).sort(function(a,b){return a.amount_try-b.amount_try}).slice(0,10);
+  // varlık: ay sonuna en yakın günlük kayıt; süren ayda bugünkü değer
+  var hist=(S.value||{}).history||[],at=function(k){return hist.filter(function(s){return s.day.slice(0,7)===k&&+s.day.slice(8,10)>=15}).pop()||null},A=run?{day:S.today,nt:S.nw.net,gr:S.value.gross}:at(m);R.nw=A&&{a:A,b:at(pm)};
+  R.accs=repAccounts(from,to);
+  R.pays=S.payables.filter(function(p){return p.status!=='ignored'&&p.due_date.slice(0,7)===m}).concat(run?cardDue().filter(function(p){return p.due_date.slice(0,7)===m}):[]).sort(function(a,b){return a.due_date<b.due_date?-1:1});
+  R.goals=near2?S.goals||[]:[];R.debts=near2?S.debts.filter(function(d){return d.active&&d.remaining>0}):[];var end=addDays(addMonths(m+'-01',2),-1);
+  R.next=near2?S.forecast.events.filter(function(e){return e.amount<0&&e.day<=end&&e.kind!=='plan'}):[];R.nextTo=end;
+  return R}
+
+/** TTF okuyucu: harften glife, glif genişliği (1000'lik), PDF'in istediği ölçüler. */
+function rpFont(buf){
+  var d=new DataView(buf),T={},i,u;for(i=0;i<d.getUint16(4);i++){var o=12+i*16;T[[0,1,2,3].map(function(j){return String.fromCharCode(d.getUint8(o+j))}).join('')]=d.getUint32(o+8)}
+  var upm=d.getUint16(T.head+18),nh=d.getUint16(T.hhea+34),map={},c=T.cmap,s=0,q=function(p){return Math.round(d.getInt16(p)*1000/upm)};
+  for(i=0;i<d.getUint16(c+2);i++)if(d.getUint16(c+4+i*8)===3&&d.getUint16(c+6+i*8)===1)s=c+d.getUint32(c+8+i*8);
+  var n=d.getUint16(s+6),end=s+14,st=end+n+2,dl=st+n,ro=dl+n; // cmap 4. biçim
+  for(i=0;i<n;i+=2){var r=d.getUint16(ro+i);for(u=d.getUint16(st+i);u<=d.getUint16(end+i)&&u<65535;u++){var g=r?d.getUint16(ro+i+r+(u-d.getUint16(st+i))*2):u;if(r&&!g)continue;g=g+d.getInt16(dl+i)&65535;if(g)map[u]=g}}
+  return{buf:buf,map:map,w:function(g){return d.getUint16(T.hmtx+Math.min(g,nh-1)*4)*1000/upm},box:[36,38,40,42].map(function(x){return q(T.head+x)}),asc:q(T.hhea+4),des:q(T.hhea+6),cap:q(T['OS/2']+88)}}
+var RPF=null;
+/** Raporun yazı tipi yalnız rapor açılınca iner; bir kez indikten sonra çevrimdışı da çalışır. */
+function rpLoad(){return RPF?Promise.resolve():Promise.all(['yazi/Inter-400.ttf','yazi/Inter-700.ttf'].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(String(r.status));return r.arrayBuffer()})})).then(function(b){
+  return Promise.all(b.map(function(x,i){return new FontFace('eDefterRapor',x.slice(0),{weight:i?'700':'400'}).load().then(function(f){document.fonts.add(f)})})).then(function(){RPF=b.map(rpFont)})})}
+/** Yazı tipinde olmayan işaretler (emoji gibi) atılır. */
+function rpClean(s){var m=RPF[0].map;return String(s==null?'':s).normalize('NFC').replace(/[\u00a0\u2007\u202f\s]+/g,' ').split('').filter(function(c){return m[c.charCodeAt(0)]}).join('').replace(/ {2,}/g,' ').trim()}
+function rpW(s,z,b){var f=RPF[b?1:0],w=0;for(var i=0;i<s.length;i++)w+=f.w(f.map[s.charCodeAt(i)]);return w*z/1000}
+/** Sığmayan yazı kısalır; sonu dört haneyle biten hesap ve kart adlarında o dört hane kalır. */
+function rpFit(s,max,z,b){s=rpClean(s);if(rpW(s,z,b)<=max)return s;var e=/[ •]+(\d{4}(?: \*)?)$/.exec(s),t=e?'… '+e[1]:'…';if(e)s=s.slice(0,e.index);while(s&&rpW(s+t,z,b)>max)s=s.slice(0,-1);return s.trim()+t}
+var RC={ink:'#14191a',mut:'#5f6b6a',line:'#dfe5e3',soft:'#eef2f6',brand:'#0f766e',bsoft:'#e3f4f1',inc:'#1d64c8',exp:'#c62828',good:'#15803d',bad:'#c62828','':'#5f6b6a','--prev':'#8593a3','--p1':'#257de0','--p2':'#f47230','--p3':'#00b894','--p4':'#f2a600','--p5':'#ee7fac'};
+/**
+ * Çizim yüzeyi: A4, nokta (pt) biriminde, sol üstten. Komutlar hem PDF'e hem önizlemeye (SVG) aynen gider:
+ * ['t',x,y,yazı,punto,kalın,renk] · ['l',x1,y1,x2,y2,renk,kalınlık,kesik] · ['r',x,y,en,boy,renk,köşe,yalnız üst köşeler]
+ */
+function rpDoc(title){
+  var p,D={pages:[],title:title,L:40,R:555,B:792,y:0};
+  D.page=function(){p=[];D.pages.push(p);D.y=40;if(D.pages.length>1){D.text(D.L,46,D.title,{z:8.5,c:RC.mut});D.line(D.L,53,D.R,53,RC.line,.7);D.y=68}};
+  D.text=function(x,y,s,o){o=o||{};var z=o.z||9,b=!!o.b;if(o.fit){s=rpClean(s);while(z>5&&rpW(s,z,b)>o.w)z-=.5}s=o.w?rpFit(s,o.w,z,b):rpClean(s);if(!s)return 0;var w=rpW(s,z,b);p.push(['t',o.a==='r'?x-w:o.a==='c'?x-w/2:x,y,s,z,b,o.c||RC.ink]);return w};
+  D.line=function(a,b,c,d,col,w,dash){p.push(['l',a,b,c,d,col,w||.5,dash||null])};
+  D.rect=function(x,y,w,h,c,r,top){if(w>.05&&h>.05)p.push(['r',x,y,w,h,c,Math.max(0,Math.min(r||0,w/2,top?h:h/2)),!!top])};
+  D.need=function(h){if(D.y+h>D.B)D.page()};
+  /** Paragraf: genişliğe göre satırlara bölünür; parçalar [yazı, kalın]. */
+  D.para=function(parts,w,z){var x=D.L,sp=rpW(' ',z,false),lh=z*1.45;D.need(lh*2);D.y+=z;parts.forEach(function(q){rpClean(q[0]).split(' ').forEach(function(s){if(!s)return;var k=rpW(s,z,q[1]);if(x>D.L&&x+k>D.L+w){x=D.L;D.y+=lh}D.text(x,D.y,s,{z:z,b:q[1]});x+=k+sp})});D.y+=lh*.55};
+  D.head=function(t,right,h,x,w){x=x||D.L;w=w||D.R-D.L;D.need(28+(h||30));D.y+=D.y>68?19:12;D.text(x,D.y,t,{z:12,b:1,w:w*.7});if(right)D.text(x+w,D.y,right,{z:8.2,c:RC.mut,a:'r'});D.y+=9};
+  /** Başlık ve tablo. 14 satıra kadar olan tablo bölünmez, uzun tablo sonraki sayfada başlıklarıyla sürer. */
+  D.sec=function(t,right,cols,rows,o){var rh=(o&&o.rh)||16.5;D.head(t,right,13+rh*(rows.length<=14?rows.length:5)+(o&&o.note?12:0));D.table(cols,rows,o);if(o&&o.note){D.text(D.L,D.y+1,o.note,{z:7.4,c:RC.mut});D.y+=8}};
+  /** Tablo. cols: [başlık, genişlik, hiza]; hücre: yazı ya da {t,c,b,bar:[oran,renk]}. Sayfa bitince başlık yinelenir. */
+  D.table=function(cols,rows,o){o=o||{};var x0=o.x||D.L,rh=o.rh||16.5,z=o.z||8.8,W=cols.reduce(function(a,c){return a+c[1]},0),hd=function(){var x=x0;cols.forEach(function(c){D.text(c[2]==='r'?x+c[1]:x,D.y+8,c[0],{z:7.6,c:RC.mut,a:c[2],w:c[1]-6});x+=c[1]});D.y+=13;D.line(x0,D.y,x0+W,D.y,RC.line,.8)};
+    hd();rows.forEach(function(r,i){if(D.y+rh*(i&&i===rows.length-2?2:1)>D.B){D.page();hd()}var x=x0;cols.forEach(function(c,j){var q=r[j];if(q&&typeof q==='object'){if(q.bar){D.rect(x+8,D.y+rh/2-2.5,c[1]-44,5,RC.soft,2.5);D.rect(x+8,D.y+rh/2-2.5,Math.max(1.5,(c[1]-44)*q.bar[0]),5,q.bar[1],2.5)}}else q={t:q};
+        D.text(c[2]==='r'?x+c[1]:x+(q.dot?11:0),D.y+rh/2+3,q.t,{z:z,b:q.b,c:q.c,a:c[2],fit:c[2]==='r',w:q.bar?33:c[1]-6-(q.dot?11:0)});if(q.dot)D.rect(x,D.y+rh/2-3.5,7,7,q.dot,2);x+=c[1]});D.y+=rh;if(i<rows.length-1)D.line(x0,D.y,x0+W,D.y,'#edf1ef',.5)});D.y+=o.gap==null?8:o.gap};
+  /** Çubuk grafik. sets: [{v,c}], lab: alt yazılar, hi: vurgulu sıra. */
+  D.bars=function(h,lab,sets,hi,x0,w){
+    D.need(h+4);x0=x0||D.L;w=w||D.R-D.L;var mx=Math.max.apply(null,[1].concat.apply([1],sets.map(function(s){return s.v}))),st=Math.pow(10,Math.floor(Math.log(mx/3)/Math.LN10)),k=[1,2,2.5,5,10].filter(function(f){return st*f*4>=mx})[0]*st,n=Math.ceil(mx/k-1e-9),tk=[];for(var i=0;i<=n;i++)tk.push({value:i*k});
+    var ax=30,ph=h-16,y0=D.y+6+ph-6,sc=(ph-6)/(n*k),bw=(w-ax)/lab.length,g=sets.length>1?1.4:0,cw=Math.min(sets.length>1?11:15,(bw*.74-g*(sets.length-1))/sets.length);
+    if(hi>=0)D.rect(x0+ax+bw*hi,D.y+2,bw,y0-D.y+14,RC.bsoft,4);
+    tk.forEach(function(t){var y=y0-t.value*sc;D.line(x0+ax,y,x0+w,y,RC.line,t.value?.4:.8);D.text(x0+ax-5,y+2.6,axNum(t.value,0,tk),{z:7.2,c:RC.mut,a:'r'})});
+    lab.forEach(function(l,i){var cx=x0+ax+bw*(i+.5),tw=cw*sets.length+g*(sets.length-1);sets.forEach(function(s,j){var v=s.v[i];if(v>0)D.rect(cx-tw/2+j*(cw+g),y0-Math.max(.8,v*sc),cw,Math.max(.8,v*sc),s.c,2,true)});if(l)D.text(cx,y0+10,l,{z:7.4,a:'c',b:i===hi,c:i===hi?RC.ink:RC.mut})});D.y=y0+20};
+  D.page();return D}
+/** Raporun sayfaları. opt.nw: varlık ve hesaplar, opt.all: bütün hareketler. */
+function rpBuild(R,opt){
+  var ad=monthLabel(R.m),D=rpDoc('eDefter · '+ad+' raporu'),L=D.L,W=D.R-L,x=R.x,y=R.y,mem=(S.members||[]).map(function(m){return String(m.name).split(' ')[0]}).join(' & '),pc=function(v){return v>0&&v<.5?'<%1':(v<=-.5?'-%':'%')+new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(Math.abs(v))},dk=function(d){return d.slice(8,10)+'.'+d.slice(5,7)},cg=function(a,b,bad){var c=b==null?null:chgVal(a,b,bad);return c?{t:c[0],c:RC[c[1]],b:!!c[1]}:''};
+  // başlık
+  D.rect(L,38,28,28,RC.brand,8);D.text(L+14,57.5,'₺',{z:16,b:1,c:'#ffffff',a:'c'});D.text(L+37,50,'eDefter',{z:12,b:1});D.text(L+37,62,'Aylık rapor',{z:8.8,c:RC.mut});D.text(D.R,50,mem||'Hane bütçesi',{z:10,b:1,a:'r',w:260});D.text(D.R,62,'Hazırlanma '+dt(S.today),{z:8.5,c:RC.mut,a:'r'});
+  D.text(L,100,ad,{z:25,b:1});D.text(L,115,(+R.from.slice(8,10))+'–'+(+R.to.slice(8,10))+' '+ad+(R.run?' · ay sürüyor, tutarlar bugüne kadar':''),{z:9.2,c:RC.mut});D.y=128;
+  // özet kutuları
+  var tw=(W-24)/4,net=x.inc-x.exp,pn=y?y.inc-y.exp:null;[['Gelir',m0(x.inc),y&&m0(y.inc),y&&chgVal(x.inc,y.inc,'down')],['Gider',m0(x.exp),y&&m0(y.exp),y&&chgVal(x.exp,y.exp,'up')],['Kalan',m0(net),y&&m0(pn),y?[(net>=pn?'▲ +':'▼ ')+m0(net-pn),net>=pn?'good':'bad']:null],['Gelirden kalan',x.inc>0?pc(net/x.inc*100):'—',y&&(y.inc>0?pc(pn/y.inc*100):'—'),null]].forEach(function(t,i){var X=L+i*(tw+8);
+    D.rect(X,D.y,tw,62,RC.soft,8);D.text(X+10,D.y+15,t[0],{z:8.4,c:RC.mut});D.text(X+10,D.y+32,t[1],{z:14.5,b:1,w:tw-18,fit:1,c:i===2&&net<0?RC.exp:RC.ink});if(t[2])D.text(X+10,D.y+44,R.prev+': '+t[2],{z:7.6,c:RC.mut,w:tw-18,fit:1});if(t[3])D.text(X+10,D.y+55,t[3][0],{z:8,b:1,w:tw-18,fit:1,c:RC[t[3][1]]})});D.y+=72;
+  if(y&&y.exp>0){var dx=x.exp-y.exp,sg=dx>0?1:-1,mv=R.cats.concat(R.gone).filter(function(c){return c.p!=null&&(c.v-c.p)*sg>Math.abs(dx)*.05}).sort(function(a,b){return((b.v-b.p)-(a.v-a.p))*sg}).slice(0,2);
+    D.para(Math.abs(dx/y.exp)<.005?[['Gider '+R.prevD+' göre aynı düzeyde.',0]]:[['Gider '+R.prevD+' göre',0],[m0(Math.abs(dx)),1],[dx>0?'fazla.':'az.',0]].concat(mv.length?[['En çok '+(dx>0?'artan:':'azalan:'),0]].concat(mv.reduce(function(a,c,i){return a.concat(i?[['ve',0]]:[],[[c.c+(i===mv.length-1?'.':''),1]])},[])):[]),W,9.6)}
+  if(R.bud)D.para([['Aylık bütçe '+m0(R.bud.tot)+', harcanan '+m0(R.bud.spent)+' ('+pc(R.bud.spent/R.bud.tot*100)+').',0]].concat(R.bud.spent>R.bud.tot?[['▲ Bütçe '+m0(R.bud.spent-R.bud.tot)+' aşıldı.',1]]:[]),W,9.6);
+  if(R.xl)D.para([['Bu ayın '+(x.so==='xl'&&x.si==='xl'?'tutarları':x.so==='xl'?'giderleri':'gelirleri')+' Aylık takip özetinden alındı; gün, yer ve kişi ayrımı yalnız hareketlerden yapılır.',0]],W,8.4);
+  // son 12 ay
+  var y12=R.y12.slice(R.y12.findIndex(function(k){return!k.none}));if(y12.length>1){D.head('Son '+y12.length+' ay','',150);var ly=D.y-9,lx=D.R;[['Gider',RC.exp],['Gelir',RC.inc]].forEach(function(l){var w=rpW(l[0],8.2,false);D.text(lx-w,ly,l[0],{z:8.2,c:RC.mut});D.rect(lx-w-11,ly-6.5,7,7,l[1],2);lx-=w+22});
+    D.bars(140,y12.map(function(k,i){var a=AYLAR[+k.k.slice(5,7)-1].slice(0,3);return i===0||k.k.slice(5)==='01'?a+" '"+k.k.slice(2,4):a}),[{v:y12.map(function(k){return k.inc}),c:RC.inc},{v:y12.map(function(k){return k.exp}),c:RC.exp}],y12.length-1)}
+  // giderler
+  var lim=R.cats.some(function(c){return R.lim[c.c]}),row=function(c){var l=R.lim[c.c],r=[c.c,{t:m0(c.v),b:1},{t:pc(c.v/x.exp*100),bar:[c.v/R.cats[0].v,RC.exp]},c.p==null?'—':m0(c.p),cg(c.v,c.p,'up')];if(lim)r.push(l?{t:c.v>l?m0(l)+' ▲':m0(l),c:c.v>l?RC.exp:RC.ink,b:c.v>l}:'');return r},rest=R.cats.slice(16);
+  if(R.cats.length){D.sec('Giderler',R.cats.length+' kategori · '+m0(x.exp),[['Kategori',lim?150:175,'l'],['Tutar',74,'r'],['Pay',lim?98:112,'r'],[R.prev,lim?72:84,'r'],['Değişim',lim?56:70,'r']].concat(lim?[['Limit',65,'r']]:[]),R.cats.slice(0,16).map(row).concat(rest.length?[row({c:'Diğer '+rest.length+' kategori',v:rest.reduce(function(a,c){return a+c.v},0),p:rest[0].p==null?null:rest.reduce(function(a,c){return a+c.p},0)})]:[]),{note:R.cats.some(function(c){return R.lim[c.c]&&c.v>R.lim[c.c]})?'▲ işareti kategori limitinin aşıldığını gösterir.':''})}
+  // yan yana iki küçük tablo
+  var two=function(a,b){a=a&&a.rows.length?a:null;b=b&&b.rows.length?b:null;if(!a&&!b)return;var hh=function(q){return q?50+q.rows.length*16.5:0};D.need(Math.max(hh(a),hh(b)));var y0=D.y,ym=y0;[a,b].forEach(function(q,i){if(!q)return;D.y=y0;var X=a&&b?L+i*(W/2+10):L,w=a&&b?W/2-10:W,k=w/q.cols.reduce(function(s,c){return s+c[1]},0);D.head(q.t,q.r||'',0,X,w);D.table(q.cols.map(function(c){return[c[0],c[1]*k,c[2]]}),q.rows,{x:X});ym=Math.max(ym,D.y)});D.y=ym};
+  var inS=R.incs.length>8?R.incs.slice(0,7).concat([{c:'Diğer',v:R.incs.slice(7).reduce(function(a,c){return a+c.v},0),p:R.incs[7].p==null?null:R.incs.slice(7).reduce(function(a,c){return a+c.p},0)}]):R.incs;
+  two({t:'Gelir kaynakları',cols:[['Kaynak',110,'l'],['Tutar',70,'r'],[R.prev,65,'r']],rows:inS.map(function(c){return[c.c,{t:m0(c.v),b:1},c.p==null?'—':m0(c.p)]})},R.people.length>1&&{t:'Kişiler',cols:[['',95,'l'],['Gider',75,'r'],['Gelir',75,'r']],rows:R.people.map(function(q){return[{t:q.n,dot:RC[q.col]},{t:q.exp>=.5?m0(q.exp):'—',b:1},q.inc>=.5?m0(q.inc):'—']})});
+  if(R.big.length){
+    var spent=R.daily.reduce(function(a,v){return a+v},0),nz=R.run?+R.to.slice(8,10):R.nd;D.head('Gün gün gider','günde ortalama '+m0(spent/nz),110);D.bars(98,R.daily.map(function(_,i){return i===0||(i+1)%5===0?String(i+1):''}),[{v:R.daily,c:RC.exp}],-1);
+    D.sec('En büyük giderler','',[['Tarih',42,'l'],['Nerede',153,'l'],['Kategori',115,'l'],['Hesap',135,'l'],['Tutar',70,'r']],R.big.map(function(t){var a=accById(t.account_id);return[dk(t.at),t.counterparty||t.description||t.category,{t:catTxt(t),c:RC.mut},{t:a?a.name:'',c:RC.mut},{t:m0(Math.abs(t.amount_try)),b:1}]}));
+    var sm=function(l){return l.slice(0,8).map(function(q){return[q.n,{t:String(q.c),c:RC.mut},{t:m0(q.v),b:1}]})},cl=[['',125,'l'],['Kayıt',40,'r'],['Toplam',80,'r']];two({t:'Sık harcama yapılan yerler',cols:cl,rows:sm(R.places.filter(function(q){return q.c>1}))},{t:'Etiketler',cols:cl,rows:sm(R.tags)})}
+  // varlık ve hesaplar
+  if(opt.nw){
+    if(R.nw){var A=R.nw.a,B=R.nw.b,df=function(a,b){return a==null||b==null?null:[(a>=b?'▲ +':'▼ ')+m0(a-b),a>=b?'good':'bad']},bx=[['Toplam varlık',A.gr,B&&B.gr],['Net varlık (borçlar düşülmüş)',A.nt,B&&B.nt]].filter(function(q){return q[1]!=null});
+      D.head(R.run?'Bugünkü varlık':'Ay sonu varlık',dt(A.day)+(B?' · önceki kayıt '+dt(B.day):''),70);bx.forEach(function(q,i){var X=L+i*(W/2+4),w=W/2-4,d=df(q[1],q[2]);D.rect(X,D.y,w,46,RC.soft,8);D.text(X+10,D.y+14,q[0],{z:8.4,c:RC.mut});D.text(X+10,D.y+33,m0(q[1]),{z:15,b:1,w:w*.58,fit:1});if(d)D.text(X+w-10,D.y+33,d[0],{z:9,b:1,a:'r',w:w*.34,fit:1,c:RC[d[1]]})});D.y+=58}
+    if(R.accs.length){D.sec('Hesaplar',R.run?'bugüne kadar':'',[['Hesap',203,'l'],['Ay başı',78,'r'],['Giren',78,'r'],['Çıkan',78,'r'],[R.run?'Bugün':'Ay sonu',78,'r']],R.accs.map(function(a){var f=function(v){return gFmt(v,a.cur)};return[a.name+(a.gap?' *':''),a.fresh?'—':f(a.start),a.inn>=.005?f(a.inn):'',a.out>=.005?f(a.out):'',{t:f(a.end),b:1,c:a.end<-.005?RC.exp:RC.ink}]}),{note:[R.accs.some(function(a){return a.fresh})?'— : hesap ay içinde açıldı; açılış bakiyesi '+(R.run?'bugünkü':'ay sonu')+' tutara dahildir.':'',R.accs.some(function(a){return a.gap})?'* : kart ekstresindeki tutar esas alındı; kayıtlı hareketlerin toplamı bundan farklı.':''].filter(Boolean).join('  ')})}
+    if(R.pays.length){D.sec('Bu ayın ödemeleri','',[['Son gün',52,'l'],['Ödeme',243,'l'],['Durum',120,'l'],['Tutar',100,'r']],R.pays.map(function(q){var ok=q.status==='paid',late=!ok&&q.status!=='closed'&&q.due_date<S.today;return[dk(q.due_date),q.title,{t:ok?'✓ ödendi':late?(q.status==='partial'?'kısmi ödendi, ':'')+'gecikti':STATUS[q.status]||q.status,c:ok?RC.good:late?RC.exp:RC.mut},{t:gFmt(q.amount,q.currency||'TRY'),b:1}]}))}
+    if(R.debts.length)D.sec('Krediler, borçlar, alacaklar',R.run?'':'bugün itibarıyla',[['',165,'l'],['Tür',55,'l'],['Aylık ödeme',85,'r'],['Ödenen',110,'r'],['Kalan',100,'r']],R.debts.map(function(d){var c=d.currency||'TRY',q=d.principal>0?Math.max(0,Math.min(1,1-d.remaining/d.principal)):null;return[d.name,{t:d.direction==='owe'?'borç':'alacak',c:RC.mut},d.monthly_payment?gFmt(d.monthly_payment,c):'—',q==null?'—':{t:pc(q*100),bar:[q,RC.brand]},{t:gFmt(d.remaining,c),b:1}]}));
+    if(R.goals.length){D.sec('Hedefler',R.run?'':'bugün itibarıyla',[['Hedef',165,'l'],['Birikmiş',85,'r'],['Hedef tutar',85,'r'],['İlerleme',100,'r'],['Aylık tempo',80,'r']],R.goals.map(function(g){var P=g.progress||{},c=g.currency||'USD',T=goalPace(g);return[g.name,{t:P.current==null?'—':gFmt(P.current,c),b:1},gFmt(g.target,c),{t:pc(P.pct||0),bar:[Math.max(0,Math.min(1,(P.pct||0)/100)),RC.brand]},T.mon==null?'—':gFmt(T.mon,c)]}))}
+    if(R.next.length){var nx=R.next.slice(0,14),ns=R.next.reduce(function(a,e){return a-e.amount},0);D.sec('Önümüzdeki ödemeler',dt(R.nextTo)+' tarihine kadar · '+m0(ns),[['Gün',52,'l'],['Ödeme',243,'l'],['Tür',120,'l'],['Tutar',100,'r']],nx.map(function(e){return[dk(e.day),e.title,{t:EVK[e.kind]||'',c:RC.mut},{t:m0(-e.amount),b:1}]}),{note:R.next.length>14?'ve '+(R.next.length-14)+' ödeme daha':''})}}
+  // bütün hareketler
+  if(opt.all&&R.rows.length){D.sec('Bütün hareketler',R.rows.length+' kayıt'+(R.tr?' · '+R.tr+' transfer satırı listelenmedi':''),[['Tarih',38,'l'],['Açıklama',147,'l'],['Kategori',105,'l'],['Kişi',50,'l'],['Hesap',110,'l'],['Tutar',65,'r']],R.rows.map(function(t){var a=accById(t.account_id),i=txType(t)==='in',w=memKey(t);return[dk(t.at),t.counterparty||t.description||'—',{t:catTxt(t),c:RC.mut},{t:w==='_'?'':memberName(w).split(' ')[0],c:RC.mut},{t:a?a.name:'',c:RC.mut},{t:(i?'+':'')+m0(i?t.amount_try:-t.amount_try),b:i,c:i?RC.inc:RC.ink}]}),{z:8,rh:14.5})}
+  if(!R.cats.length&&!R.incs.length)D.para([['Bu ayda gelir ya da gider kaydı yok.',0]],W,10);
+  // sayfa altları
+  var n=D.pages.length;D.pages.forEach(function(q,i){[['eDefter',L,'l'],['Sayfa '+(i+1)+' / '+n,D.R,'r']].forEach(function(f){var s=f[0],w=rpW(s,7.8,false);q.push(['t',f[2]==='r'?f[1]-w:f[1],818,s,7.8,false,RC.mut])})});
+  return D}
+/** Köşeleri yuvarlak dikdörtgenin yolu: [komut, sayılar…]; y aşağı doğru. */
+function rpPath(x,y,w,h,r,top){var k=r*.4477,b=top?0:r,q=top?0:k,X=x+w,Y=y+h;return[['M',x,Y-b],['L',x,y+r],['C',x,y+k,x+k,y,x+r,y],['L',X-r,y],['C',X-k,y,X,y+k,X,y+r],['L',X,Y-b]].concat(b?[['C',X,Y-q,X-q,Y,X-b,Y],['L',x+b,Y],['C',x+q,Y,x,Y-q,x,Y-b]]:[])}
+function rpSvg(p,i,n){var f=function(v){return Math.round(v*100)/100};
+  return'<div class="rpg" role="button" tabindex="0" aria-label="Rapor, sayfa '+(i+1)+' / '+n+'; büyüt ya da küçült" onclick="rpZoom(this,event)"><svg viewBox="0 0 595 842" aria-hidden="true">'+p.map(function(c){
+    if(c[0]==='t')return'<text x="'+f(c[1])+'" y="'+f(c[2])+'" font-size="'+c[4]+'"'+(c[5]?' font-weight="700"':'')+' fill="'+c[6]+'">'+h(c[3])+'</text>';
+    if(c[0]==='l')return'<line x1="'+f(c[1])+'" y1="'+f(c[2])+'" x2="'+f(c[3])+'" y2="'+f(c[4])+'" stroke="'+c[5]+'" stroke-width="'+c[6]+'"'+(c[7]?' stroke-dasharray="'+c[7].join(' ')+'"':'')+'/>';
+    return'<path fill="'+c[5]+'" d="'+rpPath(c[1],c[2],c[3],c[4],c[6],c[7]).map(function(q){return q[0]+q.slice(1).map(f).join(' ')}).join('')+'Z"/>'}).join('')+'</svg></div>'}
+/** Çizim komutlarından PDF dosyası: gömülü yazı tipiyle seçilebilir ve aranabilir metin, sıkıştırılmış sayfalar. Kütüphane gerekmez. */
+function rpPdf(D){
+  var E=new TextEncoder(),N=function(v){return String(Math.round(v*100)/100)},C=function(c){var v=parseInt(c.slice(1),16);return[v>>16,v>>8&255,v&255].map(function(x){return Math.round(x/255*1000)/1000}).join(' ')},H=function(v){return('000'+v.toString(16).toUpperCase()).slice(-4)},U=function(s){return'<FEFF'+s.split('').map(function(c){return H(c.charCodeAt(0))}).join('')+'>'},used=[{},{}],
+    pack=function(b){return typeof CompressionStream==='undefined'?Promise.resolve([b,'']):new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer().then(function(z){return[new Uint8Array(z),'/Filter/FlateDecode']})},
+    PG=D.pages.map(function(p){return p.map(function(c){var y=function(v){return N(842-v)};
+      if(c[0]==='t'){var f=c[5]?1:0,s='',m=RPF[f].map;for(var i=0;i<c[3].length;i++){var u=c[3].charCodeAt(i);used[f][m[u]]=u;s+=H(m[u])}return'BT '+C(c[6])+' rg /F'+(f+1)+' '+c[4]+' Tf '+N(c[1])+' '+y(c[2])+' Td <'+s+'> Tj ET'}
+      if(c[0]==='l')return C(c[5])+' RG '+c[6]+' w ['+(c[7]?c[7].join(' '):'')+'] 0 d '+N(c[1])+' '+y(c[2])+' m '+N(c[3])+' '+y(c[4])+' l S';
+      return C(c[5])+' rg '+rpPath(c[1],c[2],c[3],c[4],c[6],c[7]).map(function(q){var o=[];for(var i=1;i<q.length;i+=2)o.push(N(q[i]),y(q[i+1]));return o.join(' ')+' '+{M:'m',L:'l',C:'c'}[q[0]]}).join(' ')+' h f'}).join('\n')}),n=PG.length,O=[],now=new Date(),p2=pad2,
+    st=function(i,b,x){return pack(b).then(function(z){O[i]=['<<'+(x||'')+z[1]+'/Length '+z[0].length+'>>\nstream\n',z[0],'\nendstream']})},jobs=[];
+  O[1]=['<</Type/Catalog/Pages 2 0 R/Lang(tr-TR)/ViewerPreferences<</DisplayDocTitle true>>>>'];O[2]=['<</Type/Pages/Count '+n+'/Kids['+PG.map(function(_,i){return(14+i*2)+' 0 R'}).join(' ')+']>>'];
+  O[3]=['<</Title'+U(D.title)+'/Creator(eDefter)/Producer(eDefter)/CreationDate(D:'+now.getUTCFullYear()+p2(now.getUTCMonth()+1)+p2(now.getUTCDate())+p2(now.getUTCHours())+p2(now.getUTCMinutes())+p2(now.getUTCSeconds())+'Z)>>'];
+  RPF.forEach(function(F,k){var b=4+k*5,nm=['EDFTRA+Inter-Regular','EDFTRB+Inter-SemiBold'][k],g=Object.keys(used[k]).map(Number).sort(function(a,b){return a-b}),bf='';
+    for(var i=0;i<g.length;i+=100){var s=g.slice(i,i+100);bf+=s.length+' beginbfchar\n'+s.map(function(x){return'<'+H(x)+'> <'+H(used[k][x])+'>'}).join('\n')+'\nendbfchar\n'}
+    O[b]=['<</Type/Font/Subtype/Type0/BaseFont/'+nm+'/Encoding/Identity-H/DescendantFonts['+(b+1)+' 0 R]/ToUnicode '+(b+4)+' 0 R>>'];
+    O[b+1]=['<</Type/Font/Subtype/CIDFontType2/BaseFont/'+nm+'/CIDSystemInfo<</Registry(Adobe)/Ordering(Identity)/Supplement 0>>/FontDescriptor '+(b+2)+' 0 R/CIDToGIDMap/Identity/DW 1000/W['+g.map(function(x){return x+'['+N(F.w(x))+']'}).join('')+']>>'];
+    O[b+2]=['<</Type/FontDescriptor/FontName/'+nm+'/Flags 4/FontBBox['+F.box.join(' ')+']/ItalicAngle 0/Ascent '+F.asc+'/Descent '+F.des+'/CapHeight '+F.cap+'/StemV '+(k?130:85)+'/FontFile2 '+(b+3)+' 0 R>>'];
+    jobs.push(st(b+3,new Uint8Array(F.buf),'/Length1 '+F.buf.byteLength),st(b+4,E.encode('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo <</Registry(Adobe)/Ordering(UCS)/Supplement 0>> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n'+bf+'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend')))});
+  PG.forEach(function(s,i){O[14+i*2]=['<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 4 0 R/F2 9 0 R>>>>/Contents '+(15+i*2)+' 0 R>>'];jobs.push(st(15+i*2,E.encode(s)))});
+  return Promise.all(jobs).then(function(){
+    var out=[],len=0,off=[],add=function(x){var b=typeof x==='string'?E.encode(x):x;out.push(b);len+=b.length};add(new Uint8Array([37,80,68,70,45,49,46,55,10,37,226,227,207,211,10]));
+    for(var i=1;i<O.length;i++){off[i]=len;add(i+' 0 obj\n');O[i].forEach(add);add('\nendobj\n')}
+    var x=len;add('xref\n0 '+O.length+'\n0000000000 65535 f \n'+off.slice(1).map(function(v){return('000000000'+v).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<</Size '+O.length+'/Root 1 0 R/Info 3 0 R>>\nstartxref\n'+x+'\n%%EOF\n');
+    return new Blob(out,{type:'application/pdf'})})}
+
+var RPT={m:'',nw:true,all:false,key:null,file:null,html:'',err:''};
+try{var rpO=JSON.parse(localStorage.getItem('edefter_rapor')||'{}');RPT.nw=rpO.nw!==false;RPT.all=!!rpO.all}catch(e){}
+function rpGo(m){RPT.m=m;go('report')}
+function rpSet(k){RPT[k]=!RPT[k];try{localStorage.setItem('edefter_rapor',JSON.stringify({nw:RPT.nw,all:RPT.all}))}catch(e){}render()}
+function rpFirst(){var k=Object.keys(monAll().o).sort();return k[0]||S.today.slice(0,7)}
+function vReport(){
+  var cur=S.today.slice(0,7),f=rpFirst();if(!RPT.m||RPT.m>cur||RPT.m<f)RPT.m=+S.today.slice(8,10)>=25||f===cur?cur:addMonth(cur,-1);
+  var m=RPT.m,same=RPT.key&&RPT.key.m===m&&RPT.key.nw===RPT.nw&&RPT.key.all===RPT.all;window.after=same&&RPT.key.s===S?null:rpMake;
+  var tg=function(k,l){return'<button class="pill'+(RPT[k]?' on':'')+'" aria-pressed="'+!!RPT[k]+'" onclick="rpSet(\''+k+'\')">'+(RPT[k]?'✓ ':'＋ ')+l+'</button>'};
+  return'<div class="rpp"><h1>🧾 Aylık rapor</h1><div class="mnav" style="margin:8px 0 10px"><button aria-label="Önceki ay" '+(m<=f?'disabled style="opacity:.35"':'onclick="RPT.m=addMonth(RPT.m,-1);render()"')+'>‹</button><b>'+monthLabel(m)+'</b><button aria-label="Sonraki ay" '+(m>=cur?'disabled style="opacity:.35"':'onclick="RPT.m=addMonth(RPT.m,1);render()"')+'>›</button></div>'+
+    '<div class="rpo">'+tg('nw','Varlık ve hesaplar')+tg('all','Bütün hareketler')+'</div><div id="rpBox">'+(same?rpView():'<div class="card empty">Rapor hazırlanıyor…</div>')+'</div></div>'}
+function rpView(){
+  if(RPT.err)return'<div class="card empty">'+h(RPT.err)+'<br><button class="sm" style="margin-top:10px" onclick="RPT.key=null;render()">Yeniden dene</button></div>';
+  var sh=false;try{sh=!!(RPT.file&&navigator.canShare&&navigator.canShare({files:[RPT.file]}))}catch(e){}
+  return'<div class="rpa'+(sh?'':' one')+'"><button'+(sh?'':' class="primary"')+' onclick="rpSave()">⇩ PDF indir</button>'+(sh?'<button class="primary" onclick="rpShare()">Paylaş</button>':'')+'</div><p class="src rph">Yakından bakmak için sayfaya dokunun.</p>'+RPT.html+'<p class="src">'+RPT.n+' sayfa, A4. Rapor bu cihazda hazırlanır, hiçbir yere gönderilmez.</p>'}
+/** Telefonda sayfaya dokununca büyür, dokunulan yer ekranda kalır; yeniden dokununca küçülür. */
+function rpZoom(e,ev){var b=e.getBoundingClientRect(),x=ev.clientX?(ev.clientX-b.left+e.scrollLeft)/e.scrollWidth:0,y=ev.clientY?(ev.clientY-b.top)/b.height:0;e.classList.toggle('big');var n=e.getBoundingClientRect();e.scrollLeft=x*e.scrollWidth-b.width/2;if(y)window.scrollBy(0,n.top+y*n.height-ev.clientY)}
+/** Önizlemeyi ve PDF dosyasını hazırlar; bu arada ay ya da seçim değiştiyse sonucu atar. */
+function rpMake(){
+  var k={s:S,m:RPT.m,nw:RPT.nw,all:RPT.all},run=rpMake.k=k,put=function(){RPT.key=k;var b=document.getElementById('rpBox');if(view==='report'&&b)b.innerHTML=rpView()};
+  return rpLoad().then(function(){if(rpMake.k!==run)return;var D=rpBuild(repData(k.m),k);return rpPdf(D).then(function(b){if(rpMake.k!==run)return;RPT.err='';RPT.n=D.pages.length;RPT.html=D.pages.map(function(p,i){return rpSvg(p,i,D.pages.length)}).join('');RPT.file=new File([b],'eDefter-'+k.m+'.pdf',{type:'application/pdf'});put()})},function(){if(rpMake.k!==run)return;RPT.err='Raporun yazı tipi indirilemedi. İnternet bağlantınızı denetleyip yeniden deneyin.';put()})
+    .catch(function(e){if(rpMake.k!==run)return;RPT.err='Rapor hazırlanamadı: '+(e.message||e);put()})}
+function rpSave(){if(RPT.file)saveFile(RPT.file.name,RPT.file,'application/pdf').catch(function(e){toast(e.message||String(e),true)})}
+function rpShare(){if(RPT.file)navigator.share({files:[RPT.file],title:'eDefter '+monthLabel(RPT.key.m)+' raporu'}).catch(function(e){if(e&&e.name!=='AbortError')toast('Paylaşılamadı; PDF indir düğmesini kullanın',true)})}
 
 // ---- Hedefler & Planlar -------------------------------------------------------
 var GL_TPL=[['🛟','Acil durum parası'],['🏖️','Tatil'],['🚗','Araba'],['🏠','Ev'],['🥇','Altın birikimi'],['🎓','Eğitim'],['🔧','Tadilat']];
@@ -4565,7 +4754,8 @@ function vHow(){
     ['Defter ve Analiz','Defter\'de ayın gideri, geliri, bütçesi ve kayıtlar gün gün (liste ya da takvim) görünür. "Süz" ile tarih aralığı, tutar, kategori, etiket, hesap ve kişiye göre arayın; toplamlar süzülen kayıtlardan hesaplanır. Analiz\'de gider/gelir grafiği, kategori sıralaması, bütçe ve nakit tahmini vardır.'],
     ['Varlık ve canlı piyasa','Varlık sekmesi SpectAll gibi elinizdeki TL, döviz ve altının (gram, çeyrek, yarım, tam, ata, bilezik, gümüş) değerini, dağılımını ve alış maliyetine göre kâr/zararını canlı fiyatlarla gösterir. Portföy okları kişiye göre süzer, göz düğmesi tutarları gizler. Altın alırken "Aldım" ile ödediğiniz TL maliyete eklenir; bozdurunca maliyet ortalamaya göre düşer.'],
     ['Takip dosyaları','Ev, araba, şirket ya da yatırım için bir dosya açın: borcun para birimi, tutarı ve borç günü kuru; döviz alışları (tarih, tutar, kur), ödemeler, masraflar ve notlar. Ortalama alış kuru, kur farkı zararı, kalan borç, ödeme takvimi ve bitiş tarihi grafiklerle gösterilir. Kayıtta hesap seçerseniz para o hesaptan da düşer; İşlemler\'deki bir hareketi de dosyaya bağlayabilirsiniz.'],
-    ['Raporlar','Raporlar sekmesinde: yaklaşan işlemler (süresi geçenler, bu ay, gelecek ay), Ön sezi, hesap ekstresi, aylık takip, paranın değeri, hedefler ve gelir-gider analizi.'],
+    ['Hedefler','Raporlar → Hedefler\'de ev, araba, emeklilik gibi bir hedef ekleyin: tutar, para birimi, tarih ve hangi hesapların sayılacağı. eDefter ne kadar biriktiğini, bu tempoyla ne zaman tamamlanacağını ve tarihe yetişmek için ayda ne kadar gerektiğini gösterir.'],
+    ['Raporlar','Aylık rapor, ayın özetini PDF olarak hazırlar; indirebilir ya da paylaşabilirsiniz. Yıl karşılaştırması iki yılı aynı aylarla yan yana koyar; TL yanında dolar ve gram altın olarak da gösterir. Eğilim, kategorilerin ve kişilerin aylara göre seyridir. Aynı sekmede hesap ekstresi, aylık takip, paranın değeri, Ön sezi ve gelir-gider analizi de vardır.'],
     ['Veri & yedek','Excel\'den şablonla toplu kayıt alın: önce kartlar, sonra hareketler. Her aktarım önizlenir, onaylamadan hiçbir şey eklenmez. Haftada bir yedek indirin.']];
   return'<h1>💡 Nasıl çalışır?</h1><p class="muted" style="margin:0 0 12px">eDefter, ÖzERP\'deki gibi kart → hareket → rapor mantığıyla çalışır.</p>'+
   '<div class="card"><div class="flow">'+steps.map(function(x,i){return(i?'<div class="arrow"></div>':'')+'<div class="step"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><p>'+x[1]+'</p></div></div>'}).join('')+'</div></div>'+
