@@ -12,9 +12,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="eDefter">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="yazi/inter-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="yazi/inter-latin-ext.woff2" crossorigin>
 <style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(yazi/inter-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-304,U+308,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(yazi/inter-latin-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-2BA,U+2BD-2C5,U+2C7-2CC,U+2D8-2D9,U+2DD-2FF,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20BF,U+2113}
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(yazi/space-grotesk-latin.woff2) format("woff2");unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:"Space Grotesk";font-weight:300 700;font-display:swap;src:url(yazi/space-grotesk-latin-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-24F,U+20A0-20AB,U+20AD-20BF}
 :root{/* Düzen: tek sütun mobil uygulama, alt menü + hızlı ekleme düğmesi */
 --bg:#edf1f6;--surface:#fff;--surface-2:#eef2f6;--text:#14191a;--muted:#5f6b6a;--border:#dfe5e3;--brand:#0f766e;--brand-soft:#d5f3ee;
 --danger:#c2410c;--danger-soft:#ffedd5;--warning:#a16207;--warning-soft:#fef9c3;--success:#15803d;--success-soft:#dcfce7;--info:#1d4ed8;--info-soft:#dbeafe;
@@ -84,6 +88,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);paddi
 .step p{margin:2px 0 0;font-size:.86rem;color:var(--muted)}.arrow{margin-left:16px;height:14px;border-left:2px dashed var(--border)}
 .demo{background:var(--info-soft);color:var(--info);font-size:.82rem;padding:8px 12px;border-radius:10px;margin-bottom:12px}
 button.armed{background:var(--danger);color:var(--on-brand);border-color:transparent}
+#offb button{width:100%;justify-content:flex-start;gap:8px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--warning-soft);color:var(--text);padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));font-size:.86rem;text-align:left}#offb svg{width:18px;height:18px;flex:0 0 auto;color:var(--warning)}#offb.bad button{background:var(--danger-soft)}#offb.bad svg{color:var(--danger)}
 .prog{position:fixed;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));z-index:12;background:var(--brand);color:var(--on-brand);padding:8px 12px;border-radius:10px;font-size:.85rem;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .splash{display:grid;place-items:center;min-height:70vh;color:var(--muted);text-align:center}
 /* ---- Giriş panelleri ve listeler ---- */
@@ -352,11 +357,12 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 </head>
 <body>
 <header class="top"><a class="brand" onclick="go('home')"><span>₺</span> eDefter</a></header>
+<div id="offb" role="status"></div>
 <main id="app"><div class="splash"><div><div class="brand" style="justify-content:center;font-size:1.3rem"><span>₺</span> eDefter</div><p>Yükleniyor…</p></div></div></main>
 <button class="fab" id="fab" aria-label="Hızlı ekle" style="display:none" onclick="quickAdd()">＋</button>
 <nav class="bottom" id="nav"></nav>
 <div id="overlay"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="kutuphane/chart-4.4.1.js"></script>
 <script>
 window.__WEB__ = true; window.__SITE__ = "2026-12-28 16:41";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
@@ -382,13 +388,14 @@ var MONTHS_TR = { 'ocak': 1, 'şubat': 2, 'subat': 2, 'mart': 3, 'nisan': 4, 'ma
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
 function nowLocal() {
+  if (typeof __CLOCK__ !== 'undefined' && __CLOCK__) return __CLOCK__; // bekleyen kayıt gönderilirken: girildiği an
   if (typeof Utilities !== 'undefined') return Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm");
   var p = {};
   new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
   return p.year + '-' + p.month + '-' + p.day + 'T' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute;
 }
-function today() { return (typeof __TODAY__ !== 'undefined' && __TODAY__) ? __TODAY__ : nowLocal().slice(0, 10); }
+function today() { return typeof __CLOCK__ !== 'undefined' && __CLOCK__ ? __CLOCK__.slice(0, 10) : (typeof __TODAY__ !== 'undefined' && __TODAY__) ? __TODAY__ : nowLocal().slice(0, 10); }
 
 function toLocalString(date) {
   if (typeof Utilities !== 'undefined') return Utilities.formatDate(date, TZ, "yyyy-MM-dd'T'HH:mm");
@@ -1990,7 +1997,8 @@ function handleAction(db, action, p) {
     case 'addPayable': {
       var val = num(p.amount); if (!val || !p.due_date) throw new Error('Tutar veya tarih geçersiz');
       var n = Math.max(1, Math.min(+p.repeat || 1, 60));
-      for (var i = 0; i < n; i++) db.insert('payables', { title: p.title, amount: val, due_date: addMonths(p.due_date, i), kind: p.kind || 'other', member_id: p.member_id || null,
+      if (p.new_id && db.get('payables', p.new_id)) return undefined;
+      for (var i = 0; i < n; i++) db.insert('payables', { id: p.new_id ? p.new_id + (i ? '-' + (i + 1) : '') : newId(), title: p.title, amount: val, due_date: addMonths(p.due_date, i), kind: p.kind || 'other', member_id: p.member_id || null,
         account_id: p.account_id || null, min_amount: num(p.min_amount), paid_amount: 0, status: 'open', currency: 'TRY', notes: '[elle]' });
       return undefined;
     }
@@ -2172,6 +2180,73 @@ function pagePayload(db) {
   };
 }
 
+/** Hata bağlantıdan mı? (yetki ya da veri hatası değil) */
+function netErr(e) { return !!e && !!(e.net || e.status === 0 || e.name === 'AuthRetryableFetchError' || (!e.code && /failed to fetch|load failed|networkerror|network request|internet|timed? ?out|abort/i.test(e.message || ''))); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+/**
+ * Cihazdaki depo (IndexedDB). belge: buluttaki son bilinen belgeler (kimlik → metin) · kv.kopya: kopyanın sahibi ve tarihi ·
+ * sira: gönderilmeyi bekleyen işlemler. Çıkış yapılınca ya da başka hesapla girilince hepsi silinir.
+ */
+var DV = (function () {
+  var opening = null, saved = null, dead = false;
+  function open() {
+    if (opening) return opening;
+    opening = new Promise(function (res, rej) {
+      var r = indexedDB.open('edefter-cihaz', 1), t = setTimeout(function () { rej(new Error('Cihaz deposu yanıt vermedi')); }, 4000);
+      r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('belge'); d.createObjectStore('kv'); d.createObjectStore('sira', { autoIncrement: true }); };
+      r.onsuccess = function () { clearTimeout(t); dead = false; var d = r.result; d.onversionchange = function () { d.close(); opening = null; }; d.onclose = function () { opening = null; }; res(d); };
+      r.onerror = r.onblocked = function () { rej(r.error || new Error('Cihaz deposu açılamadı')); };
+    });
+    opening.catch(function () { opening = null; dead = true; });
+    return opening;
+  }
+  /** fn(t) isteklerini tek işlemde yapar; hepsi yazılınca fn'in döndürdüğü isteğin sonucu gelir. */
+  function run(stores, mode, fn) {
+    return open().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(stores, mode), q = fn(t); t.oncomplete = function () { res(q && q.result); };
+        t.onerror = t.onabort = function () { rej(t.error || new Error('Cihaz deposuna yazılamadı')); };
+      });
+    });
+  }
+  function all(store) {
+    return open().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction(store, 'readonly'), s = t.objectStore(store), k = s.getAllKeys(), v = s.getAll();
+        t.oncomplete = function () { res(k.result.map(function (x, i) { return [x, v.result[i]]; })); }; t.onerror = t.onabort = function () { rej(t.error || new Error('Cihaz deposu okunamadı')); };
+      });
+    });
+  }
+  function get(k) { return run('kv', 'readonly', function (t) { return t.objectStore('kv').get(k); }); }
+  function set(k, v) { return run('kv', 'readwrite', function (t) { t.objectStore('kv').put(v, k); }); }
+  return {
+    get: get, set: set, open: open,
+    on: function () { try { return !dead && localStorage.getItem('edefter_kopya') !== '0' && typeof indexedDB !== 'undefined' && !!indexedDB; } catch (e) { return false; } },
+    /** Kopya: { at, last }; bu kullanıcının kopyası yoksa null. */
+    read: async function (user) {
+      var k = await get('kopya'); if (!k || k.user !== user) return null;
+      var last = {}; (await all('belge')).forEach(function (x) { last[x[0]] = x[1]; }); saved = Object.assign({}, last);
+      return Object.keys(last).length ? { at: k.at, last: last } : null;
+    },
+    /** Yalnız değişen belgeleri yazar. */
+    save: async function (last, user) {
+      if (!saved) { saved = {}; (await all('belge')).forEach(function (x) { saved[x[0]] = x[1]; }); }
+      var put = Object.keys(last).filter(function (id) { return saved[id] !== last[id]; }), del = Object.keys(saved).filter(function (id) { return !(id in last); }), now = Object.assign({}, last);
+      await run(['belge', 'kv'], 'readwrite', function (t) {
+        var s = t.objectStore('belge'); put.forEach(function (id) { s.put(now[id], id); }); del.forEach(function (id) { s.delete(id); });
+        t.objectStore('kv').put({ user: user, at: nowLocal() }, 'kopya');
+      });
+      saved = now;
+    },
+    queue: function () { return all('sira').then(function (l) { return l.map(function (x) { return Object.assign(x[1], { k: x[0] }); }); }); },
+    push: function (x) { return run('sira', 'readwrite', function (t) { return t.objectStore('sira').add(x); }); },
+    /** Gönderilenler sıradan çıkar (del: anahtarlar), gönderilemeyenler nedeniyle birlikte kalır (put: kayıtlar). */
+    settle: function (del, put) { return run('sira', 'readwrite', function (t) { var s = t.objectStore('sira'); del.forEach(function (k) { s.delete(k); }); (put || []).forEach(function (x) { var o = Object.assign({}, x); delete o.k; s.put(o, x.k); }); }); },
+    /** full: bekleyen kayıtlar da silinir. */
+    wipe: function (full) { saved = null; return run(['belge', 'kv', 'sira'], 'readwrite', function (t) { t.objectStore('belge').clear(); if (full) { t.objectStore('kv').clear(); t.objectStore('sira').clear(); } else t.objectStore('kv').delete('kopya'); }); }
+  };
+})();
+
 /**
  * eDefter — kendi adresinde (GitHub Pages) açıldığında Supabase bağlantısı.
  * ÖzERP ile aynı yapı: tüm belgeler tek tabloda (col, id, data). claude.ai içinde açılırsa
@@ -2185,14 +2260,25 @@ function pagePayload(db) {
     if (window.supabase && window.supabase.createClient) return Promise.resolve(window.supabase);
     return new Promise(function (res, rej) {
       var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-      s.onload = function () { window.supabase && window.supabase.createClient ? res(window.supabase) : rej(new Error('Supabase kütüphanesi yüklenemedi')); };
-      s.onerror = function () { rej(new Error('Supabase kütüphanesi yüklenemedi (internet bağlantısı?)')); };
+      s.src = 'kutuphane/supabase-2.45.4.js';
+      var fail1 = function () { clearTimeout(t); s.remove(); rej(offErr()); }, t = setTimeout(fail1, 20000);
+      s.onload = function () { clearTimeout(t); window.supabase && window.supabase.createClient ? res(window.supabase) : rej(new Error('Supabase kütüphanesi yüklenemedi')); };
+      s.onerror = fail1;
       document.head.appendChild(s);
     });
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function fail(e) { var x = new Error((e && e.message) || String(e)); x.code = e && e.code; return x; }
+  function fail(e) { var x = new Error((e && e.message) || String(e)); x.code = e && e.code; x.net = netErr(e); return x; }
+  function offErr() { var x = new Error('İnternet bağlantısı yok ya da sunucuya ulaşılamıyor.'); x.net = true; return x; }
+  /** Yanıtsız kalan istek beklemede kalmaz: kısa okuma ve yazma 9 saniye (gönderilen veri büyükse daha uzun), ilk yükleme 30 saniye. */
+  function timed(url, o) {
+    o = Object.assign({}, o); var c = new AbortController(), wait = (o.method || 'GET') === 'GET' && !/[?&]id=in\./.test(String(url)) ? 30000 : 9000 + (o.body && o.body.length || 0) / 20;
+    var t = setTimeout(function () { c.abort(); }, wait); o.signal = c.signal;
+    return fetch(url, o).then(function (r) {
+      if ([204, 205, 304].indexOf(r.status) >= 0) { clearTimeout(t); return r; }
+      return r.arrayBuffer().then(function (b) { clearTimeout(t); return new Response(b, { status: r.status, statusText: r.statusText, headers: r.headers }); });
+    }).catch(function (e) { clearTimeout(t); throw c.signal.aborted ? new TypeError('Failed to fetch (timeout)') : e; });
+  }
 
   // claude.ai db arayüzünün eDefter'in kullandığı kısmı: collection().limit().get/onSnapshot, doc().get/set/delete
   function makeStore(T) {
@@ -2286,7 +2372,7 @@ function pagePayload(db) {
       f.onsubmit = function (e) {
         e.preventDefault(); var b = f.querySelector('button'); b.disabled = true; b.textContent = 'Giriş yapılıyor…';
         sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (r) {
-          if (r.error) { b.disabled = false; b.textContent = 'Giriş yap'; loginScreen(/invalid/i.test(r.error.message) ? 'E-posta veya şifre hatalı' : r.error.message).then(resolve); return; }
+          if (r.error) { b.disabled = false; b.textContent = 'Giriş yap'; loginScreen(netErr(r.error) ? 'İnternet bağlantısı yok. Bağlanınca yeniden deneyin.' : /invalid/i.test(r.error.message) ? 'E-posta veya şifre hatalı' : r.error.message).then(resolve); return; }
           resolve(r.data.session);
         });
       };
@@ -2308,25 +2394,38 @@ function pagePayload(db) {
     });
   }
 
-  window.__supaStore = async function () {
+  var SES = 'edefter-oturum';
+  /** Bu cihazda açık oturumun kullanıcısı; internet gerektirmez. */
+  window.__supaUser = function () { try { var s = JSON.parse(localStorage.getItem(SES) || 'null'); return s && s.access_token && s.user && s.user.id ? s.user : null; } catch (e) { return null; } };
+  /** o.quiet: ekranda cihazdaki kopya açıkken arkadan bağlanılıyor; giriş gerekirse kopya silinir, sayfa giriş ekranıyla yeniden açılır. */
+  window.__supaStore = async function (o) {
     if (!CFG || !CFG.url || !CFG.key) throw new Error('Bulut bağlantısı henüz ayarlanmadı (Supabase proje adresi ve anahtarı girilmeli).');
-    var S = await lib();
-    sb = S.createClient(CFG.url, CFG.key, { auth: { persistSession: true, storageKey: 'edefter-oturum' } });
+    var quiet = o && o.quiet, S = await lib();
+    if (!sb) sb = S.createClient(CFG.url, CFG.key, { auth: { persistSession: true, storageKey: SES }, global: { fetch: timed } });
     var recovery = /type=(recovery|invite)/.test(location.hash);
-    var ses = (await sb.auth.getSession()).data.session;
+    var got = await sb.auth.getSession(), ses = got.data.session;
+    if (!ses && netErr(got.error)) throw offErr();
+    var login = async function (msg, full) { await DV.wipe(full).catch(function () {}); if (quiet) { location.reload(); return new Promise(function () {}); } return loginScreen(msg); };
     if (recovery && ses) await newPasswordScreen();
-    if (!ses) ses = await loginScreen();
+    if (!ses) ses = await login();
     for (;;) {
       var ok = await sb.rpc('edefter_yetkili');
       if (!ok.error && ok.data === true) break;
+      if (netErr(ok.error) || ok.status >= 500) throw offErr(); // bağlantı kopuk ya da sunucu yanıt vermiyor: oturum kapatılmaz
       await sb.auth.signOut();
-      ses = await loginScreen(ok.error ? 'Sunucuya bağlanılamadı: ' + ok.error.message : 'Bu hesap eDefter\'e yetkili değil');
+      ses = await login(ok.error ? 'Sunucuya bağlanılamadı: ' + ok.error.message : 'Bu hesap eDefter\'e yetkili değil', !ok.error);
     }
-    window.__SUPA_USER__ = ses.user && ses.user.email;
-    document.getElementById('app').innerHTML = '<div class="splash"><p>Veriler yükleniyor…</p></div>';
+    window.__SUPA_USER__ = ses.user && ses.user.email; window.__SUPA_UID__ = ses.user && ses.user.id;
+    if (!quiet) document.getElementById('app').innerHTML = '<div class="splash"><p>Veriler yükleniyor…</p></div>';
     return makeStore(CFG.table || 'edefter_docs');
   };
-  window.__supaLogout = function () { return sb ? sb.auth.signOut().then(function () { location.reload(); }) : Promise.resolve(); };
+  /** Bu cihazdan çıkış: kopya ve bekleyen kayıtlar silinir. İnternet yoksa da oturum bu cihazda kapanır. */
+  window.__supaLogout = async function () {
+    await DV.wipe(true).catch(function () {});
+    if (sb) await Promise.race([sb.auth.signOut().catch(function () {}), sleep(4000)]);
+    try { localStorage.removeItem(SES); } catch (e) { /* yok say */ }
+    location.reload();
+  };
 })();
 
 /**
@@ -2348,6 +2447,10 @@ function pagePayload(db) {
   }
   // docs: eldeki belgeler · last: buluttaki son bilinen hâl (canon metni) · pending: buluta yazılmayı bekleyenler
   function WebBackend(store) { this.store = store; this.docs = {}; this.last = {}; this.pending = {}; this.epoch = null; this.rev = 0; }
+  /** Cihazdaki kopyadan kurar. */
+  WebBackend.prototype.restore = function (last) { this.last = last; this.reset(); this.epoch = (this.docs.meta && this.docs.meta.epoch) || null; };
+  /** Eldeki veri buluttaki son bilinen hâline döner; yazılmamış değişiklikler bırakılır. */
+  WebBackend.prototype.reset = function () { var self = this; self.docs = {}; self.pending = {}; Object.keys(self.last).forEach(function (id) { self.docs[id] = JSON.parse(self.last[id]); }); };
   WebBackend.prototype.load = async function () {
     var snap = await this.store.collection(COLL).limit(1000).get();
     if (!snap.docs.length && Object.keys(this.last).length) { var e = new Error('Oturumunuz kapanmış görünüyor. Sayfayı yenileyip yeniden giriş yapın.'); e.gone = true; throw e; } // eldeki veri boşla değiştirilmez
@@ -2393,8 +2496,9 @@ function pagePayload(db) {
    * Bekleyen belgeleri buluta yazar. Önce buluttaki hâline bakılır: bizim bildiğimizden farklıysa başka bir cihaz
    * kayıt girmiştir ve üstüne yazılmaz (e.conflict). Hata olursa yerel veri buluttaki hâline, ona da ulaşılamazsa
    * son bilinen hâline döner; böylece "kaydedilemedi" denen kayıt sonradan ikinci kez eklenmez.
+   * quick: bağlantı kopuksa buluta yeniden sorulmaz (işlem cihazda sıraya alınacak).
    */
-  WebBackend.prototype.drain = async function () {
+  WebBackend.prototype.drain = async function (quick) {
     var self = this, ids = Object.keys(self.pending); if (!ids.length) return;
     var want = {}; ids.forEach(function (id) { want[id] = canon(self.pending[id]); });
     try {
@@ -2407,10 +2511,9 @@ function pagePayload(db) {
     } catch (e) {
       console.warn('Kaydedilemedi', e); self.pending = {};
       var fresh = true, gone = false;
-      try { await self.load(); }
+      try { if (quick && netErr(e)) throw e; await self.load(); }
       catch (x) { fresh = false; gone = !!x.gone || /^(42501|PGRST30\d)$/.test(x.code || ''); } // yetki hatası: oturum kapanmış
-      // Yazılmadan kalan yerel değişiklikler bırakılır: eldeki veri = buluttaki son bilinen hâl
-      self.docs = {}; Object.keys(self.last).forEach(function (id) { self.docs[id] = JSON.parse(self.last[id]); });
+      self.reset();
       if (fresh && !e.conflict && ids.every(function (id) { return self.last[id] === want[id]; })) { self.rev++; return; } // yanıt yolda kaybolmuş ama kayıt buluta ulaşmış
       var clash = e.conflict && fresh; // buluttan veri alınamadıysa bu bir çakışma değil, bağlantı / oturum sorunudur
       var err = new Error(gone ? 'Kaydedilemedi: oturumunuz kapanmış görünüyor. Sayfayı yenileyip yeniden giriş yapın.'
@@ -2419,12 +2522,17 @@ function pagePayload(db) {
         : e.code === 'quota_exceeded' ? 'Depolama alanı doldu; eski kayıtları silin.'
         : e.code === 'invalid_argument' ? 'Bu hesapla kayıt yapılamıyor (yalnızca görüntüleme izni olabilir).'
         : 'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.');
-      err.conflict = clash; err.busy = clash && e.busy; err.fresh = fresh; throw err;
+      err.conflict = clash; err.busy = clash && e.busy; err.fresh = fresh; err.net = !fresh && !gone; throw err;
     }
   };
 
-  var state = { db: null, backend: null, mcp: null, ready: null, syncing: false };
-  function payload() { var pl = loadPayload(state.db); state.day = pl.today; pl.web = { mcp: !!state.mcp, docs: Object.keys(state.backend.docs).length }; return pl; }
+  // off: 'baglan' (kopyayla açıldı, bağlantı kuruluyor) ya da 'yok' (internet yok) · queue: gönderilmeyi bekleyen işlemler
+  var state = { db: null, backend: null, mcp: null, ready: null, syncing: false, off: null, queue: [], at: null, uid: null };
+  function payload() { var pl = loadPayload(state.db); state.day = pl.today; pl.web = web(); return pl; }
+  function web() {
+    return { mcp: !!state.mcp, docs: Object.keys(state.backend.docs).length, off: state.off, why: state.why || '', at: state.at, copy: !!state.uid && DV.on(),
+      q: state.queue.map(function (x) { return { k: x.k, a: x.a, p: x.p, t: x.t, at: x.at, err: x.err || '' }; }) };
+  }
   var chain = Promise.resolve();
   function locked(fn) { var r = chain.then(fn); chain = r.catch(function () {}); return r; }
 
@@ -2433,25 +2541,140 @@ function pagePayload(db) {
     state.ready = (async function () {
       var inClaude = !!(window.claude && window.claude.use);
       var store = inClaude ? await window.claude.use('db') : null;
-      // Kendi adresinde (GitHub Pages) açıldıysa ÖzERP gibi Supabase'e girişle bağlanır
-      if (!store && window.__supaStore) store = await window.__supaStore();
-      if (!store) throw new Error('Veri deposu açılamadı. Uygulamayı claude.ai üzerinden ya da eDefter adresinden giriş yaparak açın.');
       state.mcp = inClaude ? await window.claude.use('mcp') : null;
+      // Kendi adresinde (GitHub Pages) açıldıysa ÖzERP gibi Supabase'e girişle bağlanır
+      if (!store && window.__supaStore) {
+        var me = window.__supaUser && window.__supaUser(), cp = me && DV.on() && !/type=(recovery|invite)/.test(location.hash) ? await DV.read(me.id).catch(function () { return null; }) : null;
+        if (cp) { // cihazdaki kopyayla hemen açılır; bağlantı arkadan kurulur
+          state.backend = new WebBackend(null); state.backend.restore(cp.last); state.uid = me.id; state.at = cp.at; state.off = navigator.onLine === false ? 'yok' : 'baglan'; window.__SUPA_USER__ = me.email;
+          state.queue = await DV.queue().catch(function () { return []; });
+          replay(); watch(); sync(); return;
+        }
+        store = await window.__supaStore();
+      }
+      if (!store) throw new Error('Veri deposu açılamadı. Uygulamayı claude.ai üzerinden ya da eDefter adresinden giriş yaparak açın.');
       state.backend = new WebBackend(store);
       await state.backend.load();
-      state.db = new DB(state.backend);
-      // Canlı güncelleme: veriler başka yerden değişirse sayfa kendini yeniler
-      try {
-        store.collection(COLL).limit(1000).onSnapshot(function (snap) {
-          if (snap.metadata && (snap.metadata.hasPendingWrites || snap.metadata.fromCache)) return;
-          locked(function () { takeSnap(snap); });
-        }, function () { /* canlı güncelleme yoksa sayfa açılışta yüklenen veriyle çalışır */ });
-      } catch (e) { /* abonelik desteklenmiyorsa yok say */ }
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { newDay(); pull(); } });
-      setInterval(function () { if (document.visibilityState !== 'hidden') newDay(); }, 60000);
-      window.addEventListener('online', pull);
+      state.db = new DB(state.backend); live(); watch(); state.uid = window.__SUPA_UID__ || null;
+      if (state.uid && DV.on()) { // yeni giriş: başkasının bekleyen kayıtları gönderilmez
+        try { if (await DV.get('sahip') !== state.uid) { await DV.wipe(true); await DV.set('sahip', state.uid); } state.queue = await DV.queue(); } catch (e) { /* cihaz deposu yoksa yalnız çevrimiçi çalışır */ }
+        if (state.queue.some(function (x) { return !x.err; })) sync(); else keep();
+      }
     })();
+    state.ready.catch(function () { state.ready = null; });
     return state.ready;
+  }
+  function watch() {
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { newDay(); pull(); } else if (keepT) keepNow(); });
+    setInterval(function () { if (document.visibilityState !== 'hidden') newDay(); }, 60000);
+    window.addEventListener('online', pull);
+    window.addEventListener('offline', function () { if (state.uid && DV.on() && !state.off) goOff(); });
+  }
+  /** Canlı güncelleme: veriler başka yerden değişirse sayfa kendini yeniler. */
+  function live() {
+    if (state.live === state.backend.store) return; state.live = state.backend.store;
+    try {
+      state.backend.store.collection(COLL).limit(1000).onSnapshot(function (snap) {
+        if (snap.metadata && (snap.metadata.hasPendingWrites || snap.metadata.fromCache)) return;
+        locked(function () { takeSnap(snap); });
+      }, function () { /* canlı güncelleme yoksa sayfa açılışta yüklenen veriyle çalışır */ });
+    } catch (e) { /* abonelik desteklenmiyorsa yok say */ }
+  }
+
+  // ---- Çevrimdışı: cihazdaki kopya ve gönderilmeyi bekleyen işlemler ----
+  // Yalnız iki kez uygulanınca da aynı sonucu veren işlemler sıraya alınır: yanıtı yolda kaybolan kayıt ikinci kez gönderilebilir.
+  var OFF_OK = { addTx: 1, updateTx: 1, editTx: 1, deleteTx: 1, regPost: 1, regSkip: 1, payPayable: 1, payDebt: 1, payableStatus: 1, addPayable: 1, saveRegular: 1, saveGoal: 1 };
+  var OFF_READ = { load: 1, statement: 1, exportAll: 1, note: 1, email: 1, testParse: 1 }; // hiçbir şey yazmaz
+  var keepT = null, retryT = null, wait = 0, conn = null, asked = false;
+  /** Kopyayı yeniler (art arda kayıtlarda bir kez). */
+  function keep() { if (!state.uid || !DV.on()) return; clearTimeout(keepT); keepT = setTimeout(keepNow, 600); }
+  function keepNow() { clearTimeout(keepT); keepT = null; var u = window.__supaUser(); if (!u || u.id !== state.uid) return Promise.resolve(); /* başka pencereden çıkış yapılmış */ state.at = nowLocal(); return DV.save(state.backend.last, state.uid).catch(function (e) { console.warn('Kopya yazılamadı', e); }); }
+  /** Bekleyen işlemi, girildiği anın tarihiyle uygular. */
+  function run(db, x) {
+    ['account_id', 'to_account_id'].forEach(function (f) { if (x.p[f] && !db.get('accounts', x.p[f])) throw new Error('Seçilen hesap artık yok.'); });
+    window.__CLOCK__ = x.at; try { return handleAction(db, x.a, JSON.parse(JSON.stringify(x.p))); } finally { window.__CLOCK__ = null; }
+  }
+  /** Ekrandaki veri: buluttaki son bilinen hâl + bekleyenler. */
+  function replay() {
+    var b = state.backend; b.reset(); state.db = new DB(b);
+    state.queue.forEach(function (x) { if (x.err) return; try { run(state.db, x); state.db.flush(); } catch (e) { state.db = new DB(b); } });
+  }
+  function goOff() { state.off = 'yok'; state.why = ''; state.at = nowLocal(); if (window.__net) window.__net(web()); retry(); }
+  function retry() { clearTimeout(retryT); wait = Math.min(Math.max(wait * 2, 8000), 60000); retryT = setTimeout(function () { if (document.visibilityState !== 'hidden') sync(); }, wait); }
+  /** İşlemi önce cihaza yazar, sonra ekrana uygular; bağlantı gelince gönderilir. */
+  async function offDo(action, p) {
+    var db = state.db, x = OFF_OK[action] ? { a: action, p: JSON.parse(JSON.stringify(p)), t: offName(db, action, p), at: nowLocal() } : null, res;
+    try { res = handleAction(db, action, p); } catch (e) { state.db = new DB(state.backend); throw e; }
+    if (!x || !Object.keys(db.dirty).length) { if (!x) state.db = new DB(state.backend); return res !== undefined ? res : payload(); }
+    try { x.k = await DV.push(x); } catch (e) { state.db = new DB(state.backend); throw new Error('Kaydedilemedi: internet yok ve telefona da yazılamadı. Bağlantı gelince yeniden girin.'); }
+    db.flush(); state.queue.push(x);
+    if (!asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(function () {}); } // yer açmak için silinmesin
+    if (!conn && navigator.onLine !== false) { clearTimeout(retryT); retryT = setTimeout(sync, 1500); }
+    var pl = payload(); if (state.off === 'yok') pl.message = 'Telefona kaydedildi, internet gelince gönderilecek'; return pl;
+  }
+  /** Bekleyenler listesindeki ad. */
+  function offName(db, a, p) {
+    var t = p.id && db.get('tx', p.id), o = p.id && (db.get('payables', p.id) || db.get('debts', p.id) || db.get('regulars', p.id)), n = num(p.amount), m = function (v, c) { return v ? ' · ' + money(Math.abs(v), c || 'TRY') : ''; };
+    var ad = t ? (t.counterparty || t.description || t.category) + m(t.amount, t.currency) : 'kayıt', yeni = (p.direction === 'transfer' ? p.description || 'Transfer' : p.counterparty || p.category || 'Kayıt') + m(n, p.currency), on = o ? o.title || o.name : p.title || p.name || 'kayıt';
+    return { addTx: yeni, updateTx: 'Düzeltme: ' + yeni, editTx: 'Düzeltme: ' + ad, deleteTx: 'Silme: ' + ad, regPost: 'Düzenli kayıt: ' + on + m(n, o && o.currency), regSkip: 'Atlandı: ' + on, payPayable: 'Ödeme: ' + on + m(n, o && o.currency),
+      payDebt: 'Ödeme: ' + on + m(n, o && o.currency), payableStatus: 'Ödeme durumu: ' + on, addPayable: 'Yeni ödeme: ' + on + m(n), saveRegular: 'Düzenli kayıt: ' + on, saveGoal: 'Hedef: ' + on }[a] || a;
+  }
+  /** Bağlanır, güncel veriyi alır, bekleyenleri onun üstüne uygulayıp gönderir. Hata vermez; olmadıysa state.off 'yok' kalır ve sonra yeniden denenir. */
+  function sync() {
+    if (conn) return conn;
+    clearTimeout(retryT); var first = state.off === 'baglan', was = state.off;
+    conn = (async function () {
+      try {
+        var b = state.backend, r, go = async function () {
+          if (!b.store) b.store = await window.__supaStore({ quiet: true });
+          state.uid = window.__SUPA_UID__ || state.uid;
+          var rev = b.rev, get = function () { return b.store.collection(COLL).limit(1000).get(); }, snap = await get();
+          return alone(function () { return locked(async function () { return send(b.rev === rev ? snap : await get()); }); }); // bu arada kayıt yapıldıysa yanıt eskidir
+        };
+        try { r = await go(); }
+        catch (e) { if (netErr(e) || !b.store) throw e; console.warn('Oturum yeniden doğrulanıyor', e); b.store = null; r = await go(); }
+        live(); wait = 0; state.why = '';
+        if (window.__update && (r.sent || r.bad || r.changed)) window.__update(payload(), r.bad ? r.bad + ' kayıt gönderilemedi; üstteki çubuğa dokunun' : r.sent ? r.sent + ' kayıt gönderildi' : first ? '' : 'Veriler güncellendi', !!r.bad);
+        else if (window.__net) window.__net(web());
+      } catch (e) { console.warn('Bağlanılamadı', e); state.off = 'yok'; state.why = netErr(e) ? '' : e.message || String(e); if (!was) await locked(replay); if (window.__net) window.__net(web()); retry(); }
+      conn = null;
+    })();
+    return conn;
+  }
+  /** Aynı cihazda iki pencere açıksa bekleyenleri yalnız biri gönderir. */
+  function alone(fn) { return navigator.locks && navigator.locks.request ? navigator.locks.request('edefter-gonder', fn) : fn(); }
+  async function send(snap) {
+    var b = state.backend, q = DV.on() ? await DV.queue().catch(function () { return state.queue; }) : [], bad = {}, tries = 0, until = Date.now() + 8000, go;
+    if (!snap.docs.length && Object.keys(b.last).length) throw new Error('Buluttan veri alınamadı'); // eldeki veri boşla değiştirilmez
+    var changed = b.applySnapshot(snap);
+    for (;;) {
+      b.reset(); state.db = new DB(b); var stop = false;
+      go = q.filter(function (x) { return !x.err && !bad[x.k]; });
+      for (var i = 0; i < go.length && !stop; i++) try { run(state.db, go[i]); } catch (e) { bad[go[i].k] = e.message || String(e); stop = true; }
+      if (stop) continue; // uygulanamayan kayıt ayrılır, kalanlar baştan uygulanır
+      state.db.flush();
+      try { await b.drain(); break; }
+      catch (e) {
+        if (e.conflict && (e.busy ? Date.now() < until : tries++ < 6)) { changed = true; await sleep(40 + Math.random() * 120); continue; }
+        replay(); throw e;
+      }
+    }
+    var left = q.filter(function (x) { if (bad[x.k]) x.err = bad[x.k]; return x.err; });
+    await DV.settle(go.map(function (x) { return x.k; }), left).catch(function () {}); // silinemezse yeniden gönderilir; aynı kayıt iki kez eklenmez
+    state.queue = left; state.off = null; keep();
+    return { sent: go.length, bad: Object.keys(bad).length, changed: changed };
+  }
+  /** Bekleyenler listesinden: del kaydı ve ona bağlı düzeltmeleri çıkarır, again gönderilemeyeni yeniden dener. */
+  async function queueEdit(p) {
+    var x = state.queue.filter(function (q) { return q.k === p.k; })[0]; if (!x) return payload();
+    if (p.again) { delete x.err; await DV.settle([], [x]); }
+    else {
+      var id = x.a === 'addTx' && x.p.new_id, gone = state.queue.filter(function (q) { return q === x || (id && q.p.id === id); });
+      await DV.settle(gone.map(function (q) { return q.k; })); state.queue = state.queue.filter(function (q) { return gone.indexOf(q) < 0; });
+    }
+    if (state.off) replay();
+    if (p.again) sync();
+    return payload();
   }
   /** Uygulama gece açık kaldıysa "bugün" ve ona bağlı her şey (kalan gün, bekleyen kayıtlar) yeni güne geçer; internet gerekmez. */
   function newDay() {
@@ -2459,20 +2682,22 @@ function pagePayload(db) {
     locked(function () { if (state.day !== today()) window.__update(payload()); });
   }
   function takeSnap(snap) {
+    if (state.off) { sync(); return; } // bekleyen kayıtlar güncel verinin üstüne uygulanarak alınır
     if (!state.backend.applySnapshot(snap)) return;
-    state.db = new DB(state.backend);
+    state.db = new DB(state.backend); keep();
     if (window.__update) window.__update(payload(), 'Veriler güncellendi');
   }
   /** Telefon uykudayken canlı bağlantı kopar: uygulama öne gelince ya da internet dönünce başka cihazdan girilenler alınır. */
   var pulling = false, pulledAt = 0;
   function pull() {
+    if (state.off) { sync(); return; }
     if (pulling || !state.db || Date.now() - pulledAt < 5000) return; pulling = true; pulledAt = Date.now();
     var rev = state.backend.rev, again = false;
     state.backend.store.collection(COLL).limit(1000).get().then(function (snap) {
-      return locked(function () { if (state.backend.rev !== rev) again = true; else takeSnap(snap); }); // bu arada kayıt yapıldıysa yanıt eskidir
+      return locked(function () { if (state.backend.rev !== rev) again = true; else { takeSnap(snap); keep(); } }); // bu arada kayıt yapıldıysa yanıt eskidir
     }).catch(function () {}).then(function () { pulling = false; if (again) { pulledAt = 0; pull(); } });
   }
-  async function reload() { await state.backend.load(); state.db = new DB(state.backend); }
+  async function reload() { await state.backend.load(); state.db = new DB(state.backend); keep(); }
 
   function mcpMessage(e, server) {
     var code = e && e.code;
@@ -2593,6 +2818,13 @@ function pagePayload(db) {
     if (action === 'load') {
       return await locked(function () { return payload(); }); // Gmail'den veri yalnızca kullanıcı onaylayınca çekilir (otomatik tarama yok)
     }
+    if (action === 'sync1') { await sync(); return payload(); } // bekleyenler: şimdi dene
+    if (action === 'queue') return locked(function () { return queueEdit(p); });
+    if (action === 'copy') { if (p.on) await DV.open().catch(function () { throw new Error('Bu tarayıcı cihazda kopya tutmaya izin vermiyor (gizli pencere olabilir).'); }); if (!p.on && (state.off || state.queue.length)) throw new Error('Önce internete bağlanın: gönderilmeyi bekleyen kayıtlar kaybolmasın.'); try { localStorage.setItem('edefter_kopya', p.on ? '1' : '0'); } catch (e) { /* yok say */ } if (p.on) keep(); else await DV.wipe(false).catch(function () {}); return payload(); }
+    if (state.off && !OFF_OK[action] && !OFF_READ[action]) { // önce bağlantı denenir
+      await Promise.race([sync(), sleep(10000)]);
+      if (state.off) throw new Error('Bu işlem için internet gerekiyor. Bağlantı gelince yeniden deneyin.');
+    }
     if (action === 'sync') {
       if (!p.confirmed) throw new Error('Gmail taraması için onay gerekli.');
       await locked(reload);
@@ -2620,13 +2852,16 @@ function pagePayload(db) {
     if (action === 'rates') { var rp = payload(); rp.message = 'Kurlar canlı piyasadan alınır (Varlık → Canlı piyasa)'; return rp; }
     if (action === 'testReminder') throw new Error('Bu sürümde hatırlatmalar Google Takvim üzerinden yapılır.');
     return locked(async function () {
+      if (state.off) return offDo(action, p);
+      var can = OFF_OK[action] && state.uid && DV.on();
       for (var tries = 0, until = Date.now() + 8000; ; tries++) {
         try {
-          var res = handleAction(state.db, action, p);
-          state.db.flush(); await state.backend.drain();
+          var res = handleAction(state.db, action, p), rev = state.backend.rev;
+          state.db.flush(); await state.backend.drain(can); if (state.backend.rev !== rev) keep();
           return res !== undefined ? res : payload();
         } catch (e) {
           state.db = new DB(state.backend); // yarım kalan işlem yerelde iz bırakmasın
+          if (e.net && can) { goOff(); return offDo(action, p); }
           if (e.conflict && (e.busy ? Date.now() < until : tries < 6)) { // başka cihaz araya girmiş: işlem onun kayıtlarının üstüne yeniden uygulanır
             if (e.busy) tries--;
             await new Promise(function (r) { setTimeout(r, 40 + Math.random() * 120); });
@@ -2788,7 +3023,38 @@ function toast(msg,err){var t=document.createElement('div');t.className='toast'+
 var ACT_ON={};// süren işlemler: çift dokunma aynı kaydı iki kez göndermesin
 function act(action,p,msg){var k=action+JSON.stringify(p||{});if(ACT_ON[k])return ACT_ON[k];busy(true);return ACT_ON[k]=call(action,p).then(function(r){if(r&&r.today){S=r;render()}if(r&&r.message)toast(r.message);else if(msg!==false)toast(msg||'Kaydedildi');return r}).catch(function(e){toast((e&&e.message)||String(e),true)}).finally(function(){delete ACT_ON[k];busy(false)})}
 window.__setProgress=function(t){var el=document.getElementById('prog');if(!t){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='prog';el.className='prog';document.body.appendChild(el)}el.textContent=t};
-window.__update=function(pl,msg,err){if(pl&&pl.today){S=pl;render();setTimeout(regAuto,0)}if(msg)toast(msg,err)};
+window.__update=function(pl,msg,err){if(pl&&pl.today){S=pl;if(window.__typing()){window.__late=true;offBar()}else render();setTimeout(regAuto,0)}if(msg)toast(msg,err)};
+// sayfadaki bir alana yazılırken gelen yeni veri, yazma bitince çizilir
+document.addEventListener('focusout',function(){if(window.__late)setTimeout(function(){if(window.__late&&S&&!window.__typing())render()},150)});
+// ---- Çevrimdışı: bağlantı çubuğu ve gönderilmeyi bekleyen kayıtlar ----
+var OFF_T0=Date.now();
+window.__net=function(w){if(!S)return;S.web=w;offBar();if(!w.off)setTimeout(regAuto,0)};
+function offBar(){
+  var el=document.getElementById('offb');if(!el||!S)return;var w=S.web||{},q=w.q||[],bad=q.filter(function(x){return x.err}).length,n=q.length-bad,slow=w.off==='baglan'&&Date.now()-OFF_T0>4000,t='';
+  if(w.off==='baglan'&&!slow){clearTimeout(offBar.t);offBar.t=setTimeout(offBar,4100)}
+  if(w.off==='yok'||slow)t='<b>'+(w.off==='yok'?'Bağlantı yok':'Bağlanılıyor…')+'</b> · '+(n?n+' kayıt gönderilmeyi bekliyor':offAt(w.at)+' itibarıyla');
+  if(bad)t='<b>'+bad+' kayıt gönderilemedi</b>'+(t?' · '+(w.off==='yok'?'bağlantı yok':'bağlanılıyor'):' · dokunup bakın');
+  el.className=bad?'bad':'';el.innerHTML=t?'<button type="button" onclick="offSheet()">'+svgI(bad?OI.warn:OI.off)+'<span>'+t+'</span></button>':''}
+var OI={off:'<path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 4.2-2.5M19 12.9a10 10 0 0 0-5.7-2.8M2 8.8a15 15 0 0 1 4.6-2.9M22 8.8A15 15 0 0 0 11.7 5"/><circle cx="12" cy="20" r=".6"/>',warn:'<path d="M12 4 2.8 19.5h18.4zM12 10v4.5"/><circle cx="12" cy="17.2" r=".5"/>'};
+function offAt(at){return at?(at.slice(0,10)===S.today?'bugün ':dayTxt(at.slice(0,10))+' ')+at.slice(11,16):'son bilgiler'}
+function offSheet(){
+  var w=S.web||{},q=w.q||[],bad=q.filter(function(x){return x.err}),ok=q.filter(function(x){return!x.err});
+  var del=function(x){return'<button type="button" class="sm danger" onclick="sure(this,function(){act(\'queue\',{k:'+x.k+'},\'Silindi\').then(offRe)})">Sil</button>'};
+  sheet('Çevrimdışı çalışma','<p style="margin:0;font-size:.92rem">'+(w.off==='yok'?'Şu an buluta ulaşılamıyor. Ekrandaki bilgiler <b>'+offAt(w.at)+'</b> itibarıyladır. Kayıt ekleyebilir, düzeltebilir, ödeme işaretleyebilirsiniz; hepsi bu cihazda durur ve uygulama açıkken bağlantı gelince kendiliğinden gönderilir.':w.off?'Bağlantı kuruluyor. Ekrandaki bilgiler <b>'+offAt(w.at)+'</b> itibarıyladır.':'Bağlantı kuruldu, bilgiler güncel.')+'</p>'+
+    (w.why?'<p class="hint">Sunucunun yanıtı: '+h(w.why)+'</p>':'')+
+    (ok.length?'<div class="card" style="margin:0"><h2>Gönderilmeyi bekleyenler ('+ok.length+')</h2><ul class="list">'+ok.map(function(x){return'<li style="align-items:center"><span style="min-width:0"><b style="overflow-wrap:anywhere">'+h(x.t)+'</b><br><small>'+offAt(x.at)+'</small></span>'+del(x)+'</li>'}).join('')+'</ul></div>':'')+
+    (bad.length?'<div class="card" style="margin:0"><h2>Gönderilemeyenler ('+bad.length+')</h2><p class="hint" style="margin-bottom:6px">Siz çevrimdışıyken başka bir cihazda yapılan bir değişiklik bu kayıtların işlenmesine engel oldu.</p><ul class="list">'+bad.map(function(x){return'<li style="display:block"><b style="overflow-wrap:anywhere">'+h(x.t)+'</b><br><small>'+offAt(x.at)+' · <span style="color:var(--danger)">'+h(x.err)+'</span></small><div class="row" style="margin-top:8px">'+
+      (x.a==='addTx'||x.a==='updateTx'?'<button type="button" class="sm fit" onclick="offFix('+x.k+')">Düzelt</button>':'')+'<button type="button" class="sm fit" onclick="act(\'queue\',{k:'+x.k+',again:1},false).then(offRe)">Yeniden dene</button>'+del(x).replace('sm danger','sm fit danger')+'</div></li>'}).join('')+'</ul></div>':'')+
+    (q.length?'':'<p class="muted" style="margin:0;font-size:.88rem">Bekleyen kayıt yok.</p>'),
+    w.off?'<div class="btns one"><button type="button" class="primary" onclick="offNow()">Şimdi bağlanmayı dene</button></div>':'<div class="btns one"><button type="button" class="primary" onclick="closeMenu()">Tamam</button></div>')}
+/** Gönderilemeyen kaydı aynı bilgilerle kayıt panelinde açar; kaydedilince listeden çıkar. */
+function offFix(k){var x=(S.web.q||[]).find(function(q){return q.k===k}),p=x&&x.p;if(!p)return;var ac=function(i){return i&&liveAccounts().some(function(a){return a.id===i})?i:''},n=p.installments>1?+p.installments:1;
+  QA={dir:p.direction,amt:String(p.amount||'').replace('.',','),cur:p.currency||'TRY',cat:p.direction==='transfer'?'':p.category||'',acc:ac(p.account_id),to:ac(p.to_account_id),toAmt:p.to_amount?fmtIn(p.to_amount):'',date:p.date||S.today,cp:p.counterparty||'',desc:p.description||'',member:p.member_id||'',remember:false,rep:p.repeat?p.repeat.unit+p.repeat.step:'',auto:!!(p.repeat&&p.repeat.auto),inst:n,instM:false,tags:(p.tags||[]).slice(),split:(p.split||[]).slice(),nid:x.a==='addTx'&&p.new_id||newId(),k:k};txSheet()}
+function offRe(r){if(!r)return;if((S.web.q||[]).length||S.web.off)offSheet();else closeMenu()}
+function offNow(){act('sync1',{},false).then(function(r){if(!r)return;if(S.web.off)toast('Hâlâ bağlanılamıyor',true);offRe(r)})}
+/** Cihazdaki kopyayı kullanan kişi çıkmak isterse: bekleyen kayıt varsa önce sorulur. */
+function logout(b){var n=((S&&S.web&&S.web.q)||[]).length;if(!n){window.__supaLogout();return}
+  sheet('Çıkış yapılsın mı?','<div class="tip warning"><div>⚠️</div><div><b>'+n+' kayıt henüz gönderilmedi</b><p>Çıkış yaparsanız bu telefondaki kopya ve bekleyen kayıtlar silinir. İnternete bağlanıp gönderilmesini beklemeniz önerilir.</p></div></div>','<div class="btns"><button type="button" onclick="closeMenu()">Vazgeç</button><button type="button" class="danger" onclick="window.__supaLogout()">Yine de çık</button></div>')}
 function syncNow(){if(window.__WEB__){document.getElementById('overlay').innerHTML='<div class="sheet-bg" onclick="closeMenu()"></div><div class="sheet"><div class="handle"></div><h2>Gmail\'den veri çekilsin mi?</h2><p style="margin:0 0 6px">Gmail hesabınızdaki <b>banka ve fatura mailleri</b> okunacak ve '+(S&&S.settings.last_sync?'son taramadan bu yana gelenler':'son 6 ayın mailleri')+' eDefter\'e kaydedilecek.</p><p class="muted" style="margin:0 0 12px;font-size:.85rem">Başka hiçbir mail okunmaz. Siz onaylamadan Gmail\'den hiçbir veri çekilmez.</p><div class="row"><button class="primary fit" onclick="closeMenu();syncGo()">Evet, çek</button><button class="fit" onclick="closeMenu()">Vazgeç</button></div></div>';return}syncGo()}
 function syncGo(){var b=document.getElementById('syncBtn');if(b)b.classList.add('spin');act('sync',{confirmed:true},'Mailler tarandı').finally(function(){var x=document.getElementById('syncBtn');if(x)x.classList.remove('spin')})}
 function gmailOn(){return !window.__WEB__||!!(S&&S.web&&S.web.mcp)}
@@ -2802,6 +3068,7 @@ function render(){
     if(t[0]==='add')return'<div class="addb"><button type="button" aria-label="Yeni kayıt" onclick="quickAdd()">＋</button></div>';
     return'<a class="'+(tabOn===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(tabOn===t[0]?2:1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NI[t[0]]+'</svg>'+t[1]+'</a>'}).join('');
   var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,trends:vTrends,report:vReport,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular}[view]||vHome;
+  window.__late=false;offBar();
   document.getElementById('app').innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
   hsFix(document.getElementById('app'));
   clearTimeout(render.t);if(window.after){var a=window.after;window.after=null;render.t=setTimeout(a,0)} // art arda iki çizimde yalnız sonuncunun grafikleri kurulur
@@ -4467,12 +4734,14 @@ function qaSave(again){
   if(!QA.id&&QA.rep)p.repeat={unit:QA.rep[0],step:+QA.rep.slice(1),auto:!!QA.auto};
   try{if(QA.acc)localStorage.setItem('edefter_acc',QA.acc)}catch(e){}
   var msg=QA.id?'Güncellendi':tr?'Transfer kaydedildi':QA.dir==='in'?'Gelir eklendi':ni>1?ni+' taksit eklendi':'Gider eklendi';if(p.repeat)msg=p.date>S.today?'Düzenli kayıt kuruldu, ilk kayıt '+dayTxt(p.date):msg+', düzenli kayda alındı';
-  act(QA.id?'updateTx':'addTx',p,msg).then(function(r){if(!r)return;if(again){QA.amt='';QA.cp='';QA.desc='';QA.toAmt='';QA.rep='';QA.auto=false;QA.inst=1;QA.split=[];QA.nid=newId();txSheet()}else closeMenu()})}
+  act(QA.id?'updateTx':'addTx',p,msg).then(function(r){if(!r)return;if(QA.k){call('queue',{k:QA.k}).then(function(r){S=r;render()},function(){});QA.k=0}if(again){QA.amt='';QA.cp='';QA.desc='';QA.toAmt='';QA.rep='';QA.auto=false;QA.inst=1;QA.split=[];QA.nid=newId();txSheet()}else closeMenu()})}
 
 // ---- Hareketler: ay ay, günlere göre ------------------------------------------
 function txType(t){return t.kind==='transfer_internal'||t.kind==='card_payment'||t.kind==='adjust'?'tr':t.amount>0?'in':'out'}
 function catTxt(t){var s=t.split||[];return(t.category||'')+(s.length===1?' + '+s[0].c:s.length?' +'+s.length+' kategori':'')}
-function txRow(t,showDate,cat){var acc=accById(t.account_id),sub=[t.kind==='transfer_internal'?'Aile içi transfer':t.kind==='card_payment'?'Kart ödemesi':catTxt(t),t.inst?t.inst.i+'/'+t.inst.n+' taksit':'',(t.tags||[]).map(function(g){return'#'+g}).join(' '),acc?acc.name:'',t.member_id?memberName(t.member_id):''].filter(Boolean).join(' · ');
+/** Henüz buluta gitmemiş hareket mi? */
+function txWait(t){return((S.web&&S.web.q)||[]).some(function(x){var k=!x.err&&(x.a==='updateTx'||x.a==='editTx'?x.p.id:x.a==='regPost'?'dz-'+x.p.id+'-'+x.p.day:x.p.new_id);return!!k&&(t.id===k||!!t.inst&&t.inst.g===k)})}
+function txRow(t,showDate,cat){var acc=accById(t.account_id),sub=[txWait(t)?'⏳ gönderilecek':'',t.kind==='transfer_internal'?'Aile içi transfer':t.kind==='card_payment'?'Kart ödemesi':catTxt(t),t.inst?t.inst.i+'/'+t.inst.n+' taksit':'',(t.tags||[]).map(function(g){return'#'+g}).join(' '),acc?acc.name:'',t.member_id?memberName(t.member_id):''].filter(Boolean).join(' · ');
   return'<div class="trow" onclick="openTx(\''+t.id+'\')">'+txIc(t)+'<div class="t"><b>'+h(t.counterparty||t.description||t.category||'İşlem')+'</b><small>'+(showDate?dt(t.at)+' · ':'')+h(sub)+(t.source==='email'?' · ✉️':'')+'</small></div>'+
   '<div class="a num '+(txType(t)==='tr'?'':t.amount>0?'in':'out')+'">'+(t.amount>0?'+':'')+money(t.amount,t.currency)+(cat&&t.split?'<small class="muted">payı '+m0(Math.abs(txVal(t,cat)))+'</small>':t.currency!=='TRY'?'<small class="muted">≈ '+m0(t.amount_try)+'</small>':'')+'</div></div>'}
 function txList(rows){return rows.length?rows.map(function(t){return txRow(t,true)}).join(''):'<div class="empty">Henüz işlem yok. ＋ ile ekleyin.</div>'}
@@ -4511,7 +4780,7 @@ function paySheet(){
     '<div><p class="flabel">Tür</p>'+pills('kind',Object.keys(S.consts.payable_kinds).map(function(k){return[k,h(S.consts.payable_kinds[k])]}),'rent')+'</div>'+
     '<div><p class="flabel">Tekrar</p>'+pills('repeat',[['1','Tek sefer'],['3','3 ay'],['6','6 ay'],['12','12 ay'],['24','24 ay']],'1')+'</div>'+
     '<div><p class="flabel">Kim ödeyecek</p>'+memberPills('member_id','')+'</div>';
-  sheet('Yeni ödeme',body,'<div class="btns one"><button class="primary">Ödemeyi ekle</button></div>',{form:"var d=formData(this);d.amount=parseTr(d.amount);act('addPayable',d,'Ödeme eklendi').then(function(r){if(r)closeMenu()})"});
+  sheet('Yeni ödeme',body,'<div class="btns one"><button class="primary">Ödemeyi ekle</button></div>',{form:"var d=formData(this);d.amount=parseTr(d.amount);d.new_id='"+newId()+"';act('addPayable',d,'Ödeme eklendi').then(function(r){if(r)closeMenu()})"});
 }
 // Ödendi / tahsil edildi: tutar, hangi hesaptan, tarih. Para seçilen hesaptan düşer, tutar kalandan azsa kısmi ödeme olur.
 var PS=null;
@@ -4621,7 +4890,9 @@ var IMP=null;
 function vData(){
   var c=function(k){return(S.counts&&S.counts[k])||0};
   return'<div class="headrow"><h1>Veri, yedek & içe aktarma</h1></div><p class="muted" style="margin:-4px 0 12px">Tüm verinin yedeğini indirin, Excel\'den toplu kayıt yükleyin. Hiçbir veri siz onaylamadan eklenmez.</p>'+
-  (window.__SUPA_USER__?'<div class="card"><div class="gtitle"><div><b>Oturum</b><br><small>'+h(window.__SUPA_USER__)+' · veriler bulutta (Supabase)</small></div><button class="fit" onclick="window.__supaLogout()">Çıkış</button></div></div>':'')+
+  (window.__SUPA_USER__?'<div class="card"><div class="gtitle"><div><b>Oturum</b><br><small>'+h(window.__SUPA_USER__)+' · veriler bulutta (Supabase)</small></div><button class="fit" onclick="logout()">Çıkış</button></div></div>':'')+
+  (window.__supaUser&&window.__supaUser()?'<div class="card"><h2>Çevrimdışı kullanım</h2><label class="check"><input type="checkbox"'+(S.web&&S.web.copy?' checked':'')+' onchange="var e=this;call(\'copy\',{on:e.checked}).then(function(r){S=r;render();toast(S.web.copy?\'Bu cihazda açıldı\':\'Kapatıldı, kopya silindi\')},function(x){e.checked=!e.checked;toast(x.message,true)})"> Bu cihazda verinin bir kopyası dursun</label>'+
+    '<p class="muted" style="margin:8px 0 0;font-size:.85rem">Uygulama hemen açılır ve internet yokken de çalışır: girdiğiniz kayıtlar telefonda bekler, bağlantı gelince bir kez gönderilir. Kopya yalnız bu cihazdadır, çıkış yapınca silinir. Başkasının cihazında kapalı tutun.</p></div>':'')+
   '<div class="card"><h2>Yedek</h2><p class="muted" style="margin:0 0 10px;font-size:.88rem">Yedek, tüm kayıtları tek dosyada tutar. Haftada bir indirip güvenli bir yerde saklayın. Aynı dosya, eDefter\'i kendi adresinize taşırken de kullanılır.</p>'+
     '<div class="row"><button class="primary fit" onclick="backupDownload()">⇩ Tüm veriyi indir (JSON)</button><button class="fit" onclick="backupRestore()">⇧ Yedekten geri yükle</button></div></div>'+
   '<div class="card"><h2>Excel\'e aktar</h2><p class="muted" style="margin:0 0 10px;font-size:.88rem">Hesaplar, hareketler, ödemeler, borçlar, aylık özet ve net varlık geçmişi ayrı sayfalarda.</p><button class="fit" onclick="excelExport()">⇩ Excel olarak indir</button></div>'+
@@ -4750,7 +5021,8 @@ function vHow(){
 }
 
 busy(true);
-call('load',{}).then(function(r){S=r;render();mkStart();regAuto()}).catch(function(e){document.getElementById('app').innerHTML='<div class="card"><h2>Açılamadı</h2><p>'+h((e&&e.message)||e)+'</p><p class="muted">Kurulum adımlarındaki "kurulum" fonksiyonunu çalıştırdığınızdan emin olun.</p></div>'}).finally(function(){busy(false)});
+call('load',{}).then(function(r){S=r;render();offBar();mkStart();regAuto()}).catch(function(e){var net=netErr(e);document.getElementById('app').innerHTML='<div class="card" style="max-width:420px;margin:8vh auto 0;text-align:center"><h2>'+(net?'İnternet bağlantısı yok':'Açılamadı')+'</h2><p>'+(net?'Bu cihazda henüz bir kopya olmadığı için defter ilk seferde internetle açılır.':h((e&&e.message)||e))+'</p><button class="primary" onclick="location.reload()">Yeniden dene</button></div>';
+  if(net)window.addEventListener('online',function(){location.reload()})}).finally(function(){busy(false)});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
