@@ -373,6 +373,8 @@ li.late{box-shadow:inset 3px 0 0 var(--out);padding-left:10px!important}
 .hint{font-size:.8rem;color:var(--muted);margin:0;line-height:1.4}.hint b{color:var(--text)}
 /* ---- Bilgisayar düzeni: geniş ekranda (html.genis) sol menü, iki sütun, ortada açılan paneller. Telefonda hiçbiri uygulanmaz ---- */
 #side,.kph{display:none}
+.genis .sumrow b{display:block}
+@media(max-width:1279px){.genis .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.genis .yrow{grid-template-columns:repeat(3,minmax(0,1fr))}.genis .yrow .v{grid-area:1/2/2/4;text-align:right}}
 html.genis:not(.kilitli){overflow-x:visible}html.genis:not(.kilitli) body{overflow-x:clip}
 .genis body{padding:0 0 32px 244px}.genis body::before,.genis header.top,.genis nav.bottom{display:none}
 .genis main{max-width:1440px;padding:calc(22px + env(safe-area-inset-top,0px)) 28px 0}
@@ -425,7 +427,7 @@ html.birak body::after{content:"Fişi buraya bırakın";position:fixed;inset:14p
 <div id="overlay"></div>
 <script src="kutuphane/chart-4.4.1.js"></script>
 <script>
-window.__WEB__ = true; window.__SITE__ = "2026-12-28 16:41";
+window.__WEB__ = true; window.__SITE__ = "2026-12-28 20:14";
 window.__SUPA__ = {"url":"https://eggtywgvichzjwyyxvej.supabase.co","key":"sb_publishable_Vwy8U56KXab-DGhfKGN32Q_RTzUyJ4p","table":"edefter_docs"};
 /**
  * Özinal eDefter — Google Apps Script sürümü.
@@ -1766,7 +1768,17 @@ function cardDays(a, p) {
   a.cut_day = a.kind === 'credit_card' ? ok(p.cut_day, 'Hesap kesim') : null;
   a.due_day = a.cut_day ? ok(p.due_day, 'Son ödeme') || (a.cut_day + 9) % 30 + 1 : null;
 }
+/** Yıl yarım yazılınca ("0026") tarayıcı bunu geçerli tarih sayar; kayıt görünmeyen bir aya gitmesin. */
+var DATE_KEYS = { date: 1, due_date: 1, opening_date: 1, end_date: 1, next: 1, end: 1, start: 1, month: 1, d: 1 };
+function checkYears(p) {
+  Object.keys(p || {}).forEach(function (k) {
+    var v = p[k], y; if (v && typeof v === 'object' && !Array.isArray(v)) return checkYears(v);
+    y = DATE_KEYS[k] && /^(\d{4,6})-\d{2}(-\d{2})?$/.exec(v || '');
+    if (y && (+y[1] < 1950 || +y[1] > 2100)) throw new Error('Yılı kontrol edin: ' + String(v).split('-').reverse().join('.'));
+  });
+}
 function handleAction(db, action, p) {
+  checkYears(p);
   switch (action) {
     case 'load': return undefined;
     case 'saveMember': {
@@ -3247,7 +3259,7 @@ function sideDraw(on){
       SIDE.map(function(g){var l=g[1].filter(function(x){return x[0]==='archive'?(S.notes||[]).length:x[0]==='emails'?gmailOn():true}),open=!g[0]||shut.indexOf(g[0])<0||l.some(function(x){return x[0]===act});
         return(g[0]?'<button type="button" class="sdg" data-g="'+g[0]+'" aria-expanded="'+open+'" onclick="sideTg(this.dataset.g)">'+g[0]+svgI(SI.down)+'</button>':'')+(open?l.map(function(x){return'<button type="button" class="sdi'+(x[0]===act?' on" aria-current="page':'')+'" onclick="go(\''+x[0]+'\')">'+svgI(NI[x[0]]||SI[x[0]])+'<span>'+x[1]+'</span>'+bdg(x[0])+'</button>'}).join(''):'')}).join('')+'</nav>'+
       '<div class="sdf"><button type="button" onclick="keySheet()">'+svgI(SI.keys)+'Kısayollar</button>'+(lkConf()?'<button type="button" onclick="lkLock()">'+svgI(SI.lock)+'Kilitle</button>':'')+(gmailOn()?'<button type="button" id="syncBtn" onclick="syncNow()">'+svgI(TI.sync)+'Mailler</button>':'')+(window.__SUPA_USER__?'<button type="button" title="'+h(window.__SUPA_USER__)+'" onclick="sure(this,logout)">'+svgI(SI.out)+'Çıkış</button>':'')+'</div>'}
-  if(el.h===out)return;var n=el.querySelector('nav'),y=n?n.scrollTop:0,a;el.innerHTML=el.h=out;if(!on)return;n=el.querySelector('nav');n.scrollTop=y;
+  if(el.h===out)return;var n=el.querySelector('nav'),y=n?n.scrollTop:0,a=document.activeElement,k=el.contains(a)?kbKey(a):'';el.innerHTML=el.h=out;if(!on)return;n=el.querySelector('nav');n.scrollTop=y;if((a=dlgFind(el,k)))a.focus({preventScroll:true});
   if(el.v!==view&&(a=n.querySelector('.on'))){var r=a.getBoundingClientRect(),b=n.getBoundingClientRect();if(r.bottom>b.bottom)n.scrollTop+=r.bottom-b.bottom+12;else if(r.top<b.top)n.scrollTop-=b.top-r.top+12}el.v=view} // yeni açılan sayfa menüde görünür
 /** Geniş ekranda sayfanın dağılımı. Yazı: sağdaki dar sütuna geçecek parçalar. 1: kartlar iki eşit sütuna, boylarına göre dengeli dağılır (.tam: ilk kart boydan boya kalır). */
 var DIZ={home:'.ticker,.htiles,.tip:not(.ilk),.card:not(.empty)',tx:'.hero,.yan',reports:'.yan',analysis:'.yan',assets:'.spa,.status,.yan',payments:'.htl,.yan',insights:'.yan',value:'.yan',budget:'.hero,.tip',regular:'.yan',years:'.yan',trends:'.yan',market:1,settings:1,goals:1,months:1,projects:1,project:1,data:1,templates:1};
@@ -3273,12 +3285,29 @@ document.addEventListener('keydown',function(e){
   if(b)b.click();else if(k==='n')quickAdd();else if(k==='/')txAra();else if(k==='?')keySheet();else if(k==='l'&&lkConf())lkLock();else if(/^[1-6]$/.test(k))go(['home','tx','assets','payments','budget','reports'][k-1]);else return;e.preventDefault()});
 if(GENIS.addEventListener)GENIS.addEventListener('change',function(){if(S)render()});
 /** Klavyeyle kullanım: panel açılınca odak panele geçer, panel yeniden çizilince aynı düğmede kalır. */
-function dlgKey(e){return e.getAttribute('onclick')+'|'+(e.getAttribute('data-v')||'')}
+function dlgKey(e){return[e.tagName,e.getAttribute('onclick')||e.getAttribute('onchange'),e.getAttribute('data-v'),e.getAttribute('aria-label')].join('|')}
+/** Klavyeyle gelinen düğmenin adresi; fareyle tıklananda odak halkası istemeyiz. */
+function kbKey(e){try{return e&&e.matches(':focus-visible')?dlgKey(e):''}catch(x){return''}}
+function dlgFind(root,k){return k&&Array.prototype.find.call(root.querySelectorAll('button,select,input'),function(x){return dlgKey(x)===k})}
+/** Fareli bilgisayarda bir kutuya yazılırken panel yeniden kurulursa odak kaybolur, kalan rakamlar başka yere gider. Bu yüzden o kutu yerinde bırakılır, çevresinde değişen parçalar yenilenir. */
+function dlgSame(html,ae){
+  var a=document.querySelector('#overlay .sheet'),t=document.createElement('div'),b,be,x,y,A=[],B=[],sl=Array.prototype.slice,hd=function(e){return(e.querySelector('.sh-head b')||{}).textContent};
+  if(!FINE.matches||!a||!ae||!/^(INPUT|SELECT)$/.test(ae.tagName)||!ae.getAttribute('onchange')||!a.contains(ae))return false;
+  t.innerHTML=html;if(GENIS.matches)dlgCols(t);b=t.querySelector('.sheet');be=dlgFind(b,dlgKey(ae));if(!be||hd(a)!==hd(b))return false;
+  for(x=ae;x!==a;x=x.parentNode)A.unshift(x);for(y=be;y!==b;y=y.parentNode)B.unshift(y);
+  if(a.nodeName!==b.nodeName||A.length!==B.length||A.some(function(n,i){return n.nodeName!==B[i].nodeName}))return false;
+  var side=function(box,p,q,next){ // kutunun bir yanındaki kardeşler: aynı sayıdaysa yalnız değişenler, değilse hepsi
+    if(p.length===q.length)p.forEach(function(n,i){if(n.nodeType!==1||q[i].nodeType!==1||n.outerHTML!==q[i].outerHTML)box.replaceChild(q[i],n)});
+    else{p.forEach(function(n){box.removeChild(n)});q.forEach(function(n){box.insertBefore(n,next)})}};
+  x=a;y=b;A.forEach(function(n,i){
+    var m=B[i],p=sl.call(x.childNodes),q=sl.call(y.childNodes),k=p.indexOf(n),l=q.indexOf(m);if(i)sl.call(y.attributes).forEach(function(z){if(x.getAttribute(z.name)!==z.value)x.setAttribute(z.name,z.value)});
+    side(x,p.slice(0,k),q.slice(0,l),n);side(x,p.slice(k+1),q.slice(l+1),null);x=n;y=m});
+  a.className=b.className;ae.className=be.className;return true}
 function dlgFocus(k,first){var b=document.querySelector('#overlay .sheet'),i=null,body=document.getElementById('shBody');if(!b)return;b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');b.tabIndex=-1;
   if(first&&FINE.matches&&!document.getElementById('kp')){i=b.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=hidden]),textarea');if(i&&(i.value||i.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom))i=null} // boş ilk kutu yazmaya hazır
-  (i||k&&Array.prototype.find.call(b.querySelectorAll('button[onclick]'),function(x){return dlgKey(x)===k})||b).focus({preventScroll:true})}
+  (i||dlgFind(b,k)||b).focus({preventScroll:true})}
 /** Panelde ".ay" ayracı varsa öncesi sol, sonrası sağ sütuna geçer. */
-function dlgCols(){var m=document.querySelector('#shBody>.ay'),b=m&&m.parentNode;if(!b)return;var c=[0,1].map(function(){var e=document.createElement('div');e.className='sc';return e});while(b.firstChild!==m)c[0].appendChild(b.firstChild);m.remove();while(b.firstChild)c[1].appendChild(b.firstChild);b.appendChild(c[0]);b.appendChild(c[1]);b.parentNode.classList.add('ik')}
+function dlgCols(root){var m=root.querySelector('#shBody>.ay'),b=m&&m.parentNode;if(!b)return;var c=[0,1].map(function(){var e=document.createElement('div');e.className='sc';return e});while(b.firstChild!==m)c[0].appendChild(b.firstChild);m.remove();while(b.firstChild)c[1].appendChild(b.firstChild);b.appendChild(c[0]);b.appendChild(c[1]);b.parentNode.classList.add('ik')}
 /** Tab tuşu açık panelin dışına çıkmaz. */
 function dlgTab(e){var b=document.querySelector('#overlay .sheet'),f=Array.prototype.filter.call(b.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]'),function(x){return!x.disabled&&x.offsetParent}),n=f.length,a=document.activeElement,i=f.indexOf(a);
   if(n&&(e.shiftKey?i<=0:i===n-1||!b.contains(a))){e.preventDefault();f[e.shiftKey?n-1:0].focus()}}
@@ -3291,8 +3320,9 @@ function render(){
     return'<a class="'+(tabOn===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(tabOn===t[0]?2:1.6)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+NI[t[0]]+'</svg>'+t[1]+'</a>'}).join('');
   var fn={home:vHome,tx:vTx,reports:vReports,analysis:vReports,assets:vAssets,market:vAssets,me:vMe,payments:vPayments,insights:vInsights,value:vValue,emails:vEmails,settings:vSettings,how:vHow,goals:vGoals,years:vYears,trends:vTrends,report:vReport,months:vMonths,archive:vArchive,projects:vProjects,project:vProject,statement:vStatement,data:vData,budget:vBudget,regular:vRegular,templates:vTemplates,lock:vLock}[view]||vHome;
   window.__late=false;offBar();
+  var ae=FINE.matches&&document.activeElement,ak=ae&&app.contains(ae)&&/^(BUTTON|SELECT)$/.test(ae.tagName)?kbKey(ae):'';
   app.dataset.v=view;app.innerHTML=(window.__DEMO__?'<div class="demo">Örnek verilerle önizleme: isimler ve tutarlar uydurma, yaptığınız değişiklikler kaydedilmez.</div>':'')+fn();
-  if(G)wideLay(app);hsFix(app);numFit(app);htPush();
+  if(G)wideLay(app);hsFix(app);numFit(app);htPush();if(ak&&(ae=dlgFind(app,ak)))ae.focus({preventScroll:true});
   clearTimeout(render.t);if(window.after){var a=window.after;window.after=null;render.t=setTimeout(a,0)} // art arda iki çizimde yalnız sonuncunun grafikleri kurulur
 }
 function chart(id,cfg){var el=document.getElementById(id);if(!el||!window.Chart)return;var cs=getComputedStyle(document.documentElement);Chart.defaults.color=cs.getPropertyValue('--muted').trim();Chart.defaults.borderColor=cs.getPropertyValue('--border').trim();
@@ -4889,9 +4919,10 @@ function shiftDay(s,d){var x=new Date(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.
 function liveAccounts(){return S.accounts.filter(function(v){return!v.account.archived}).map(function(v){return v.account})}
 function sheet(title,body,foot,opt){opt=opt||{};
   var inner='<div class="sh-head"><button type="button" aria-label="Kapat" onclick="closeMenu()">✕</button><b>'+h(title)+'</b><span>'+(opt.right||'')+'</span></div><div class="sh-body" id="shBody">'+body+'</div>'+(foot?'<div class="sh-foot">'+foot+'</div>':'');
-  var keep=document.getElementById('shBody'),top=keep&&opt.keepScroll?keep.scrollTop:0,ae=document.activeElement,ak=GENIS.matches&&ae&&ae.tagName==='BUTTON'&&ae.closest('#overlay')?dlgKey(ae):'';
-  document.getElementById('overlay').innerHTML='<div class="sheet-bg" onclick="closeMenu()"></div>'+(opt.form?'<form class="sheet big" onsubmit="event.preventDefault();'+opt.form+'">'+inner+'</form>':'<div class="sheet big">'+inner+'</div>');
-  if(GENIS.matches)dlgCols();if(top)document.getElementById('shBody').scrollTop=top;hsFix(document.getElementById('overlay'));if(GENIS.matches)dlgFocus(ak,!keep)}
+  var keep=document.getElementById('shBody'),top=keep&&opt.keepScroll?keep.scrollTop:0,ae=document.activeElement,ak=GENIS.matches&&ae&&ae.closest('#overlay')?kbKey(ae):'',ov=document.getElementById('overlay'),
+    html='<div class="sheet-bg" onclick="closeMenu()"></div>'+(opt.form?'<form class="sheet big" onsubmit="event.preventDefault();'+opt.form+'">'+inner+'</form>':'<div class="sheet big">'+inner+'</div>');
+  if(keep&&dlgSame(html,window.event&&window.event.type==='change'?window.event.target:ae))return hsFix(ov); // tarih kutusu bölümden bölüme geçerken odak bir an boş görünür, bu yüzden olayın kutusuna bakılır
+  ov.innerHTML=html;if(GENIS.matches)dlgCols(ov);if(top)document.getElementById('shBody').scrollTop=top;hsFix(document.getElementById('overlay'));if(GENIS.matches)dlgFocus(ak,!keep)}
 // Yatay kaydırılan şeritler: seçili düğmeyi görünür yap, sağda devamı varsa kenarı soldur
 function hsMark(el){el.classList.toggle('more',el.scrollWidth-el.clientWidth-el.scrollLeft>4)}
 function hsFix(root){Array.prototype.forEach.call((root||document).querySelectorAll('.hs,.ticker'),function(el){
@@ -4901,7 +4932,7 @@ document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&
 window.addEventListener('resize',function(){hsFix();numFit(document)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){numFit(document)});
 /** Dar ekranda sığmayan tutar kesilmez, küçülür (yan yana duranlar aynı boyda kalır). */
 function numFit(root){var G=[],L=function(q,f){Array.prototype.forEach.call(root.querySelectorAll(q),f)},num=function(e){return/\d/.test(e.textContent)};
-  L('.hgrid,.ab2',function(g){G.push(Array.prototype.filter.call(g.querySelectorAll('b'),num))});L('.htile b,.htile small,.amt .v',function(e){if(num(e))G.push([e])});
+  L('.hgrid,.ab2,.kpis,.genis .sumrow',function(g){G.push(Array.prototype.filter.call(g.querySelectorAll('b'),num))});L('.htile b,.htile small,.amt .v',function(e){if(num(e))G.push([e])});
   G.forEach(function(l){l.forEach(function(e){if(e.style.fontSize)e.style.fontSize=''})});
   G.map(function(l){return l.reduce(function(a,e){return e.clientWidth&&e.scrollWidth>e.clientWidth+1?Math.min(a,e.clientWidth/e.scrollWidth):a},1)}).forEach(function(r,i){if(r<1)G[i].forEach(function(e){e.style.fontSize=(parseFloat(getComputedStyle(e).fontSize)*Math.max(.6,r*.98)).toFixed(2)+'px'})})}
 // Seçim düğmeleri: gizli alanı günceller (form içinde kullanılır)
@@ -5026,7 +5057,7 @@ function qaAmt(s){QA.amt=s;var v=document.getElementById('qaV');if(v){v.innerHTM
 document.addEventListener('keydown',function(e){var b=e.target;if((e.key==='Enter'||e.key===' ')&&b&&b.getAttribute&&b.getAttribute('role')==='button'){e.preventDefault();b.click()}});
 document.addEventListener('keydown',function(e){if(PV){var n=(QA.photos||[]).length;if(e.key==='Escape')photoClose();else if(e.key==='ArrowLeft'&&PV.i){PV.i--;photoDraw()}else if(e.key==='ArrowRight'&&PV.i<n-1){PV.i++;photoDraw()}return}
   if(!document.getElementById('kp'))return;var tg=e.target&&e.target.tagName;
-  if(GENIS.matches&&e.key==='Enter'&&tg==='INPUT'&&!e.defaultPrevented&&!e.isComposing&&!/^(date|checkbox)$/.test(e.target.type)){e.preventDefault();e.target.blur();qaSave(false);return}
+  if(GENIS.matches&&e.key==='Enter'&&tg==='INPUT'&&!e.defaultPrevented&&!e.isComposing&&e.target.type!=='checkbox'){e.preventDefault();if(e.target.type==='date'&&!e.target.value){toast('Tarihi tamamlayın',true);return}e.target.blur();qaSave(false);return}
   if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(e.key==='Enter'&&tg==='BUTTON'&&e.target.closest('.sh-head,.btns,.src,.phs')))return;
   if(/^[0-9]$/.test(e.key))kpPress(e.key);else if(e.key===','||e.key==='.')kpPress(',');else if(e.key==='Backspace')kpPress('⌫');else if(e.key==='Escape')closeMenu();else if(e.key==='Enter')qaSave(false);else return;e.preventDefault()});
 function qaSave(again){if(QA.tpl)return tplSave();
@@ -5140,8 +5171,8 @@ function phFiles(d){return Array.prototype.filter.call(d&&d.files||[],function(f
 function phFree(){return!!(S&&S.web&&S.web.photo)&&!PV&&!LK&&(document.getElementById('kp')?photoOk():!document.querySelector('#overlay .sheet'))}
 document.addEventListener('paste',function(e){if(!document.getElementById('kp')||PV||LK)return;var fs=phFiles(e.clipboardData);if(fs.length&&photoOk()){e.preventDefault();photoAdd(fs);return}
   if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName||''))return;var v=parseTr(String(e.clipboardData?e.clipboardData.getData('text'):'').replace(/[₺\s]|TL|TRY/gi,''));if(v){e.preventDefault();qaAmt(fmtIn(round2(Math.abs(v))))}});
-['dragover','drop','dragleave'].forEach(function(n){document.addEventListener(n,function(e){var d=e.dataTransfer,has=!!d&&Array.prototype.indexOf.call(d.types||[],'Files')>=0,it=Array.prototype.filter.call(d&&d.items||[],function(x){return x.kind==='file'}),ok=has&&phFree()&&!(it.length&&it.every(function(x){return x.type&&!/^image\/|^application\/pdf$/.test(x.type)})),root=document.documentElement;if(!has)return;e.preventDefault();
-  root.classList.toggle('birak',ok&&n==='dragover');d.dropEffect=ok?'copy':'none';if(n!=='drop'||!ok)return;var fs=phFiles(d);if(!fs.length){toast('Fiş olarak JPG, PNG ya da PDF bırakın',true);return}if(!document.getElementById('kp'))quickAdd();photoAdd(fs)})});
+['dragover','drop'].forEach(function(n){document.addEventListener(n,function(e){var d=e.dataTransfer,has=!!d&&Array.prototype.indexOf.call(d.types||[],'Files')>=0,it=Array.prototype.filter.call(d&&d.items||[],function(x){return x.kind==='file'}),ok=has&&phFree()&&!(it.length&&it.every(function(x){return x.type&&!/^image\/|^application\/pdf$/.test(x.type)})),root=document.documentElement;if(!has)return;e.preventDefault();
+  clearTimeout(phFree.t);root.classList.toggle('birak',ok&&n==='dragover');phFree.t=setTimeout(function(){root.classList.remove('birak')},700);d.dropEffect=ok?'copy':'none';if(n!=='drop'||!ok)return;var fs=phFiles(d);if(!fs.length){toast('Fiş olarak JPG, PNG ya da PDF bırakın',true);return}if(!document.getElementById('kp'))quickAdd();photoAdd(fs)})});
 /** Fotoğrafı küçültür: uzun kenar en çok 1600 nokta, en çok yaklaşık 150 KB. Yeniden çizildiği için konum gibi gizli bilgiler (EXIF) silinir. */
 function photoRead(f){
   if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>6e5)return Promise.reject(new Error('PDF en çok 600 KB olabilir. Ekran görüntüsünü ekleyebilirsiniz.'));
@@ -5482,12 +5513,15 @@ function stExcel(){if(!ST){toast('Ekstre yükleniyor',true);return}var s=ST;need
 // ---- Nasıl çalışır? -------------------------------------------------------------------
 function vHow(){
   var steps=[
-    ['Defter','Ana ekran Account Book gibi: üstte hesaplarım, alacaklar, borçlar ve genel durum; soldaki şeritten ay özeti, aylar ve kategori pastasına geçilir. Altta hesaplar türlerine göre gruplanır (nakit, banka, döviz, altın, kart, cari). Üstteki kapsüldeki kırmızı/sarı rozetler gecikmiş ve yaklaşan ödemelerdir.'],
+    ['Defter','Ana ekran Account Book gibi: üstte hesaplarım, alacaklar, borçlar ve genel durum; soldaki şeritten ay özeti, aylar ve kategori pastasına geçilir. Altta hesaplar türlerine göre gruplanır (nakit, banka, döviz, altın, kart, cari). Üstteki (bilgisayarda menüdeki) kırmızı/sarı rozetler gecikmiş ve yaklaşan ödemelerdir.'],
     ['Kartlar','Önce hesap kartlarını açın: nakit, banka, kredi kartı, döviz, altın, BES, kredi, gayrimenkul. Her kartın açılış bakiyesi ve açılış tarihi olur. Kişiler (siz ve eşiniz) Menü → Kişiler & ayarlar\'dadır.'],
     ['Hareketler','Her para giriş-çıkışı bir fiştir: ＋ ile gider, gelir veya hesaplar arası transfer girin. Transfer iki hesapta birden düzeltilir ve silinir; karta transfer kart borcunu öder. Fiş tarih, tutar, kategori ve hesapla kaydedilir; dokununca düzeltilir. Fişe etiket ekleyebilir (tatil, araba) ya da tutarını birkaç kategoriye bölebilirsiniz.'],
+    ['Hazır kayıtlar ve fişler','Sık girdikleriniz yeni işlem panelinin en üstünde durur; dokununca kategori, hesap ve tutar kendiliğinden dolar. Kayda en çok '+PH_MAX+' fiş ya da fatura ekleyebilirsiniz (fotoğraf veya PDF). Fotoğraf küçültülür, içindeki konum bilgisi silinir; eşiniz de kendi telefonunda görür.'],
+    ['İnternet yokken','Defter son hâliyle açılır, yeni kayıt da girebilirsiniz. Kayıtlar cihazda bekler, bağlantı gelince kendiliğinden gönderilir; kaç kaydın beklediği üstteki bantta yazar.'],
     ['Bakiye','Hesap bakiyesi = açılış bakiyesi + açılış tarihinden sonraki hareketler. Gerçek bakiye farklı çıkarsa hesap kartına yazın; fark "bakiye düzeltme" fişi olur, geçmiş bozulmaz.'],
     ['Ödeme planı ve aylık takip','Kira, aidat, okul, kredi taksitlerini Ödemeler\'e girin; "Ödendi" deyince hangi hesaptan çıktığını seçin, para o hesaptan düşer ve gidere yazılır. Excel\'deki Mali Takip gibi aylık gelir, kart ekstresi ve giderleri Aylık takip\'e girin.'],
     ['Düzenli kayıtlar','Maaş, kira, abonelik, birikim transferi gibi tekrar edenleri bir kez kurun. Günü gelince ana ekranda sorulur, tek dokunuşla işlenir; isterseniz kendiliğinden kaydedilir. Fiş girerken "Tekrar" seçerek de kurabilirsiniz. Nakit tahmini bu kayıtları kullanır.'],
+    ['Ödeme hatırlatması','Yaklaşan işlemler\'deki 🔔 ile seçtiğiniz ödemeler telefonunuzun takvimine yazılır. Günü gelmeden haberi takvim verir; eDefter\'in açık olması gerekmez.'],
     ['Kart ve taksit','Kredi kartı harcamasında taksit sayısını seçin: her taksit kendi ayının giderine yazılır, kart borcu toplam kadar artar. Hesap kartına kesim gününü girerseniz son ekstre, dönem içi harcama ve son ödeme günü kayıtlarınızdan hesaplanır; Yaklaşan işlemler\'de ve nakit tahmininde görünür.'],
     ['Bütçe','Aylık toplam bütçe ve kategori limitleri. Kalan, günde harcanabilecek tutar ve aşan kategoriler ana ekranda ve Raporlar → Bütçe\'de görünür.'],
     ['Defter ve Analiz','Defter\'de ayın gideri, geliri, bütçesi ve kayıtlar gün gün (liste ya da takvim) görünür. "Süz" ile tarih aralığı, tutar, kategori, etiket, hesap ve kişiye göre arayın; toplamlar süzülen kayıtlardan hesaplanır. Analiz\'de gider/gelir grafiği, kategori sıralaması, bütçe ve nakit tahmini vardır.'],
@@ -5495,10 +5529,12 @@ function vHow(){
     ['Takip dosyaları','Ev, araba, şirket ya da yatırım için bir dosya açın: borcun para birimi, tutarı ve borç günü kuru; döviz alışları (tarih, tutar, kur), ödemeler, masraflar ve notlar. Ortalama alış kuru, kur farkı zararı, kalan borç, ödeme takvimi ve bitiş tarihi grafiklerle gösterilir. Kayıtta hesap seçerseniz para o hesaptan da düşer; İşlemler\'deki bir hareketi de dosyaya bağlayabilirsiniz.'],
     ['Hedefler','Raporlar → Hedefler\'de ev, araba, emeklilik gibi bir hedef ekleyin: tutar, para birimi, tarih ve hangi hesapların sayılacağı. eDefter ne kadar biriktiğini, bu tempoyla ne zaman tamamlanacağını ve tarihe yetişmek için ayda ne kadar gerektiğini gösterir.'],
     ['Raporlar','Aylık rapor, ayın özetini PDF olarak hazırlar; indirebilir ya da paylaşabilirsiniz. Yıl karşılaştırması iki yılı aynı aylarla yan yana koyar; TL yanında dolar ve gram altın olarak da gösterir. Eğilim, kategorilerin ve kişilerin aylara göre seyridir. Aynı sekmede hesap ekstresi, aylık takip, paranın değeri, Ön sezi ve gelir-gider analizi de vardır.'],
-    ['Veri & yedek','Excel\'den şablonla toplu kayıt alın: önce kartlar, sonra hareketler. Her aktarım önizlenir, onaylamadan hiçbir şey eklenmez. Haftada bir yedek indirin.']];
+    ['Veri & yedek','Excel\'den şablonla toplu kayıt alın: önce kartlar, sonra hareketler. Her aktarım önizlenir, onaylamadan hiçbir şey eklenmez. Haftada bir yedek indirin.'],
+    ['Uygulama kilidi','Menü → Uygulama kilidi\'nden PIN belirleyin; isterseniz Face ID ya da parmak iziyle açın. Açılışta ve uygulamadan ayrılınca sorulur. Kilit her cihazda ayrı kurulur.'],
+    ['Bilgisayarda','Aynı adresi bilgisayarda açın: bütün sayfalar soldaki menüdedir. N yeni kayıt açar, / arar, ? kısayolları gösterir. Fişi pencereye sürükleyip bırakabilir, kopyaladığınız tutarı ya da görüntüyü yapıştırabilirsiniz.']];
   return'<h1>💡 Nasıl çalışır?</h1><p class="muted" style="margin:0 0 12px">eDefter, ÖzERP\'deki gibi kart → hareket → rapor mantığıyla çalışır.</p>'+
   '<div class="card"><div class="flow">'+steps.map(function(x,i){return(i?'<div class="arrow"></div>':'')+'<div class="step"><div class="n">'+(i+1)+'</div><div><b>'+x[0]+'</b><p>'+x[1]+'</p></div></div>'}).join('')+'</div></div>'+
-  '<div class="card"><h2>🔒 Gizlilik</h2><ul class="list"><li><span>Veriler yalnızca sizin girdiğiniz ve onayladığınız kayıtlardan oluşur.</span></li><li><span>Mail okuma kapalı; ileride ancak sizin açık onayınızla eklenecek.</span></li></ul></div>';
+  '<div class="card"><h2>🔒 Gizlilik</h2><ul class="list"><li><span>Veriler yalnızca sizin girdiğiniz ve onayladığınız kayıtlardan oluşur.</span></li><li><span>Fişler de kayıtlarla aynı yerde durur, giriş yapmadan açılamaz.</span></li><li><span>Mail okuma kapalı; ileride ancak sizin açık onayınızla eklenecek.</span></li></ul></div>';
 }
 
 busy(true);
